@@ -1,8 +1,6 @@
 services:
   strapi:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: mathieumarcelino/portfolio-cms:latest
     container_name: portfolio-cms
     restart: unless-stopped
 
