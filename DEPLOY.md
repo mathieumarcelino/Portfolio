@@ -6,6 +6,11 @@
 - Docker Engine ≥ 26 et Docker Compose v2 installés
 - Nginx Proxy Manager opérationnel sur le même VPS
 - Domaine `cms.mathi3u.com` pointant sur l'IP du VPS
+- Compte Docker Hub (`mathieumarcelino`)
+
+> **Pourquoi builder en local ?**  
+> Le VPS dispose de 2 Go de RAM, insuffisant pour compiler le panel admin Strapi (Vite).  
+> L'image est buildée localement puis publiée sur Docker Hub — le VPS se contente de la télécharger.
 
 
 ---
@@ -25,15 +30,31 @@ newgrp docker
 
 ---
 
-## 2. Déployer le projet
+## 2. Builder et publier l'image (en local)
 
 ```bash
-# Cloner le projet
-git clone <URL_DU_REPO> /opt/portfolio-cms
-cd /opt/portfolio-cms
+# Se connecter à Docker Hub (une seule fois)
+docker login
 
-# Créer le fichier .env à partir de l'exemple
-cp .env.example .env
+# Construire l'image
+docker build -t mathieumarcelino/portfolio-cms:latest .
+
+# Publier sur Docker Hub
+docker push mathieumarcelino/portfolio-cms:latest
+```
+
+---
+
+## 3. Déployer sur le VPS
+
+Sur le VPS, seuls deux fichiers sont nécessaires : `docker-compose.yml` et `.env`.
+
+```bash
+# Créer le répertoire
+mkdir -p /opt/portfolio-cms && cd /opt/portfolio-cms
+
+# Copier docker-compose.yml et créer le .env
+nano .env
 ```
 
 Générer des secrets uniques et renseigner le fichier `.env` :
@@ -44,19 +65,18 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 # APP_KEYS : 4 valeurs séparées par des virgules
 # API_TOKEN_SALT, ADMIN_JWT_SECRET, TRANSFER_TOKEN_SALT, JWT_SECRET, ENCRYPTION_KEY : 1 valeur chacun
-nano .env
 ```
 
-Lancer les conteneurs :
+Lancer les conteneurs (l'image est téléchargée automatiquement depuis Docker Hub) :
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 docker compose logs -f   # Vérifier le démarrage (attendre ~90s)
 ```
 
 ---
 
-## 3. Configurer Nginx Proxy Manager
+## 4. Configurer Nginx Proxy Manager
 
 Dans l'interface de Nginx Proxy Manager (`http://<IP_VPS>:81`) :
 
@@ -78,7 +98,7 @@ proxy_set_header X-Real-IP         $remote_addr;
 
 ---
 
-## 4. Structure des données persistantes
+## 5. Structure des données persistantes
 
 | Volume Docker       | Chemin dans le conteneur   | Contenu                     |
 |---------------------|----------------------------|-----------------------------|
@@ -94,7 +114,7 @@ docker volume inspect portfolio-cms_sqlite_data
 
 ---
 
-## 5. Maintenance & Backup
+## 6. Maintenance & Backup
 
 ### Sauvegarde à chaud
 
@@ -126,12 +146,18 @@ ls -lh ./backups/
 
 ---
 
-## 6. Opérations courantes
+## 7. Opérations courantes
+
+### Mettre à jour l'application
 
 ```bash
-# Mise à jour de l'application
-git pull
-docker compose up -d --build
+# 1. En local — builder et pousser la nouvelle image
+docker build -t mathieumarcelino/portfolio-cms:latest .
+docker push mathieumarcelino/portfolio-cms:latest
+
+# 2. Sur le VPS — télécharger et relancer
+docker compose pull
+docker compose up -d
 docker compose logs -f
 
 # Voir les logs en temps réel
