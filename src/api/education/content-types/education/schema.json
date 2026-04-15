@@ -31,7 +31,7 @@
           "localized": true
         }
       },
-      "required": true
+      "required": false
     },
     "url": {
       "type": "string",
@@ -60,6 +60,16 @@
       "component": "achievement.achievement",
       "repeatable": true
     },
+    "isList": {
+      "type": "boolean",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "required": true,
+      "default": false
+    },
     "beginning": {
       "type": "date",
       "pluginOptions": {
@@ -75,6 +85,16 @@
         "i18n": {
           "localized": false
         }
+      },
+      "conditions": {
+        "visible": {
+          "!=": [
+            {
+              "var": "isCurrent"
+            },
+            true
+          ]
+        }
       }
     },
     "isCurrent": {
@@ -82,6 +102,16 @@
       "pluginOptions": {
         "i18n": {
           "localized": false
+        }
+      },
+      "required": true,
+      "default": false
+    },
+    "isYearly": {
+      "type": "boolean",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
         }
       },
       "required": true,
