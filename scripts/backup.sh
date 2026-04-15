@@ -26,20 +26,19 @@ mkdir -p "$BACKUP_DIR"
 
 echo "[$(date -Iseconds)] Démarrage de la sauvegarde SQLite (Online Backup API)…"
 
-# ── Backup via better-sqlite3 (API de backup en ligne, sans verrouiller la DB) ─
-docker exec "$CONTAINER" node - <<'JSEOF'
-const Database = require('/app/node_modules/better-sqlite3');
-const db = new Database('/app/.tmp/data.db', { readonly: true });
-db.backup('/tmp/strapi_backup.db')
-  .then(() => {
+# ── Backup via VACUUM INTO (synchrone, cohérent, sans verrouiller la DB) ──────
+docker exec "$CONTAINER" node -e "
+  const D = require('/app/node_modules/better-sqlite3');
+  const db = new D('/app/.tmp/data.db', { readonly: true });
+  try {
+    db.exec(\"VACUUM INTO '/tmp/strapi_backup.db'\");
     db.close();
-    console.log('Backup SQLite terminé.');
-  })
-  .catch(err => {
-    console.error('Erreur backup :', err.message);
+    process.stdout.write('Backup SQLite terminé.\n');
+  } catch (err) {
+    process.stderr.write('Erreur backup : ' + err.message + '\n');
     process.exit(1);
-  });
-JSEOF
+  }
+"
 
 # ── Extraction du backup hors du conteneur ────────────────────────────────────
 docker cp "${CONTAINER}:/tmp/strapi_backup.db" "$BACKUP_FILE"
