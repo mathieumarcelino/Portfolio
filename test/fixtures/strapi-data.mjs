@@ -63,6 +63,8 @@ const frTranslations = {
   Website: 'Site',
   Gallery: 'Galerie',
   'Screenshot of': 'Capture de',
+  'In development': 'En cours de développement',
+  'In progress': 'En cours',
 };
 
 export const translations = {
@@ -149,6 +151,8 @@ export const projects = {
       // Slug commun aux langues (la version anglaise a un autre nom)
       slug: 'alpha',
       description: 'Application de démonstration.',
+      // Projet en cours de développement
+      inProgress: true,
       // Article : titres, liste, lien, image de la médiathèque (/uploads/…),
       // lien javascript: et HTML brut (neutralisés)
       content:
@@ -177,7 +181,8 @@ export const projects = {
       content: null,
       gallery: null,
       date: '2021-01-01',
-      url: null,
+      // URL facultative, laissée vide dans Strapi
+      url: '',
       github: [],
       languages: [],
       image: null,

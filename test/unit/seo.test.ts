@@ -126,6 +126,7 @@ describe('buildProjectSeo', () => {
     name: 'PianoAI',
     description: 'IA qui compose des mélodies de piano.',
     year: '2023',
+    inProgress: false,
     linkLabel: 'piano.example.com',
     href: 'https://piano.example.com',
     image: { src: 'https://media.test/piano.png', width: 960, height: 540, isSvg: false },

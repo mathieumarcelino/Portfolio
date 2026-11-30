@@ -1,8 +1,11 @@
 ---
+// Section Projets de l'accueil : grille de cartes. Toute la carte mène à la
+// page du projet (lien étiré sur le titre) ; les liens vers le site et vers
+// GitHub sont sur cette page, pas sur la carte.
 import './Project.css';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { faLink } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faLink } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg } from '../../lib/icons';
+import StatusBadge from '../StatusBadge/StatusBadge.astro';
 import StrapiImage from '../StrapiImage.astro';
 import TechTag from '../TechTag/TechTag.astro';
 import type { ProjectData, Translator } from '../../lib/types';
@@ -19,63 +22,40 @@ const { projects, t } = Astro.props;
   <div class="cont-title">
     <h2 class="text-1">{t('Projects')}</h2>
   </div>
-  <div class="project-item-cont">
+  <ul class="project-item-cont">
     {
       projects.map((project) => (
-        <div class="project-item">
+        <li class="project-item">
           <div class="project-image-cont">
             {project.image ? (
               <StrapiImage
                 image={project.image}
-                alt={`Demo ${project.name}`}
+                alt=""
                 class="project-image"
-                width={960}
+                width={640}
                 widths={[320, 480, 640, 960]}
-                sizes="(max-width: 600px) 40vw, (max-width: 1024px) 50vw, (max-width: 1440px) 30vw, 25vw"
+                sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 330px"
               />
             ) : (
               <div class="project-image-default" set:html={iconSvg(faLink)} />
             )}
-            {project.github.length > 0 && (
-              <div class="project-github-cont">
-                {project.github.map((repo) => (
-                  <a
-                    href={repo.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="project-github"
-                    title={`GitHub${repo.name ? ` - ${repo.name}` : ''}`}
-                  >
-                    <Fragment set:html={iconSvg(faGithub)} />
-                    <span class="sr-only">GitHub {project.name} </span>
-                    {repo.name && <span>{repo.name}</span>}
-                    <span class="sr-only"> ({t('opens in a new tab')})</span>
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
           <div class="project-text-cont">
-            <div>
+            <div class="project-top">
               {/* Lien étiré : toute la carte mène à la page du projet */}
-              <h3 class="text-2 spacer-1 ellipsis">
+              <h3 class="text-2 project-name">
                 <a class="project-card-link" href={project.path}>
                   {project.name}
                 </a>
               </h3>
-              <p class="text-3 spacer-2">{project.year}</p>
-              <p class="text-4 spacer-2">{project.description}</p>
+              {project.inProgress ? (
+                <StatusBadge label={t('In progress')} pulse class="project-status" />
+              ) : (
+                <p class="text-3 project-year">{project.year}</p>
+              )}
             </div>
-            <div class="project-text-sub-cont">
-              <div class="project-link-cont spacer-1">
-                {project.href && (
-                  // Lien direct vers le site, au-dessus du lien étiré de la carte
-                  <a class="text-4 link project-link" href={project.href} target="_blank" rel="noopener noreferrer">
-                    {project.linkLabel}
-                    <span class="sr-only"> ({t('opens in a new tab')})</span>
-                  </a>
-                )}
-              </div>
+            <p class="text-4 project-description">{project.description}</p>
+            <div class="project-foot">
               {project.languages.length > 0 && (
                 <ul class="tech-tags">
                   {project.languages.map((language) => (
@@ -83,11 +63,11 @@ const { projects, t } = Astro.props;
                   ))}
                 </ul>
               )}
+              <span class="project-arrow" aria-hidden="true" set:html={iconSvg(faArrowRight)} />
             </div>
           </div>
-        </div>
+        </li>
       ))
     }
-  </div>
+  </ul>
 </section>
-

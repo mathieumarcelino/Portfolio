@@ -30,9 +30,14 @@ const { t } = Astro.props;
     // Le thème peut aussi changer avec le réglage du système (script du <head>).
     new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
+    button.addEventListener('animationend', () => button.classList.remove('theme-toggle--animate'));
     button.addEventListener('click', () => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
       root.dataset.theme = next;
+      // Relance l'animation de l'icône (Nav.css), même sur des clics rapprochés
+      button.classList.remove('theme-toggle--animate');
+      void button.offsetWidth;
+      button.classList.add('theme-toggle--animate');
       try {
         localStorage.setItem('theme', next);
       } catch {

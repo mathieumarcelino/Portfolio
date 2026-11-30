@@ -30,12 +30,16 @@
   --color-link-hover: light-dark(#4242c2, #bdbcff);
   --color-focus: light-dark(#5352ed, #a09fff);      /* contour de focus clavier */
 
+  /* Statut « en cours de développement » (pastille de la page projet ;
+     décoratif, le texte de la pastille garde --color-text) */
+  --color-status-wip: light-dark(#f59e0b, #fbbf24);
+
   /* Timeline */
   --color-dot: light-dark(#2f3542, #3a3d4d);        /* pastille ronde des entrées */
   --color-on-dot: #ffffff;
 
   /* Mise en page : largeur des blocs = min(100 % - 2 × marge, max) */
-  --content-max: 1400px;
+  --content-max: 1320px;
   --page-gutter: 16px;               /* 64px au-delà de 600 px (voir plus bas) */
 
   /* Espacements */

@@ -771,7 +771,7 @@ export interface ApiProfileProfile extends Struct.SingleTypeSchema {
 export interface ApiProjectProject extends Struct.CollectionTypeSchema {
   collectionName: 'projects';
   info: {
-    description: "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun \u00E0 toutes les langues (g\u00E9n\u00E9r\u00E9 depuis le nom) ; content = article en Markdown ; gallery = images en fin d'article.";
+    description: "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun \u00E0 toutes les langues (g\u00E9n\u00E9r\u00E9 depuis le nom) ; content = article en Markdown ; inProgress = projet en cours de d\u00E9veloppement ; gallery = images en fin d'article.";
     displayName: 'Project';
     pluralName: 'projects';
     singularName: 'project';
@@ -826,6 +826,13 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
           localized: true;
         };
       }>;
+    inProgress: Schema.Attribute.Boolean &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }> &
+      Schema.Attribute.DefaultTo<false>;
     languages: Schema.Attribute.Relation<'oneToMany', 'api::language.language'>;
     locale: Schema.Attribute.String;
     localizations: Schema.Attribute.Relation<
@@ -850,7 +857,6 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     url: Schema.Attribute.String &
-      Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
           localized: true;

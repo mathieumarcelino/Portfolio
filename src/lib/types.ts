@@ -58,6 +58,8 @@ export interface StrapiProject {
   /** Images affichées en fin d'article (facultatif). */
   gallery: StrapiMedia[] | null;
   date: string;
+  /** Projet en cours de développement (case à cocher, commune aux langues). */
+  inProgress?: boolean | null;
   url: string | null;
   github: { name: string | null; url: string }[] | null;
   languages: { name: string; boxColor: string; textColor: string }[] | null;
@@ -130,6 +132,8 @@ export interface ProjectData {
   name: string;
   description: string;
   year: string;
+  /** Projet en cours de développement. */
+  inProgress: boolean;
   /** Lien affiché (sans protocole), ou null si le projet n'a pas d'URL. */
   linkLabel: string | null;
   /** URL complète du projet, ou null. */

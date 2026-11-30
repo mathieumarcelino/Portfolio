@@ -49,6 +49,45 @@
     display: flex;
 }
 
+/* Au clic : l'icône qui apparaît arrive en tournant et en grossissant
+   (soleil dans un sens, lune dans l'autre). Classe posée par le script de
+   ThemeToggle.astro, donc rien au chargement de la page. */
+.theme-toggle--animate .theme-toggle-sun {
+    animation: theme-toggle-sun 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-toggle--animate .theme-toggle-moon {
+    animation: theme-toggle-moon 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes theme-toggle-sun {
+    from {
+        opacity: 0;
+        transform: rotate(-120deg) scale(0.4);
+    }
+    to {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+}
+
+@keyframes theme-toggle-moon {
+    from {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.4);
+    }
+    to {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle--animate .theme-toggle-icon {
+        animation: none;
+    }
+}
+
 .select-wrapper {
     position: relative;
     display: inline-block;

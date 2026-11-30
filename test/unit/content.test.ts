@@ -144,7 +144,8 @@ describe('pages projet', () => {
     const { projects } = await frPage();
     expect(projects[0].contentHtml).toContain('<h2>Le projet</h2>');
     expect(projects[0].gallery).toEqual([{ src: 'https://media.test/uploads/alpha.png', width: 1200, height: 675, isSvg: false }]);
-    expect(projects[1]).toMatchObject({ contentHtml: '', gallery: [] });
+    expect(projects[1]).toMatchObject({ contentHtml: '', gallery: [], href: null, linkLabel: null, inProgress: false });
+    expect(projects[0].inProgress).toBe(true);
   });
 
   it('fait échouer le build si deux projets ont la même adresse', async () => {
