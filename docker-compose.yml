@@ -12,14 +12,15 @@ networks:
 
 volumes:
   # Données du CMS : volumes EXISTANTS, réutilisés par leur nom exact (créés
-  # à l'origine par /opt/portfolio-cms). external: true -> jamais créés ni
+  # à l'origine par l'ancien projet Compose « portfoliocms », lancé depuis
+  # /root/PortfolioCMS). external: true -> jamais créés ni
   # supprimés par Compose. deploy.sh refuse de démarrer s'ils sont absents.
   cms_db:
     external: true
-    name: ${CMS_DB_VOLUME:-portfolio-cms_sqlite_data}
+    name: ${CMS_DB_VOLUME:-portfoliocms_sqlite_data}
   cms_uploads:
     external: true
-    name: ${CMS_UPLOADS_VOLUME:-portfolio-cms_uploads_data}
+    name: ${CMS_UPLOADS_VOLUME:-portfoliocms_uploads_data}
 
 services:
   # CMS Strapi : image construite par GitHub Actions (cms-image.yml).
