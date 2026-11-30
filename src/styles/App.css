@@ -59,44 +59,49 @@ body{
 }
 
 .main>div:last-of-type{
-  margin-bottom: 32px;
+  margin-bottom: var(--space-4);
 }
 
+/* Largeur commune de la nav, des blocs et de la grille Expériences /
+   Formations : pleine largeur moins les marges, plafonnée à --content-max. */
+.b-e-1,
+.b-1,
 .el-2{
-  display: flex;
-  margin-top: 32px;
-  justify-content: center;
-  width: 100%;
-  gap: 32px;
-}
-
-.b-2{
-  width: calc(35% - 48px);
-  padding: 32px;
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
+  width: min(100% - 2 * var(--page-gutter), var(--content-max));
+  box-sizing: border-box;
 }
 
 .el-1{
   display: flex;
-  margin-top: 32px;
+  margin-top: var(--space-4);
   justify-content: center;
   width: 100%;
 }
 
 .el-1:has(.b-e-1) {
-  margin: 16px 0 -16px 0;
+  margin: var(--space-2) 0 calc(-1 * var(--space-2)) 0;
 }
 
-.b-1{
-  width: 70%;
-  padding: 32px;
+.b-1,
+.b-2{
+  padding: var(--space-4);
   background: var(--color-surface);
   border-radius: var(--radius-md);
+  box-sizing: border-box;
 }
 
-.b-e-1{
-  width: calc(70% + 64px);
+/* Expériences / Formations : une colonne, deux au-delà de 1024 px */
+.el-2{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 1025px){
+  .el-2{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .cont-title{
@@ -105,24 +110,24 @@ body{
 }
 
 .text-1{
-  font-size: 30px;
+  font-size: clamp(22px, 18px + 0.9vw, 30px);
   color: var(--color-text);
 }
 
 .text-2{
-  font-size: 18px;
+  font-size: clamp(16px, 13.5px + 0.35vw, 18px);
   color: var(--color-text);
   font-weight: 500;
   line-height: 1.2;
 }
 
 .text-3{
-  font-size: 16px;
+  font-size: clamp(14px, 11.5px + 0.35vw, 16px);
   color: var(--color-text-muted);
 }
 
 .text-4{
-  font-size: 16px;
+  font-size: clamp(14px, 11.5px + 0.35vw, 16px);
   color: var(--color-text);
   line-height: 1.4;
 }
@@ -193,124 +198,28 @@ li:not(:last-child) {
   background: var(--color-primary-hover);
 }
 
-@media screen and (min-width: 1024px) and (max-width: 1440px) {
-  .b-2{
-    width: calc(40% - 48px);
-  }
-
-  .b-1{
-    width: 80%;
-  }
-
-  .b-e-1{
-    width: calc(80% + 64px);
-  }
-}
-
-@media screen and (min-width: 600px) and (max-width: 1024px) {
-  .main{
-    padding: 0 64px;
-  }
-
-  .el-1{
-    width: 100%;
-  }
-
-  .el-2{
-    width: 100%;
-    flex-wrap: wrap;
-    margin-top: 32px;
-  }
-
-  .b-2{
-    width: calc(100% - 64px);
-  }
-
-  .b-1{
-    width: calc(100% - 64px);
-  }
-
-  .b-e-1{
-    width: calc(100% + 64px);
-  }
-
-  .cont-title{
-    margin-bottom: 32px;
-  }
-
-  .text-1{
-    font-size: 24px;
-  }
-
-  .text-2{
-    font-size: 16px;
-  }
-  
-  .text-3{
-    font-size: 14px;
-  }
-  
-  .text-4{
-    font-size: 14px;
-  }
-
-}
-
 @media screen and (max-width: 600px) {
-  .main{
-    padding: 0 16px;
-  }
-
   .el-1{
-    width: 100%;
-    margin-top: 16px;
-  }  
+    margin-top: var(--space-2);
+  }
 
   .el-2{
-    width: 100%;
-    margin-top: 16px;
-    flex-wrap: wrap;
-    gap: 16px;
+    margin-top: var(--space-2);
+    gap: var(--space-2);
   }
 
+  .b-1,
   .b-2{
-    width: calc(100% - 32px);
-    padding: 16px;
-  }
-
-  .b-1{
-    width: calc(100% - 32px);
-    padding: 16px;
+    padding: var(--space-2);
   }
 
   .el-1:has(.b-e-1) {
-    margin: 16px 0 0 0;
-  }
-
-  .b-e-1{
-    width: calc(100% + 32px);
+    margin: var(--space-2) 0 0 0;
   }
 
   .cont-title{
-    margin-bottom: 24px;
-    margin-left: 8px;
-    margin-top: 8px;
+    margin-bottom: var(--space-3);
+    margin-left: var(--space-1);
+    margin-top: var(--space-1);
   }
-
-  .text-1{
-    font-size: 22px;
-  }
-
-  .text-2{
-    font-size: 16px;
-  }
-  
-  .text-3{
-    font-size: 14px;
-  }
-  
-  .text-4{
-    font-size: 14px;
-  }
-
 }

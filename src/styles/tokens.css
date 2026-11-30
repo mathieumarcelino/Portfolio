@@ -24,9 +24,28 @@
   --color-dot: #2f3542;             /* pastille ronde des entrées */
   --color-on-dot: #ffffff;
 
+  /* Mise en page : largeur des blocs = min(100 % - 2 × marge, max) */
+  --content-max: 1216px;
+  --page-gutter: 16px;               /* 64px au-delà de 600 px (voir plus bas) */
+
+  /* Espacements */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+
   /* Formes */
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 10px;
   --shadow-menu: 0 0 30px rgba(82, 82, 237, 0.15);
+}
+
+/* Points de rupture du site : mobile <= 600 px, tablette 601-1024 px,
+   ordinateur > 1024 px (mêmes valeurs dans tous les composants). */
+@media (min-width: 601px){
+  :root{
+    --page-gutter: 64px;
+  }
 }
