@@ -47,8 +47,7 @@
         "i18n": {
           "localized": true
         }
-      },
-      "required": true
+      }
     },
     "achievements": {
       "type": "component",

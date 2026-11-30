@@ -93,6 +93,7 @@ describe('buildSeo', () => {
             place: 'Acme',
             url: 'https://acme.example',
             detail: null,
+            duration: null,
             period: '',
             isCurrent: true,
             logo: null,

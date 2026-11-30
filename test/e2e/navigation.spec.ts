@@ -107,3 +107,40 @@ test('box Compétences : domaines dans l’ordre, pastilles, couleurs sûres', a
   // Expériences et Formations compactes : plus de liste de réalisations
   await expect(page.locator('.timeline-item li')).toHaveCount(0);
 });
+
+test('un détail d’expérience très long revient à la ligne sans rien faire déborder', async ({ page }) => {
+  await page.goto('/');
+  const detail = page.locator('.timeline-subtext').first();
+  const before = (await detail.boundingBox())!.height;
+  await detail.evaluate((el) => {
+    el.lastChild!.textContent = ' Alternance (2019-2023) puis CDI, développement full-stack PHP/Symfony et React. '.repeat(4);
+  });
+  // Le texte passe sur plusieurs lignes au lieu d'être coupé
+  expect((await detail.boundingBox())!.height).toBeGreaterThan(before * 2);
+  // Aucun défilement horizontal de la page
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // La colonne Expériences / Formations ne passe pas sous la box Compétences
+  const col = (await page.locator('.el-2-col').boundingBox())!;
+  const skills = (await page.locator('section.skills').boundingBox())!;
+  if (skills.x > col.x) expect(col.x + col.width).toBeLessThanOrEqual(skills.x);
+});
+
+test('sans détail, une expérience n’affiche pas de séparateur en trop', async ({ page }) => {
+  await page.goto('/');
+  const subtexts = page.locator('section').filter({ hasText: 'Expériences' }).locator('.timeline-subtext');
+  // Avec détail : période ● durée ● détail
+  await expect(subtexts.nth(0).locator('.text-separator')).toHaveCount(2);
+  // Sans détail : période ● durée, rien après
+  await expect(subtexts.nth(1).locator('.text-separator')).toHaveCount(1);
+  await expect(subtexts.nth(1)).toHaveText(/4\sans,?\s*$/);
+});
+
+test('sans détail, une formation n’affiche pas de séparateur', async ({ page }) => {
+  await page.goto('/');
+  const subtexts = page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: 'Formations' }) }).locator('.timeline-subtext');
+  // Avec détail : période ● détail (pas de durée pour les formations)
+  await expect(subtexts.nth(0).locator('.text-separator')).toHaveCount(1);
+  // Sans détail : la période seule
+  await expect(subtexts.nth(1).locator('.text-separator')).toHaveCount(0);
+  await expect(subtexts.nth(1)).toHaveText('2018 - 2021');
+});

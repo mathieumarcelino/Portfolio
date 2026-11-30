@@ -94,8 +94,11 @@ describe('getPageData (fr)', () => {
     });
     // Version compacte : plus de liste de réalisations
     expect(experiences[0]).not.toHaveProperty('description');
+    // Détail facultatif : vide ou blanc devient null
+    expect(experiences[1].detail).toBeNull();
     expect(experiences[1].url).toBeNull();
     expect(educations[0]).toMatchObject({ type: 'education', period: '2021 - 2023' });
+    expect(educations[1]).toMatchObject({ period: '2018 - 2021', detail: null, duration: null });
   });
 
   it('ajoute https:// aux URL de projets et n’invente pas de lien sans URL', async () => {

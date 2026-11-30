@@ -105,6 +105,8 @@ export interface TimelineData {
   url: string | null;
   detail: string | null;
   period: string;
+  /** Durée du poste (« 1 an et 2 mois »), expériences uniquement ; null sinon. */
+  duration: string | null;
   isCurrent: boolean;
   logo: ImageData | null;
 }

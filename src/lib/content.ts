@@ -1,6 +1,6 @@
 // Récupération et mise en forme des données Strapi pour une page de langue.
 import { renderMarkdown } from './markdown';
-import { createTranslator, formatPeriod, toLocales } from './i18n';
+import { createTranslator, formatDuration, formatPeriod, toLocales } from './i18n';
 import { fetchStrapi, resolveImage, StrapiHttpError } from './strapi';
 import type {
   LocaleData,
@@ -39,8 +39,10 @@ function mapTimeline(items: StrapiTimeline[], type: TimelineData['type'], locale
     name: e.name,
     place: e.place,
     url: e.url,
-    detail: e.detail,
+    // Facultatif (expériences) : un détail vide ou blanc n'affiche ni texte ni séparateur
+    detail: e.detail?.trim() || null,
     period: formatPeriod(e.beginning, e.ending, e.isCurrent, e.isYearly, locale, t),
+    duration: type === 'experience' ? formatDuration(e.beginning, e.ending, e.isCurrent, e.isYearly, locale) : null,
     isCurrent: e.isCurrent,
     logo: resolveImage(e.logo),
   }));

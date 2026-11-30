@@ -106,14 +106,21 @@ Les 14 dernières de chaque type sont conservées (`BACKUP_KEEP` pour changer). 
 
 La restauration demande confirmation, sauvegarde d'abord la base actuelle, remplace la base (journaux SQLite compris) et redémarre le CMS. Les fichiers envoyés se restaurent à la main depuis l'archive si besoin.
 
-## 5. Nettoyage périodique
+## 5. Tâches planifiées
 
-`deploy.sh` supprime les images orphelines, mais les rebuilds déclenchés par Strapi en créent aussi. En root (`crontab -e`) :
+En root (`crontab -e`) :
 
 ```cron
 # Dimanche 4 h : images orphelines et cache de build de plus de 7 jours
 0 4 * * 0  docker image prune -f && docker builder prune -f --filter until=168h >> /var/log/docker-prune.log 2>&1
+
+# Le 1er du mois à 5 h : reconstruction du site, pour mettre à jour la durée
+# du poste en cours (calculée au build) même sans publication dans Strapi
+0 5 1 * *  docker exec portfolio-webhook /usr/local/bin/trigger.sh
 ```
+
+- **Nettoyage** : `deploy.sh` supprime les images orphelines, mais les rebuilds déclenchés par Strapi en créent aussi.
+- **Rebuild mensuel** : le site est statique, donc la durée d'un poste en cours (« 3 ans et 2 mois ») est figée à la date du dernier build. La tâche passe par le même mécanisme qu'une publication Strapi (regroupement des demandes, un seul build à la fois, site en ligne inchangé si le build échoue), sans secret ni passage par Nginx Proxy Manager. Elle est décalée d'une heure par rapport au nettoyage du dimanche, pour ne jamais tomber en même temps. Le résultat apparaît dans `docker logs portfolio-webhook` (`site mis à jour` ou `ÉCHEC du build`). Tester une fois à la main : `docker exec portfolio-webhook /usr/local/bin/trigger.sh && docker logs -f portfolio-webhook`.
 
 Ne jamais utiliser `docker system prune --volumes` ni `docker volume prune` : ils supprimeraient la base du CMS s'il est arrêté à ce moment-là.
 
