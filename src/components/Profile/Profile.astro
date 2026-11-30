@@ -39,7 +39,7 @@ const { profile, links, t } = Astro.props;
       </div>
       <div class="card-text-cont">
         <h1 class="text-2 spacer-1">{profile.fullName}</h1>
-        <h2 class="text-3 spacer-1">{profile.job}</h2>
+        <p class="text-3 spacer-1">{profile.job}</p>
         <a href={`mailto:${profile.email}`} class="text-4 spacer-2 link">{profile.email}</a>
         <div class="card-links-cont">
           {

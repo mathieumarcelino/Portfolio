@@ -33,21 +33,24 @@ const seo = buildSeo(data, Astro.site!);
   ogLocaleAlternates={seo.ogLocaleAlternates}
   alternates={seo.alternates}
   jsonLd={seo.jsonLd}
+  skipLabel={t('Skip to content')}
 >
   <div class="main">
     <div class="el-1">
       <Nav current={locale} locales={locales} />
     </div>
-    <div class="el-1">
-      <Profile profile={profile} links={links} t={t} />
-    </div>
-    <div class="el-2">
-      <Timeline type="experience" items={experiences} t={t} />
-      <Timeline type="education" items={educations} t={t} />
-    </div>
-    <div class="el-1">
-      <Project projects={projects} t={t} />
-    </div>
+    <main id="contenu" class="main-content">
+      <div class="el-1">
+        <Profile profile={profile} links={links} t={t} />
+      </div>
+      <div class="el-2">
+        <Timeline type="experience" items={experiences} t={t} />
+        <Timeline type="education" items={educations} t={t} />
+      </div>
+      <div class="el-1">
+        <Project projects={projects} t={t} />
+      </div>
+    </main>
     <div class="el-1">
       <Footer t={t} />
     </div>

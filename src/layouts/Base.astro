@@ -24,6 +24,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Page à exclure des moteurs de recherche (ex. 404). */
   noindex?: boolean;
+  /** Texte du lien d'évitement vers #contenu (traduit). */
+  skipLabel: string;
 }
 
 const {
@@ -36,6 +38,7 @@ const {
   alternates = [],
   jsonLd,
   noindex = false,
+  skipLabel,
 } = Astro.props;
 
 // URL absolue de la page courante : chaque langue est sa propre URL canonique.
@@ -86,6 +89,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     {jsonLdText && <script type="application/ld+json" is:inline set:html={jsonLdText} />}
   </head>
   <body>
+    <a class="skip-link" href="#contenu">{skipLabel}</a>
     <slot />
   </body>
 </html>
