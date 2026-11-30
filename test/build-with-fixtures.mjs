@@ -6,7 +6,14 @@
 import { spawn } from 'node:child_process';
 import { MOCK_STRAPI_PORT, startMockStrapi } from './mock-strapi.mjs';
 
-const server = await startMockStrapi();
+// Réutilise un faux Strapi déjà lancé (CI : il reste actif pendant les
+// tests pour servir les médias), sinon en démarre un pour le build.
+let server = null;
+try {
+  server = await startMockStrapi();
+} catch (error) {
+  if (error.code !== 'EADDRINUSE') throw error;
+}
 const url = `http://127.0.0.1:${MOCK_STRAPI_PORT}`;
 
 const child = spawn('npx', ['astro', 'build'], {
@@ -15,6 +22,6 @@ const child = spawn('npx', ['astro', 'build'], {
 });
 
 child.on('exit', (code) => {
-  server.close();
+  server?.close();
   process.exit(code ?? 1);
 });
