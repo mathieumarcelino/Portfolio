@@ -250,12 +250,9 @@
     background: none;
 }
 
-/* Galerie */
-.project-gallery-title{
-    margin-bottom: var(--space-2);
-    font-size: 1.3em;
-    font-weight: 500;
-    color: var(--color-text);
+/* Galerie : sans titre, même marge intérieure que le bloc de l'image principale */
+.project-gallery{
+    padding: var(--space-2);
 }
 
 .project-gallery-grid{
@@ -304,7 +301,8 @@
         margin-bottom: 0;
     }
 
-    .project-cover-box{
+    .project-cover-box,
+    .project-gallery{
         padding: var(--space-1);
     }
 

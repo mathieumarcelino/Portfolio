@@ -35,7 +35,7 @@
   --color-on-dot: #ffffff;
 
   /* Mise en page : largeur des blocs = min(100 % - 2 × marge, max) */
-  --content-max: 1400px;
+  --content-max: 1320px;
   --page-gutter: 16px;               /* 64px au-delà de 600 px (voir plus bas) */
 
   /* Espacements */

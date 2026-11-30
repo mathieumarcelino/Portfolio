@@ -112,8 +112,7 @@ const hasLinks = Boolean(project.href) || project.github.length > 0;
       {project.contentHtml && <article class="b-2 project-article" set:html={project.contentHtml} />}
       {
         project.gallery.length > 0 && (
-          <section class="b-2 project-gallery">
-            <h2 class="project-gallery-title">{t('Gallery')}</h2>
+          <section class="b-2 project-gallery" aria-label={t('Gallery')}>
             <div class="project-gallery-grid">
               {project.gallery.map((image, i) => (
                 <StrapiImage
