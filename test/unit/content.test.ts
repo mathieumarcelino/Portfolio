@@ -1,0 +1,121 @@
+// Couche de données (src/lib/content.ts + strapi.ts), avec un fetch simulé
+// qui répond à partir des données fictives de test/fixtures/.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fixtureResponse } from '../fixtures/strapi-data.mjs';
+import { getLocales, getPageData, getTranslator } from '../../src/lib/content';
+
+const requests: { url: URL; headers: Record<string, string> }[] = [];
+
+function stubFetch(override?: (url: URL) => Response | undefined) {
+  vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+    const url = new URL(input);
+    requests.push({ url, headers: (init?.headers ?? {}) as Record<string, string> });
+    const custom = override?.(url);
+    if (custom) return custom;
+    const { status, body } = fixtureResponse(url.pathname, url.searchParams);
+    return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  });
+}
+
+beforeEach(() => {
+  requests.length = 0;
+  stubFetch();
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+async function frPage() {
+  const locales = await getLocales();
+  return getPageData(locales[0], locales);
+}
+
+describe('requêtes vers Strapi', () => {
+  it('envoie le token et sérialise les tableaux en key[0]=…', async () => {
+    await frPage();
+    const projects = requests.find((r) => r.url.pathname === '/api/projects')!;
+    expect(projects.headers.Authorization).toBe('Bearer jeton-de-test');
+    expect(projects.url.searchParams.get('sort[0]')).toBe('date:desc');
+    expect(projects.url.searchParams.get('pagination[pageSize]')).toBe('100');
+    expect(projects.url.searchParams.get('locale')).toBe('fr');
+  });
+
+  it('fait échouer le build si Strapi répond en erreur', async () => {
+    stubFetch((url) => (url.pathname === '/api/links' ? new Response('{}', { status: 500 }) : undefined));
+    await expect(frPage()).rejects.toThrow('Strapi a répondu 500 sur /api/links');
+  });
+
+  it('fait échouer le build si Strapi est injoignable', async () => {
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('fetch failed');
+    });
+    await expect(getLocales()).rejects.toThrow(/Strapi injoignable/);
+  });
+
+  it('fait échouer le build si le profil d’une langue est introuvable (404)', async () => {
+    await expect(getPageData({ code: 'de', name: 'Deutsch', isDefault: false, path: '/de/' }, [])).rejects.toThrow(
+      'Strapi a répondu 404 sur /api/profile',
+    );
+  });
+
+  it('fait échouer le build si le profil d’une langue est vide', async () => {
+    stubFetch((url) =>
+      url.pathname === '/api/profile' ? new Response(JSON.stringify({ data: null, meta: {} }), { status: 200 }) : undefined,
+    );
+    const locales = await getLocales();
+    await expect(getPageData(locales[0], locales)).rejects.toThrow('Aucun profil publié dans Strapi pour la langue "fr"');
+  });
+});
+
+describe('getPageData (fr)', () => {
+  it('assemble le profil, avec le Markdown rendu et le HTML brut échappé', async () => {
+    const { profile } = await frPage();
+    expect(profile.fullName).toBe('Camille Martin');
+    expect(profile.descriptionHtml).toContain('<strong>web</strong>');
+    expect(profile.descriptionHtml).toContain('&lt;script&gt;');
+    expect(profile.descriptionHtml).not.toContain('<script>');
+  });
+
+  it('rend les URL de médias absolues avec STRAPI_MEDIA_URL', async () => {
+    const { profile, experiences } = await frPage();
+    expect(profile.image).toEqual({ src: 'https://media.test/uploads/avatar.png', width: 400, height: 400, isSvg: false });
+    expect(experiences[0].logo).toMatchObject({ src: 'https://media.test/uploads/acme.svg', isSvg: true });
+  });
+
+  it('met en forme les expériences et formations', async () => {
+    const { experiences, educations } = await frPage();
+    expect(experiences[0]).toMatchObject({
+      type: 'experience',
+      period: "Oct. 2023 - Aujourd'hui",
+      isCurrent: true,
+      description: ['Refonte du site.', "Création d'outils internes."],
+    });
+    expect(experiences[1].url).toBeNull();
+    expect(educations[0]).toMatchObject({ type: 'education', period: '2021 - 2023', isList: false });
+  });
+
+  it('ajoute https:// aux URL de projets et n’invente pas de lien sans URL', async () => {
+    const { projects } = await frPage();
+    expect(projects[0]).toMatchObject({ href: 'https://alpha.example.com', linkLabel: 'alpha.example.com', year: '2025' });
+    expect(projects[1]).toMatchObject({ href: null, linkLabel: null, image: null, github: [], languages: [] });
+  });
+
+  it('corrige le contraste des pastilles illisibles et le signale', async () => {
+    const { projects } = await frPage();
+    expect(projects[0].languages).toEqual([
+      { name: 'Go', boxColor: '#00ADD8', textColor: '#1f1f1f' },
+      { name: 'TypeScript', boxColor: '#3178C6', textColor: '#ffffff' },
+    ]);
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Pastille « Go »'));
+  });
+
+  it('traduit l’interface et retombe sur la clé si besoin', async () => {
+    const t = await getTranslator('en');
+    expect(t('Present')).toBe('Present');
+    expect(t('Projects')).toBe('Projects');
+    expect((await frPage()).t('Projects')).toBe('Projets');
+  });
+});
