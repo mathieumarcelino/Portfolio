@@ -141,10 +141,6 @@
     .project-item{
         width: calc(25% - 24px);
     }
-
-    .project-link-cont a svg{
-        height: 20px;
-    }
 }
 
 @media screen and (min-width: 1024px) and (max-width: 1440px) {
@@ -154,11 +150,6 @@
 }
 
 @media screen and (min-width: 600px) and (max-width: 1024px) {
-    .project-cont-subtitle{
-        margin-bottom: 16px;
-        font-size: 24px;
-        margin-left: 8px;
-    }
 
     .project-item-cont{
         gap: 16px;
@@ -187,11 +178,6 @@
 }
 
 @media screen and (max-width: 600px) {
-    .project-cont-subtitle{
-        margin-bottom: 16px;
-        font-size: 24px;
-        margin-left: 8px;
-    }
 
     .project-item-cont{
         gap: 16px;
