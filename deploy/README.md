@@ -21,8 +21,16 @@ Nginx Proxy Manager joint `portfolio-cms:1337` (cms.mathi3u.com), `portfolio-app
 
 | Fichier | Contenu | Modèle |
 |---|---|---|
-| `~/Portfolio/.env` | `STRAPI_URL`, `STRAPI_TOKEN` (lecture seule), `WEBHOOK_SECRET`, options | `.env.exemple` |
+| `~/Portfolio/.env` | `STRAPI_URL`, `STRAPI_TOKEN` (voir ci-dessous), `WEBHOOK_SECRET`, options | `.env.exemple` |
 | `~/Portfolio/cms/.env` | Secrets Strapi (`APP_KEYS`, `JWT_SECRET`…), `PUBLIC_URL` | `cms/.env.example` |
+
+### Token Strapi du site
+
+Le build lit Strapi avec `STRAPI_TOKEN`. Type de token à créer dans **Settings → API Tokens** :
+
+- **Custom** (recommandé) avec, pour chaque type de contenu affiché (Profile, Link, Translation, Experience, Education, Project, Language, Skill category), les droits `find` (et `findOne` quand il existe), **plus** `Internationalization → listLocales`.
+- **Read-only ne suffit pas** : il lit les contenus mais pas la liste des langues (`/api/i18n/locales`), et le build échoue (403).
+- **À chaque nouveau type de contenu**, ajouter ses droits `find` au token Custom, sinon Strapi répond 403 et le build échoue (avec un token Full access, rien à faire, mais il donne aussi l'écriture).
 
 ## 2. Bascule depuis l'ancien déploiement (une seule fois)
 

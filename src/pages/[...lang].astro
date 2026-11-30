@@ -6,6 +6,7 @@ import Footer from '../components/Footer/Footer.astro';
 import Nav from '../components/Nav/Nav.astro';
 import Profile from '../components/Profile/Profile.astro';
 import Project from '../components/Project/Project.astro';
+import Skills from '../components/Skills/Skills.astro';
 import Timeline from '../components/Timeline/Timeline.astro';
 import { getLocales, getPageData } from '../lib/content';
 import { buildSeo } from '../lib/seo';
@@ -20,7 +21,7 @@ export async function getStaticPaths() {
 
 const { locale, locales } = Astro.props;
 const data = await getPageData(locale, locales);
-const { t, profile, links, experiences, educations, projects } = data;
+const { t, profile, links, experiences, educations, projects, skills } = data;
 const seo = buildSeo(data, Astro.site!);
 ---
 
@@ -44,8 +45,11 @@ const seo = buildSeo(data, Astro.site!);
         <Profile profile={profile} links={links} t={t} />
       </div>
       <div class="el-2">
-        <Timeline type="experience" items={experiences} t={t} />
-        <Timeline type="education" items={educations} t={t} />
+        <div class="el-2-col">
+          <Timeline type="experience" items={experiences} t={t} />
+          <Timeline type="education" items={educations} t={t} />
+        </div>
+        {skills.length > 0 && <Skills groups={skills} t={t} />}
       </div>
       <div class="el-1">
         <Project projects={projects} t={t} />
