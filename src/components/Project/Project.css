@@ -50,6 +50,29 @@
     text-overflow: ellipsis;
 }
 
+/* Survol d'une carte cliquable (appareils avec souris) */
+.project-item:has(.project-card-link){
+    transition: outline-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+@media (hover: hover){
+    .project-item:has(.project-card-link):hover{
+        outline-color: var(--color-primary);
+        box-shadow: var(--shadow-card-hover);
+        transform: translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .project-item:has(.project-card-link){
+        transition: none;
+    }
+
+    .project-item:has(.project-card-link):hover{
+        transform: none;
+    }
+}
+
 /* Lien étiré : le lien du projet couvre toute la carte (clic n'importe où),
    tout en restant un vrai lien, accessible au clavier. */
 .project-card-link::after{
@@ -171,10 +194,6 @@
     .project-github svg{
         height: 17px;
     }
-
-    .project-item:hover{
-        outline: 1px solid var(--color-border);
-    }
 }
 
 @media screen and (max-width: 600px) {
@@ -215,10 +234,6 @@
 
     .project-github svg{
         height: 16px;
-    }
-
-    .project-item:hover{
-        outline: 1px solid var(--color-border);
     }
 
     .project-image-default svg{

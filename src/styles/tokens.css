@@ -40,6 +40,7 @@
   --radius-md: 8px;
   --radius-lg: 10px;
   --shadow-menu: 0 0 30px rgba(82, 82, 237, 0.15);
+  --shadow-card-hover: 0 8px 24px rgba(47, 53, 66, 0.12);
 }
 
 /* Points de rupture du site : mobile <= 600 px, tablette 601-1024 px,
