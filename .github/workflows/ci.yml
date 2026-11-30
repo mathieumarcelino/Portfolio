@@ -45,8 +45,8 @@ jobs:
       - name: Tests unitaires (Vitest)
         run: npm test
 
-      - name: Scripts du webhook (shellcheck)
-        run: shellcheck -s sh deploy/webhook/*.sh
+      - name: Scripts de déploiement (shellcheck)
+        run: shellcheck -s sh deploy/webhook/*.sh && shellcheck -x deploy/*.sh
 
   site:
     name: Build, bout en bout, Lighthouse, Docker

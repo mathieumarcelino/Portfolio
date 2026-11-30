@@ -48,3 +48,6 @@ Thumbs.db
 /.lighthouseci
 # Profils Chrome temporaires créés par Lighthouse sous WSL (bug de chrome-launcher)
 /C:*
+
+# Sauvegardes du CMS (deploy.sh) : base et fichiers envoyés, jamais versionnées
+/backups
