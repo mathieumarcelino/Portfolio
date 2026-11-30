@@ -58,3 +58,7 @@ strapi/coverage/
 # ========================
 .DS_Store
 Thumbs.db
+# Résultats des tests
+/playwright-report
+/test-results
+/.lighthouseci
