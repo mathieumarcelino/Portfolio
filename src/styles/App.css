@@ -144,6 +144,15 @@ body{
   fill: #4242c2;
 }
 
+/* Liens au milieu d'un texte : soulignés, car la couleur seule ne les
+   distingue pas assez du texte voisin (contraste 2,4:1, WCAG 1.4.1). */
+.timeline-text-cont h3 a.link,
+.text-quote a{
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .text-separator{
   /* « ● » n'existe pas dans Parkinsans : sans cela, il serait pris dans la
      police de secours ajustée (Arial agrandie) et paraîtrait plus gros. */
