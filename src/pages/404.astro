@@ -21,20 +21,23 @@ const message = t('Page not found');
   imageAlt="mathi3u.com"
   ogLocale={toOgLocale(locale.code)}
   noindex
+  skipLabel={t('Skip to content')}
 >
   <div class="main">
     <div class="el-1">
       <Nav current={locale} locales={locales} />
     </div>
-    <div class="el-1">
-      <section class="b-1">
-        <div class="cont-title">
-          <h1 class="text-1">404</h1>
-        </div>
-        <p class="text-4 spacer-2">{message}</p>
-        <a class="text-4 link" href={locale.path}>{t('Back to home')}</a>
-      </section>
-    </div>
+    <main id="contenu" class="main-content">
+      <div class="el-1">
+        <section class="b-1">
+          <div class="cont-title">
+            <h1 class="text-1">404</h1>
+          </div>
+          <p class="text-4 spacer-2">{message}</p>
+          <a class="text-4 link" href={locale.path}>{t('Back to home')}</a>
+        </section>
+      </div>
+    </main>
     <div class="el-1">
       <Footer t={t} />
     </div>
