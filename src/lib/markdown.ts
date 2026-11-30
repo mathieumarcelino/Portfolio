@@ -1,6 +1,8 @@
 // Rendu Markdown -> HTML des textes saisis dans Strapi (description du
-// profil), inséré tel quel dans la page : on n'autorise que le Markdown.
+// profil, article des pages projet), inséré tel quel dans la page : on
+// n'autorise que le Markdown.
 import { Marked } from 'marked';
+import { resolveMediaUrl } from './strapi';
 
 const SAFE_URL = /^(https?:|mailto:|\/(?!\/)|#)/i;
 
@@ -12,12 +14,20 @@ const markdown = new Marked({
   // HTML brut dans le texte (<script>, <img onerror>…) : affiché comme du texte.
   renderer: {
     html: ({ text }) => escapeHtml(text),
+    // Images (articles) : chargées à la demande, sans bloquer l'affichage
+    image: ({ href, title, text }) =>
+      `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}"${title ? ` title="${escapeHtml(title)}"` : ''} loading="lazy" decoding="async">`,
   },
   // Liens et images : seulement http(s), mailto et les liens internes
   // (pas de javascript:, data:…).
   walkTokens(token) {
     if ((token.type === 'link' || token.type === 'image') && !SAFE_URL.test(token.href.trim())) {
       token.href = '#';
+    }
+    // Image insérée depuis la médiathèque Strapi (/uploads/…) : servie par
+    // Strapi, pas par le site
+    if (token.type === 'image' && token.href.startsWith('/uploads/')) {
+      token.href = resolveMediaUrl(token.href) ?? token.href;
     }
   },
 });

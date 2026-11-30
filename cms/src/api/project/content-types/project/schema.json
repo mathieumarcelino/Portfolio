@@ -4,7 +4,8 @@
   "info": {
     "singularName": "project",
     "pluralName": "projects",
-    "displayName": "Project"
+    "displayName": "Project",
+    "description": "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun à toutes les langues (généré depuis le nom) ; content = article en Markdown ; gallery = images en fin d'article."
   },
   "options": {
     "draftAndPublish": true
@@ -24,6 +25,15 @@
       },
       "required": true
     },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "description": {
       "type": "text",
       "pluginOptions": {
@@ -32,6 +42,14 @@
         }
       },
       "required": true
+    },
+    "content": {
+      "type": "richtext",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
     },
     "date": {
       "type": "date",
@@ -80,6 +98,18 @@
         "videos",
         "audios"
       ]
+    },
+    "gallery": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
     }
   }
 }

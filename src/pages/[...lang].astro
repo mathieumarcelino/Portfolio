@@ -8,7 +8,7 @@ import Profile from '../components/Profile/Profile.astro';
 import Project from '../components/Project/Project.astro';
 import Skills from '../components/Skills/Skills.astro';
 import Timeline from '../components/Timeline/Timeline.astro';
-import { getLocales, getPageData } from '../lib/content';
+import { getLocales, getPageDataCached } from '../lib/content';
 import { buildSeo } from '../lib/seo';
 
 export async function getStaticPaths() {
@@ -20,7 +20,7 @@ export async function getStaticPaths() {
 }
 
 const { locale, locales } = Astro.props;
-const data = await getPageData(locale, locales);
+const data = await getPageDataCached(locale, locales);
 const { t, profile, links, experiences, educations, projects, skills } = data;
 const seo = buildSeo(data, Astro.site!);
 ---

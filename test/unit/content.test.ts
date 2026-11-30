@@ -2,7 +2,7 @@
 // qui répond à partir des données fictives de test/fixtures/.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureResponse } from '../fixtures/strapi-data.mjs';
-import { getLocales, getPageData, getSkills, getTranslator } from '../../src/lib/content';
+import { getLocales, getPageData, getSkills, getTranslator, slugify } from '../../src/lib/content';
 
 const requests: { url: URL; headers: Record<string, string> }[] = [];
 
@@ -120,6 +120,47 @@ describe('getPageData (fr)', () => {
     expect(t('Present')).toBe('Present');
     expect(t('Projects')).toBe('Projects');
     expect((await frPage()).t('Projects')).toBe('Projets');
+  });
+});
+
+describe('pages projet', () => {
+  it('donne à chaque projet un slug et l’adresse de sa page', async () => {
+    const { projects } = await frPage();
+    expect(projects.map((p) => [p.slug, p.path])).toEqual([
+      ['alpha', '/projets/alpha/'],
+      // Sans slug dans Strapi : déduit du nom
+      ['projet-beta', '/projets/projet-beta/'],
+    ]);
+    expect(projects[0].documentId).toBe('projet-alpha');
+  });
+
+  it('préfixe l’adresse par la langue hors langue par défaut', async () => {
+    const locales = await getLocales();
+    const { projects } = await getPageData(locales[1], locales);
+    expect(projects.map((p) => p.path)).toEqual(['/en/projets/alpha/']);
+  });
+
+  it('convertit l’article et résout les images de la galerie', async () => {
+    const { projects } = await frPage();
+    expect(projects[0].contentHtml).toContain('<h2>Le projet</h2>');
+    expect(projects[0].gallery).toEqual([{ src: 'https://media.test/uploads/alpha.png', width: 1200, height: 675, isSvg: false }]);
+    expect(projects[1]).toMatchObject({ contentHtml: '', gallery: [] });
+  });
+
+  it('fait échouer le build si deux projets ont la même adresse', async () => {
+    stubFetch((url) => {
+      if (url.pathname !== '/api/projects') return undefined;
+      const { body } = fixtureResponse(url.pathname, url.searchParams) as { body: { data: Record<string, unknown>[] } };
+      const data = body.data.map((p) => ({ ...p, slug: 'meme-slug' }));
+      return new Response(JSON.stringify({ ...body, data }), { status: 200 });
+    });
+    await expect(frPage()).rejects.toThrow(/même adresse \/projets\/meme-slug\//);
+  });
+
+  it('crée des slugs sans accents ni caractères spéciaux', () => {
+    expect(slugify('Projet Été 2024 !')).toBe('projet-ete-2024');
+    expect(slugify('  PianoAI  ')).toBe('pianoai');
+    expect(slugify('???')).toBe('projet');
   });
 });
 

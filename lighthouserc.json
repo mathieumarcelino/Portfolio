@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/index.html", "http://localhost/en/index.html"],
+      "url": ["http://localhost/index.html", "http://localhost/en/index.html", "http://localhost/projets/alpha/index.html"],
       "numberOfRuns": 3
     },
     "assert": {

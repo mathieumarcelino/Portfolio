@@ -1,6 +1,6 @@
-// Métadonnées SEO d'une page de langue : title, description, Open Graph,
-// hreflang et données structurées (JSON-LD Person).
-import type { LocaleData, PageData, Translator } from './types';
+// Métadonnées SEO : page d'accueil d'une langue (JSON-LD Person) et page
+// projet (JSON-LD CreativeWork) ; title, description, Open Graph, hreflang.
+import type { ImageData, LocaleData, PageData, ProjectData, Translator } from './types';
 
 export interface Alternate {
   hreflang: string;
@@ -10,6 +10,8 @@ export interface Alternate {
 export interface Seo {
   title: string;
   description: string;
+  /** Image de partage propre à la page (sinon l'image du site). */
+  image?: ImageData;
   imageAlt: string;
   ogLocale: string;
   ogLocaleAlternates: string[];
@@ -114,6 +116,48 @@ export function buildSeo(data: PageData, site: URL): Seo {
     imageAlt,
     ogLocale: toOgLocale(locale.code),
     ogLocaleAlternates: locales.filter((l) => l.code !== locale.code).map((l) => toOgLocale(l.code)),
+    alternates,
+    jsonLd,
+  };
+}
+
+/**
+ * Page d'un projet. `paths` donne, pour chaque langue qui a ce projet, le
+ * chemin de sa page (projets reliés par leur documentId Strapi) : seules ces
+ * langues figurent dans les hreflang.
+ */
+export function buildProjectSeo(project: ProjectData, data: PageData, paths: Record<string, string>, site: URL): Seo {
+  const { profile, locale, locales } = data;
+  const title = `${project.name} | ${profile.fullName}`;
+  const description = truncate(project.description.replace(/\s+/g, ' ').trim()) || title;
+
+  const withPage = locales.filter((l) => paths[l.code]);
+  const defaultLocale = locales.find((l) => l.isDefault) ?? locales[0];
+  const alternates: Alternate[] = withPage.map((l) => ({ hreflang: l.code, href: absolute(paths[l.code], site) }));
+  if (paths[defaultLocale.code]) alternates.push({ hreflang: 'x-default', href: absolute(paths[defaultLocale.code], site) });
+
+  const pageUrl = absolute(project.path, site);
+  const jsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: project.name,
+    url: pageUrl,
+    description,
+    dateCreated: project.year,
+    inLanguage: locale.code,
+    ...(project.image && !project.image.isSvg && { image: project.image.src }),
+    ...(project.languages.length > 0 && { keywords: project.languages.map((l) => l.name).join(', ') }),
+    ...(project.href && { sameAs: project.href }),
+    author: { '@type': 'Person', name: profile.fullName, url: absolute(locale.path, site) },
+  };
+
+  return {
+    title,
+    description,
+    ...(project.image && !project.image.isSvg && { image: project.image }),
+    imageAlt: project.name,
+    ogLocale: toOgLocale(locale.code),
+    ogLocaleAlternates: withPage.filter((l) => l.code !== locale.code).map((l) => toOgLocale(l.code)),
     alternates,
     jsonLd,
   };

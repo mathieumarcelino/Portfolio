@@ -51,6 +51,11 @@ test('tous les éléments interactifs sont cliquables sur toute leur surface', a
   expect(await couvertureDesClics(page)).toEqual([]);
 });
 
+test('page projet : tous les éléments interactifs sont cliquables sur toute leur surface', async ({ page }) => {
+  await page.goto('/projets/alpha/');
+  expect(await couvertureDesClics(page)).toEqual([]);
+});
+
 test('les options du menu de langue ouvert sont cliquables', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-language-select] summary').click();

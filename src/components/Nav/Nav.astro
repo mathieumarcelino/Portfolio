@@ -7,10 +7,12 @@ import type { LocaleData, Translator } from '../../lib/types';
 interface Props {
   current: LocaleData;
   locales: LocaleData[];
+  /** Adresse de la page courante dans chaque langue (sinon l'accueil de la langue). */
+  paths?: Record<string, string>;
   t: Translator;
 }
 
-const { current, locales, t } = Astro.props;
+const { current, locales, paths = {}, t } = Astro.props;
 ---
 
 <header class="b-e-1">
@@ -20,7 +22,7 @@ const { current, locales, t } = Astro.props;
     </div>
     <div class="nav-language-cont">
       <ThemeToggle t={t} />
-      <LanguageSelect current={current} locales={locales} t={t} />
+      <LanguageSelect current={current} locales={locales} paths={paths} t={t} />
     </div>
   </div>
 </header>

@@ -48,6 +48,15 @@
     cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
+    /* Au-dessus du lien étiré : ouvre le site, pas la page du projet */
+    position: relative;
+    z-index: 1;
+}
+
+/* Titre de la carte : lien vers la page du projet, sans style de lien */
+.project-card-link{
+    color: inherit;
+    text-decoration: none;
 }
 
 /* Survol d'une carte cliquable (appareils avec souris) */

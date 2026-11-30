@@ -7,6 +7,8 @@ const PAGES = [
   { nom: 'accueil', url: '/' },
   { nom: 'accueil anglais', url: '/en/' },
   { nom: '404', url: '/page-inconnue' },
+  { nom: 'page projet', url: '/projets/alpha/' },
+  { nom: 'page projet minimale', url: '/projets/projet-beta/' },
 ];
 
 for (const theme of ['light', 'dark'] as const) {

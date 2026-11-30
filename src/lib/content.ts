@@ -3,6 +3,7 @@ import { renderMarkdown } from './markdown';
 import { createTranslator, formatDuration, formatPeriod, toLocales } from './i18n';
 import { fetchStrapi, resolveImage, StrapiHttpError } from './strapi';
 import type {
+  ImageData,
   LocaleData,
   PageData,
   ProjectData,
@@ -57,20 +58,60 @@ function techColor(boxColor: string): string {
   return /^#[0-9a-f]{3,8}$/i.test(boxColor) ? boxColor : 'var(--color-border)';
 }
 
-function mapProjects(items: StrapiProject[]): ProjectData[] {
-  return items.map((p) => {
-    const linkLabel = p.url ? p.url.replace(/^https?:\/\//, '') : null;
-    return {
-      name: p.name,
-      description: p.description,
-      year: p.date.substring(0, 4),
-      linkLabel,
-      href: p.url ? (/^https?:\/\//.test(p.url) ? p.url : `https://${p.url}`) : null,
-      image: resolveImage(p.image),
-      github: p.github ?? [],
-      languages: (p.languages ?? []).map(({ name, boxColor }) => ({ name, color: techColor(boxColor) })),
-    };
-  });
+/**
+ * Slug d'URL à partir d'un nom : minuscules, sans accents, mots séparés par
+ * des tirets (« Projet Été 2024 » -> « projet-ete-2024 »).
+ */
+export function slugify(text: string): string {
+  return (
+    text
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'projet'
+  );
+}
+
+/**
+ * Projets d'une langue. Chaque projet a sa page /projets/<slug>/ (préfixée
+ * par la langue hors langue par défaut). Le slug vient de Strapi (commun aux
+ * langues) ; à défaut, il est déduit du nom. Deux projets d'une même langue
+ * avec le même slug feraient deux pages à la même adresse : le build échoue.
+ */
+async function mapProjects(items: StrapiProject[], locale: LocaleData): Promise<ProjectData[]> {
+  const projects = await Promise.all(
+    items.map(async (p): Promise<ProjectData> => {
+      const linkLabel = p.url ? p.url.replace(/^https?:\/\//, '') : null;
+      const slug = p.slug?.trim() ? slugify(p.slug) : slugify(p.name);
+      return {
+        name: p.name,
+        description: p.description,
+        year: p.date.substring(0, 4),
+        linkLabel,
+        href: p.url ? (/^https?:\/\//.test(p.url) ? p.url : `https://${p.url}`) : null,
+        image: resolveImage(p.image),
+        github: p.github ?? [],
+        languages: (p.languages ?? []).map(({ name, boxColor }) => ({ name, color: techColor(boxColor) })),
+        documentId: p.documentId,
+        slug,
+        path: `${locale.path}projets/${slug}/`,
+        contentHtml: p.content?.trim() ? await renderMarkdown(p.content) : '',
+        gallery: (p.gallery ?? []).map(resolveImage).filter((image): image is ImageData => image !== null),
+      };
+    }),
+  );
+  const seen = new Map<string, string>();
+  for (const project of projects) {
+    const other = seen.get(project.slug);
+    if (other) {
+      throw new Error(
+        `Deux projets (« ${other} » et « ${project.name} », langue ${locale.code}) ont la même adresse /projets/${project.slug}/ : changer le slug de l'un d'eux dans Strapi.`,
+      );
+    }
+    seen.set(project.slug, project.name);
+  }
+  return projects;
 }
 
 /**
@@ -143,7 +184,20 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
     links: links.map(({ name, url }) => ({ name, url })),
     experiences: mapTimeline(experiences, 'experience', code, t),
     educations: mapTimeline(educations, 'education', code, t),
-    projects: mapProjects(projects),
+    projects: await mapProjects(projects, locale),
     skills: skillCategories.map((group) => ({ ...group, name: t(group.name) })),
   };
+}
+
+// Données d'une langue mises en cache pendant le build : la page d'accueil et
+// chaque page projet de cette langue réutilisent les mêmes requêtes Strapi.
+const pageDataCache = new Map<string, Promise<PageData>>();
+
+export function getPageDataCached(locale: LocaleData, locales: LocaleData[]): Promise<PageData> {
+  let data = pageDataCache.get(locale.code);
+  if (!data) {
+    data = getPageData(locale, locales);
+    pageDataCache.set(locale.code, data);
+  }
+  return data;
 }
