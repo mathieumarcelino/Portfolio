@@ -1,30 +1,37 @@
 /* Design tokens : toutes les couleurs, rayons et ombres du site.
-   Les composants n'utilisent que ces variables (aucune couleur en dur),
-   ce qui permet le thème sombre ci-dessous. */
+   Les composants n'utilisent que ces variables (aucune couleur en dur).
+
+   Thème clair / sombre : chaque couleur est définie une seule fois avec
+   light-dark(clair, sombre). La valeur utilisée dépend de color-scheme :
+   - par défaut, celui du système (light dark) ;
+   - forcé par le bouton de thème via <html data-theme="light|dark">
+     (posé avant l'affichage par le script du <head>, voir Base.astro).
+
+   Contrastes vérifiés (AA) en sombre : texte 13:1, texte secondaire 7,2:1,
+   liens 6,9:1 sur les blocs ; boutons inchangés (blanc sur #5352ed, 5,5:1). */
 :root{
-  /* Le navigateur adapte ses propres éléments (barres de défilement…) */
   color-scheme: light dark;
 
   /* Surfaces */
-  --color-bg: #f1f2f6;              /* fond de page, disque de l'avatar, pastilles neutres */
-  --color-surface: #ffffff;         /* blocs (cartes), menus */
-  --color-border: #ced6e0;          /* séparateurs, bordures, contours de cartes */
+  --color-bg: light-dark(#f1f2f6, #15161c);        /* fond de page, disque de l'avatar, pastilles neutres */
+  --color-surface: light-dark(#ffffff, #1f2029);   /* blocs (cartes), menus */
+  --color-border: light-dark(#ced6e0, #3a3d4d);    /* séparateurs, bordures, contours de cartes */
 
   /* Texte */
-  --color-text: #2f3542;
-  --color-text-muted: #57606f;
+  --color-text: light-dark(#2f3542, #e4e6ec);
+  --color-text-muted: light-dark(#57606f, #a7adba);
 
   /* Couleur principale */
-  --color-primary: #5352ed;         /* fonds : boutons, badges GitHub, lien d'évitement */
+  --color-primary: #5352ed;                         /* fonds : boutons, badges GitHub, lien d'évitement */
   --color-primary-hover: #4242c2;
-  --color-on-primary: #ffffff;      /* texte et icônes sur --color-primary */
-  --color-primary-soft: #eef0ff;    /* fond de l'option de langue active / survolée */
-  --color-link: #5352ed;            /* liens et texte accentué */
-  --color-link-hover: #4242c2;
-  --color-focus: #5352ed;           /* contour de focus clavier */
+  --color-on-primary: #ffffff;                      /* texte et icônes sur --color-primary */
+  --color-primary-soft: light-dark(#eef0ff, #2c2d52); /* fond de l'option de langue active / survolée */
+  --color-link: light-dark(#5352ed, #a09fff);       /* liens et texte accentué */
+  --color-link-hover: light-dark(#4242c2, #bdbcff);
+  --color-focus: light-dark(#5352ed, #a09fff);      /* contour de focus clavier */
 
   /* Timeline */
-  --color-dot: #2f3542;             /* pastille ronde des entrées */
+  --color-dot: light-dark(#2f3542, #3a3d4d);        /* pastille ronde des entrées */
   --color-on-dot: #ffffff;
 
   /* Mise en page : largeur des blocs = min(100 % - 2 × marge, max) */
@@ -42,8 +49,17 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 10px;
-  --shadow-menu: 0 0 30px rgba(82, 82, 237, 0.15);
-  --shadow-card-hover: 0 8px 24px rgba(47, 53, 66, 0.12);
+  --shadow-menu: 0 0 30px light-dark(rgba(82, 82, 237, 0.15), rgba(0, 0, 0, 0.5));
+  --shadow-card-hover: 0 8px 24px light-dark(rgba(47, 53, 66, 0.12), rgba(0, 0, 0, 0.45));
+}
+
+/* Thème choisi avec le bouton (prioritaire sur le réglage du système) */
+:root[data-theme="light"]{
+  color-scheme: light;
+}
+
+:root[data-theme="dark"]{
+  color-scheme: dark;
 }
 
 /* Points de rupture du site : mobile <= 600 px, tablette 601-1024 px,
@@ -51,29 +67,5 @@
 @media (min-width: 601px){
   :root{
     --page-gutter: 64px;
-  }
-}
-
-/* Thème sombre, selon le réglage du système. Contrastes vérifiés (AA) :
-   texte 13:1, texte secondaire 7,2:1, liens 6,9:1 sur les blocs ;
-   boutons inchangés (blanc sur #5352ed, 5,5:1). */
-@media (prefers-color-scheme: dark){
-  :root{
-    --color-bg: #15161c;
-    --color-surface: #1f2029;
-    --color-border: #3a3d4d;
-
-    --color-text: #e4e6ec;
-    --color-text-muted: #a7adba;
-
-    --color-primary-soft: #2c2d52;
-    --color-link: #a09fff;
-    --color-link-hover: #bdbcff;
-    --color-focus: #a09fff;
-
-    --color-dot: #3a3d4d;
-
-    --shadow-menu: 0 0 30px rgba(0, 0, 0, 0.5);
-    --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 }

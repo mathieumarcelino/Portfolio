@@ -11,6 +11,42 @@
 .nav-language-cont {
     display: flex;
     align-items: center;
+    gap: var(--space-1);
+}
+
+/* Bouton clair / sombre : même style que le sélecteur de langue */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Carré de la hauteur du sélecteur de langue (texte + 2 × 8 px) */
+    width: calc(1em + 16px);
+    height: calc(1em + 16px);
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-link);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.theme-toggle[hidden] {
+    display: none;
+}
+
+.theme-toggle:hover {
+    color: var(--color-link-hover);
+}
+
+/* Lune en thème clair (passer en sombre), soleil en thème sombre */
+:root[data-theme="dark"] .theme-toggle-moon,
+:root:not([data-theme="dark"]) .theme-toggle-sun {
+    display: none;
+}
+
+.theme-toggle-icon {
+    display: flex;
 }
 
 .select-wrapper {
@@ -124,6 +160,10 @@ a.nav-select-item {
 }
 
 @media screen and (min-width: 600px) and (max-width: 1024px) {
+    .theme-toggle {
+        font-size: 14px;
+    }
+
     .nav-select {
         min-width: 128px;
         font-size: 14px;
@@ -143,6 +183,10 @@ a.nav-select-item {
 }
 
 @media screen and (max-width: 600px) {
+    .theme-toggle {
+        font-size: 14px;
+    }
+
     .nav-select {
         min-width: 128px;
         font-size: 14px;
