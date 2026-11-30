@@ -1,0 +1,43 @@
+---
+// Bouton clair / sombre. Le thème courant est posé sur <html data-theme>
+// par le script du <head> (Base.astro) ; le choix est mémorisé dans le
+// navigateur. Masqué sans JavaScript : le site suit alors le système.
+import { faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
+import { iconSvg } from '../../lib/icons';
+import type { Translator } from '../../lib/types';
+
+interface Props {
+  t: Translator;
+}
+
+const { t } = Astro.props;
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" hidden>
+  <span class="theme-toggle-icon theme-toggle-moon" set:html={iconSvg(faMoon)} />
+  <span class="theme-toggle-icon theme-toggle-sun" set:html={iconSvg(faSun)} />
+  <span class="sr-only">{t('Dark theme')}</span>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  if (button) {
+    const root = document.documentElement;
+    const sync = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+
+    button.hidden = false;
+    sync();
+    // Le thème peut aussi changer avec le réglage du système (script du <head>).
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // Stockage indisponible (navigation privée…) : le choix vaut pour la page.
+      }
+    });
+  }
+</script>

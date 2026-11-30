@@ -43,11 +43,12 @@ There is no test suite yet.
 - `src/components/<Name>/<Name>.astro` with a sibling `.css` file (class names inherited from the former React app); global styles are in `src/styles/` (`tokens.css`, `reset.css`, `App.css`).
 
 Styling conventions:
-- **No hard-coded colors outside `src/styles/tokens.css`.** Components use role-based variables (`--color-bg`, `--color-surface`, `--color-border`, `--color-text`, `--color-text-muted`, `--color-primary`, `--color-link`, `--color-focus`…), plus `--radius-*`, `--space-*` and `--shadow-*`. The dark theme only redefines these variables under `@media (prefers-color-scheme: dark)`, so a new color must get a dark value too, with its AA contrast checked.
+- **No hard-coded colors outside `src/styles/tokens.css`.** Components use role-based variables (`--color-bg`, `--color-surface`, `--color-border`, `--color-text`, `--color-text-muted`, `--color-primary`, `--color-link`, `--color-focus`…), plus `--radius-*`, `--space-*` and `--shadow-*`. Each color is defined once as `light-dark(<light>, <dark>)`, so a new color needs a dark value too, with its AA contrast checked.
+- Theme: `color-scheme: light dark` follows the OS by default. The toggle stores `theme` (`light`/`dark`) in `localStorage`, and the `<head>` script applies it as `<html data-theme>` (which forces `color-scheme`) before first paint. Without a stored choice, the theme keeps following the OS. Without JS, the button stays `hidden` and the OS setting applies.
 - Layout: the nav, the blocks (`.b-1`) and the Experiences/Education grid (`.el-2`) share `width: min(100% - 2 * var(--page-gutter), var(--content-max))`. Breakpoints are mobile ≤ 600px, tablet 601–1024px, desktop > 1024px. Main text sizes are fluid (`clamp()`).
 - The avatar ring (`Profile.astro`) is an SVG circle masked by the avatar's own silhouette, dilated with `feMorphology`, so it follows any photo.
 
-The only client-side JS is one small inline script that closes the language `<details>` menu (outside click, Escape). Project cards are clickable through a CSS "stretched link" (`.project-card-link::after`), not JS.
+Client-side JS is limited to three small scripts: the theme script in `<head>` (`Base.astro`, runs before first paint), the theme toggle button (`Nav/ThemeToggle.astro`), and closing the language `<details>` menu (outside click, Escape). Project cards are clickable through a CSS "stretched link" (`.project-card-link::after`), not JS.
 
 Accessibility conventions (WCAG 2.2 AA, checked with axe-core):
 - Landmarks: `<header>` (Nav), `<main id="contenu">` (target of the skip link in `Base.astro`), `<footer>`. One `<h1>` (profile name), sections use `<h2>`, items use `<h3>`.
