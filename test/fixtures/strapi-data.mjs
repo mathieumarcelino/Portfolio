@@ -150,14 +150,15 @@ export const projects = {
   en: [],
 };
 
-// Domaines de la box Compétences, dans l'ordre renvoyé par l'API (sort)
+// Domaines de la box Compétences, dans l'ordre renvoyé par l'API : domaines
+// triés par order, technos dans l'ordre de la relation (glisser-déposer)
 export const skillCategories = [
   {
     name: 'Front-end',
     order: 1,
     technologies: [
-      { name: 'React', boxColor: '#61DAFB', skillOrder: 1 },
-      { name: 'TypeScript', boxColor: '#3178C6', skillOrder: 2 },
+      { name: 'React', boxColor: '#61DAFB' },
+      { name: 'TypeScript', boxColor: '#3178C6' },
     ],
   },
   {
@@ -165,17 +166,17 @@ export const skillCategories = [
     order: 2,
     technologies: [
       // Couleur presque noire : doit rester visible en thème sombre
-      { name: 'Symfony', boxColor: '#1a1a1a', skillOrder: 1 },
-      { name: 'Go', boxColor: '#00ADD8', skillOrder: 2 },
+      { name: 'Symfony', boxColor: '#1a1a1a' },
+      { name: 'Go', boxColor: '#00ADD8' },
     ],
   },
   {
     name: 'Outils',
     order: 3,
     technologies: [
-      { name: 'Docker', boxColor: '#2496ED', skillOrder: 1 },
+      { name: 'Docker', boxColor: '#2496ED' },
       // Couleur qui n'est pas un code hexadécimal : jamais insérée telle quelle
-      { name: 'Git', boxColor: 'red;position:fixed', skillOrder: 2 },
+      { name: 'Git', boxColor: 'red;position:fixed' },
     ],
   },
   // Domaine sans techno publiée : masqué

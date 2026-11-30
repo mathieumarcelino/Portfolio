@@ -122,11 +122,12 @@ describe('getPageData (fr)', () => {
 });
 
 describe('compétences', () => {
-  it('demande les domaines triés, avec leurs technos triées', async () => {
+  it('trie les domaines mais garde l’ordre des technos choisi par glisser-déposer', async () => {
     await getSkills();
     const req = requests.find((r) => r.url.pathname === '/api/skill-categories')!;
     expect(req.url.searchParams.get('sort[0]')).toBe('order:asc');
-    expect(req.url.searchParams.get('populate[technologies][sort][0]')).toBe('skillOrder:asc');
+    // Aucun tri imposé : Strapi renvoie l'ordre de la relation
+    expect([...req.url.searchParams.keys()].some((k) => k.startsWith('populate[technologies][sort]'))).toBe(false);
     expect(req.url.searchParams.getAll('populate[technologies][fields][0]')).toEqual(['name']);
   });
 

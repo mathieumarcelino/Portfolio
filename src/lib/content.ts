@@ -75,8 +75,9 @@ function mapProjects(items: StrapiProject[]): ProjectData[] {
 }
 
 /**
- * Box Compétences : domaines (skill-categories) et leurs technos publiées,
- * triés par ordre puis par nom. Les domaines sans techno sont masqués.
+ * Box Compétences : domaines (skill-categories, triés par leur champ order)
+ * et leurs technos publiées, dans l'ordre choisi par glisser-déposer dans
+ * l'admin (ordre de la relation : aucun tri imposé). Domaines vides masqués.
  * Noms bruts : getPageData les traduit avec t() (clé = nom saisi dans Strapi).
  * Un CMS qui ne connaît pas encore ce type (404) donne une box absente
  * plutôt qu'un build en échec ; toute autre erreur fait échouer le build.
@@ -86,8 +87,7 @@ export async function getSkills(): Promise<SkillGroup[]> {
   try {
     categories = await fetchStrapi<StrapiSkillCategory[]>('skill-categories', {
       sort: ['order:asc', 'name:asc'],
-      'populate[technologies][fields]': ['name', 'boxColor', 'skillOrder'],
-      'populate[technologies][sort]': ['skillOrder:asc', 'name:asc'],
+      'populate[technologies][fields]': ['name', 'boxColor'],
       'pagination[pageSize]': PAGE_SIZE,
     });
   } catch (error) {
