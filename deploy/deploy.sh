@@ -46,10 +46,11 @@ if [ "$PULL" = 1 ]; then
 fi
 
 # Bascule depuis l'ancien déploiement : le conteneur portfolio-cms ne doit
-# pas appartenir à un autre projet Compose (ex. /opt/portfolio-cms).
+# pas appartenir à un autre projet Compose (ancien « portfoliocms »).
 owner="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$CMS_CONTAINER" 2>/dev/null || true)"
 if [ -n "$owner" ] && [ "$owner" != portfolio ]; then
-  fail "le conteneur $CMS_CONTAINER appartient encore au projet Compose « $owner » (ancien déploiement). L'arrêter d'abord, SANS -v pour garder les données : cd /opt/portfolio-cms && docker compose down"
+  owner_dir="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$CMS_CONTAINER" 2>/dev/null || true)"
+  fail "le conteneur $CMS_CONTAINER appartient encore au projet Compose « $owner » (ancien déploiement). L'arrêter d'abord, SANS -v pour garder les données : cd ${owner_dir:-<dossier du projet $owner>} && docker compose down"
 fi
 
 log "CMS : ghcr.io/mathieumarcelino/portfolio-cms:${CMS_IMAGE_TAG:-latest}"

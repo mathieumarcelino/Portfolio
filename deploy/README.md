@@ -10,7 +10,7 @@ cd ~/Portfolio && ./deploy/deploy.sh
 docker-compose.yml (projet « portfolio », réseau « proxy » partagé avec Nginx Proxy Manager)
 ├─ cms                → conteneur portfolio-cms : Strapi, image ghcr.io/mathieumarcelino/portfolio-cms
 │                        (construite par GitHub Actions), base SQLite et fichiers envoyés dans
-│                        les volumes portfolio-cms_sqlite_data et portfolio-cms_uploads_data
+│                        les volumes portfoliocms_sqlite_data et portfoliocms_uploads_data
 ├─ portfolio-app      → le site (Astro → nginx), construit sur le VPS en lisant Strapi
 └─ portfolio-webhook  → reconstruit portfolio-app à chaque « Publier » dans Strapi
 ```
@@ -26,26 +26,33 @@ Nginx Proxy Manager joint `portfolio-cms:1337` (cms.mathi3u.com), `portfolio-app
 
 ## 2. Bascule depuis l'ancien déploiement (une seule fois)
 
-Avant ce changement, le CMS tournait depuis `/opt/portfolio-cms`, avec son propre `docker-compose.yml`. Le nouveau déploiement **réutilise ses volumes par leur nom exact** : aucune donnée n'est copiée ni recréée. Le site reste en ligne pendant toute l'opération ; seul l'admin Strapi est indisponible une trentaine de secondes.
+Avant ce changement, le CMS tournait depuis **`/root/PortfolioCMS`** (projet Compose `portfoliocms`), avec son propre `docker-compose.yml`. Le nouveau déploiement **réutilise ses volumes par leur nom exact** : aucune donnée n'est copiée ni recréée. Le site reste en ligne pendant toute l'opération ; seul l'admin Strapi est indisponible une trentaine de secondes.
+
+Ces informations se retrouvent avec :
+
+```bash
+docker inspect portfolio-cms --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}} {{range .Mounts}}{{.Name}} {{end}}'
+# /root/PortfolioCMS portfoliocms_sqlite_data portfoliocms_uploads_data
+```
 
 ```bash
 cd ~/Portfolio
 git pull
 
 # 1. Reprendre les secrets du CMS actuel
-cp /opt/portfolio-cms/.env cms/.env
+cp /root/PortfolioCMS/.env cms/.env
 
 # 2. Vérifier le nom des volumes du CMS
-docker volume ls | grep portfolio-cms
-#    attendu : portfolio-cms_sqlite_data et portfolio-cms_uploads_data
+docker volume ls | grep portfoliocms
+#    attendu : portfoliocms_sqlite_data et portfoliocms_uploads_data (valeurs par défaut)
 #    (sinon, renseigner CMS_DB_VOLUME et CMS_UPLOADS_VOLUME dans .env)
 
 # 3. Sauvegarder (le CMS actuel tourne encore)
 ./deploy/deploy.sh --backup-only
-ls backups/
+ls -la backups/
 
 # 4. Arrêter l'ancien CMS — SANS -v, pour garder les volumes
-cd /opt/portfolio-cms && docker compose down && cd ~/Portfolio
+cd /root/PortfolioCMS && docker compose down && cd ~/Portfolio
 
 # 5. Déployer
 ./deploy/deploy.sh --no-pull
@@ -53,14 +60,14 @@ cd /opt/portfolio-cms && docker compose down && cd ~/Portfolio
 
 **Vérifier** : `docker ps` montre `portfolio-cms` en *healthy*, l'admin https://cms.mathi3u.com/admin accepte ta connexion et affiche ton contenu, https://mathi3u.com est à jour.
 
-**En cas de problème aux étapes 5 ou 6**, revenir à l'ancien déploiement (les volumes ne sont pas touchés) :
+**En cas de problème à l'étape 5 ou après**, revenir à l'ancien déploiement (les volumes ne sont pas touchés) :
 
 ```bash
 cd ~/Portfolio && docker compose rm -sf cms
-cd /opt/portfolio-cms && docker compose up -d
+cd /root/PortfolioCMS && docker compose up -d
 ```
 
-Une fois le nouveau déploiement validé (quelques jours), `/opt/portfolio-cms` peut être supprimé et l'ancien dépôt GitHub `PortfolioCMS` archivé.
+Une fois le nouveau déploiement validé (quelques jours), `/root/PortfolioCMS` peut être supprimé et l'ancien dépôt GitHub `PortfolioCMS` archivé.
 
 Garde-fous de `deploy.sh` :
 - si le conteneur `portfolio-cms` appartient encore à l'ancien projet, il s'arrête et indique la commande de l'étape 4 ;

@@ -23,9 +23,9 @@ env_value() {
 }
 
 CMS_DB_VOLUME="${CMS_DB_VOLUME:-$(env_value CMS_DB_VOLUME)}"
-CMS_DB_VOLUME="${CMS_DB_VOLUME:-portfolio-cms_sqlite_data}"
+CMS_DB_VOLUME="${CMS_DB_VOLUME:-portfoliocms_sqlite_data}"
 CMS_UPLOADS_VOLUME="${CMS_UPLOADS_VOLUME:-$(env_value CMS_UPLOADS_VOLUME)}"
-CMS_UPLOADS_VOLUME="${CMS_UPLOADS_VOLUME:-portfolio-cms_uploads_data}"
+CMS_UPLOADS_VOLUME="${CMS_UPLOADS_VOLUME:-portfoliocms_uploads_data}"
 
 cms_running() {
   [ "$(docker inspect -f '{{.State.Running}}' "$CMS_CONTAINER" 2>/dev/null)" = true ]
