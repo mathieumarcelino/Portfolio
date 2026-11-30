@@ -12,7 +12,8 @@
     outline: 1px solid #ced6e0;
     flex-direction: column;
     text-decoration: none;
-    cursor: pointer;
+    /* Repère du lien étiré (.project-card-link::after) */
+    position: relative;
 }
 
 .project-image-cont{
@@ -49,12 +50,33 @@
     text-overflow: ellipsis;
 }
 
+/* Lien étiré : le lien du projet couvre toute la carte (clic n'importe où),
+   tout en restant un vrai lien, accessible au clavier. */
+.project-card-link::after{
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+}
+
+/* Le focus clavier entoure toute la carte. */
+.project-card-link:focus-visible{
+    outline: none;
+}
+
+.project-card-link:focus-visible::after{
+    outline: 2px solid #5352ed;
+    outline-offset: 2px;
+}
+
 .project-github-cont{
     display: flex;
     gap: 8px;
     position: absolute;
     bottom: 8px;
     right: 8px;
+    /* Au-dessus du lien étiré : les liens GitHub restent cliquables. */
+    z-index: 1;
 }
 
 .project-text-cont{
