@@ -8,10 +8,12 @@ import type { LocaleData, Translator } from '../../lib/types';
 interface Props {
   current: LocaleData;
   locales: LocaleData[];
+  /** Adresse de la page courante dans chaque langue (sinon l'accueil de la langue). */
+  paths?: Record<string, string>;
   t: Translator;
 }
 
-const { current, locales, t } = Astro.props;
+const { current, locales, paths = {}, t } = Astro.props;
 ---
 
 <details class="select-wrapper custom-select" data-language-select>
@@ -26,7 +28,7 @@ const { current, locales, t } = Astro.props;
         <li>
           <a
             class="nav-select-item"
-            href={locale.path}
+            href={paths[locale.code] ?? locale.path}
             hreflang={locale.code}
             lang={locale.code}
             aria-current={locale.code === current.code ? 'page' : undefined}

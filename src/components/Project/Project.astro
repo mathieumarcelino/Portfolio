@@ -15,7 +15,7 @@ interface Props {
 const { projects, t } = Astro.props;
 ---
 
-<section class="b-1">
+<section class="b-1" id="projets">
   <div class="cont-title">
     <h2 class="text-1">{t('Projects')}</h2>
   </div>
@@ -57,20 +57,20 @@ const { projects, t } = Astro.props;
           </div>
           <div class="project-text-cont">
             <div>
-              <h3 class="text-2 spacer-1 ellipsis">{project.name}</h3>
+              {/* Lien étiré : toute la carte mène à la page du projet */}
+              <h3 class="text-2 spacer-1 ellipsis">
+                <a class="project-card-link" href={project.path}>
+                  {project.name}
+                </a>
+              </h3>
               <p class="text-3 spacer-2">{project.year}</p>
               <p class="text-4 spacer-2">{project.description}</p>
             </div>
             <div class="project-text-sub-cont">
               <div class="project-link-cont spacer-1">
                 {project.href && (
-                  <a
-                    class="text-4 link project-link project-card-link"
-                    href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={project.name}
-                  >
+                  // Lien direct vers le site, au-dessus du lien étiré de la carte
+                  <a class="text-4 link project-link" href={project.href} target="_blank" rel="noopener noreferrer">
                     {project.linkLabel}
                     <span class="sr-only"> ({t('opens in a new tab')})</span>
                   </a>

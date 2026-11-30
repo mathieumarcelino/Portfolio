@@ -54,6 +54,15 @@ const frTranslations = {
   'Page not found': 'Page introuvable',
   'Back to home': "Retour à l'accueil",
   Skills: 'Compétences',
+  'All projects': 'Tous les projets',
+  'Project details': 'Fiche projet',
+  'Visit website': 'Voir le site',
+  'Source code': 'Code',
+  Technologies: 'Technologies',
+  Year: 'Année',
+  Website: 'Site',
+  Gallery: 'Galerie',
+  'Screenshot of': 'Capture de',
 };
 
 export const translations = {
@@ -85,7 +94,8 @@ export const experiences = {
       name: 'Développeuse',
       place: 'Globex',
       url: null,
-      detail: 'Alternance',
+      // Détail facultatif : chaîne blanche, traitée comme absente
+      detail: '  ',
       beginning: '2019-10-01',
       ending: '2023-09-01',
       isCurrent: false,
@@ -113,6 +123,20 @@ export const educations = {
       achievements: [{ value: 'Architecture web' }, { value: 'Gestion de projet' }],
       logo: null,
     },
+    {
+      name: 'Licence Informatique',
+      place: 'Université Exemple',
+      url: null,
+      // Détail facultatif : absent
+      detail: null,
+      beginning: '2018-09-01',
+      ending: '2021-06-01',
+      isCurrent: false,
+      isList: false,
+      isYearly: true,
+      achievements: [],
+      logo: null,
+    },
   ],
   en: [],
 };
@@ -120,8 +144,16 @@ export const educations = {
 export const projects = {
   fr: [
     {
+      documentId: 'projet-alpha',
       name: 'Projet Alpha',
+      // Slug commun aux langues (la version anglaise a un autre nom)
+      slug: 'alpha',
       description: 'Application de démonstration.',
+      // Article : titres, liste, lien, image de la médiathèque (/uploads/…),
+      // lien javascript: et HTML brut (neutralisés)
+      content:
+        "## Le projet\n\nUne application de **démonstration**.\n\n- Premier point\n- Second point\n\n![Écran principal](/uploads/alpha.png)\n\n[Documentation](https://docs.example.com) et [piège](javascript:alert(1)).\n\n<script>alert(1)</script>",
+      gallery: [{ url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' }],
       date: '2025-06-01',
       // URL sans protocole, comme saisie dans Strapi
       url: 'alpha.example.com',
@@ -137,9 +169,13 @@ export const projects = {
       image: { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },
     },
     {
-      // Projet sans URL ni image : ni lien, ni carte cliquable
+      // Projet sans URL, image, article ni slug : page minimale, slug déduit du nom
+      documentId: 'projet-beta',
       name: 'Projet Beta',
+      slug: null,
       description: 'Projet sans site en ligne.',
+      content: null,
+      gallery: null,
       date: '2021-01-01',
       url: null,
       github: [],
@@ -147,7 +183,22 @@ export const projects = {
       image: null,
     },
   ],
-  en: [],
+  // Seul Alpha est traduit : Beta n'a pas de page en anglais
+  en: [
+    {
+      documentId: 'projet-alpha',
+      name: 'Project Alpha',
+      slug: 'alpha',
+      description: 'Demo application.',
+      content: '## The project\n\nA demo application.',
+      gallery: null,
+      date: '2025-06-01',
+      url: 'alpha.example.com',
+      github: [],
+      languages: [{ name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff' }],
+      image: { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },
+    },
+  ],
 };
 
 // Domaines de la box Compétences, dans l'ordre renvoyé par l'API : domaines

@@ -59,13 +59,25 @@ const { type, items, t } = Astro.props;
                 </Fragment>
               )}
             </h3>
-            <div class="timeline-subtext-cont">
-              <p class="text-3 ellipsis">{item.period}</p>
-              <p class="text-separator" aria-hidden="true">
-                ●
-              </p>
-              <p class="text-3 ellipsis">{item.detail}</p>
-            </div>
+            {/* Texte continu : « période ● durée ● détail ». Le détail revient à la
+                ligne ; période et durée restent chacune d'un bloc avec le
+                séparateur qui les suit. */}
+            <p class="text-3 timeline-subtext">
+              {[item.period, item.duration, item.detail]
+                .filter((part): part is string => Boolean(part))
+                .map((part, i, parts) =>
+                  i < parts.length - 1 ? (
+                    <span class="timeline-nowrap">
+                      {part}
+                      <span class="text-separator" aria-hidden="true"></span>
+                      {/* Pause pour les lecteurs d'écran, le séparateur étant masqué */}
+                      <span class="sr-only">, </span>
+                    </span>
+                  ) : (
+                    part
+                  ),
+                )}
+            </p>
           </div>
         </div>
       ))

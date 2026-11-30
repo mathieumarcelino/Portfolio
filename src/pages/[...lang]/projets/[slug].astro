@@ -1,0 +1,65 @@
+---
+// Une page par projet et par langue : /projets/<slug>/ pour la langue par
+// défaut, /<code>/projets/<slug>/ pour les autres. Les versions d'un même
+// projet dans les différentes langues sont reliées par leur documentId
+// Strapi (sélecteur de langue et hreflang).
+import Base from '../../../layouts/Base.astro';
+import Footer from '../../../components/Footer/Footer.astro';
+import Nav from '../../../components/Nav/Nav.astro';
+import ProjectDetail from '../../../components/ProjectDetail/ProjectDetail.astro';
+import { getLocales, getPageDataCached } from '../../../lib/content';
+import { buildProjectSeo } from '../../../lib/seo';
+
+export async function getStaticPaths() {
+  const locales = await getLocales();
+  const pages = await Promise.all(locales.map((locale) => getPageDataCached(locale, locales)));
+  return pages.flatMap((data) =>
+    data.projects.map((project) => {
+      // Adresse de ce projet dans chaque langue où il existe
+      const paths: Record<string, string> = {};
+      for (const other of pages) {
+        const match = other.projects.find((p) => p.documentId === project.documentId);
+        if (match) paths[other.locale.code] = match.path;
+      }
+      return {
+        params: { lang: data.locale.isDefault ? undefined : data.locale.code, slug: project.slug },
+        props: { locale: data.locale, locales, slug: project.slug, paths },
+      };
+    }),
+  );
+}
+
+const { locale, locales, slug, paths } = Astro.props;
+const data = await getPageDataCached(locale, locales);
+const project = data.projects.find((p) => p.slug === slug)!;
+const { t } = data;
+const seo = buildProjectSeo(project, data, paths, Astro.site!);
+---
+
+<Base
+  lang={locale.code}
+  title={seo.title}
+  description={seo.description}
+  image={seo.image}
+  imageAlt={seo.imageAlt}
+  ogType="article"
+  ogLocale={seo.ogLocale}
+  ogLocaleAlternates={seo.ogLocaleAlternates}
+  alternates={seo.alternates}
+  jsonLd={seo.jsonLd}
+  skipLabel={t('Skip to content')}
+>
+  <div class="main">
+    <div class="el-1">
+      <Nav current={locale} locales={locales} paths={paths} t={t} />
+    </div>
+    <main id="contenu" class="main-content">
+      <div class="el-1">
+        <ProjectDetail project={project} homePath={locale.path} t={t} />
+      </div>
+    </main>
+    <div class="el-1">
+      <Footer t={t} />
+    </div>
+  </div>
+</Base>

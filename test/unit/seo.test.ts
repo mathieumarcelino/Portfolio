@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeo, htmlToText, toOgLocale, truncate } from '../../src/lib/seo';
+import { buildProjectSeo, buildSeo, htmlToText, toOgLocale, truncate } from '../../src/lib/seo';
 import { createTranslator, toLocales } from '../../src/lib/i18n';
-import type { PageData } from '../../src/lib/types';
+import type { PageData, ProjectData } from '../../src/lib/types';
 
 const site = new URL('https://mathi3u.com');
 const locales = toLocales([
@@ -93,6 +93,7 @@ describe('buildSeo', () => {
             place: 'Acme',
             url: 'https://acme.example',
             detail: null,
+            duration: null,
             period: '',
             isCurrent: true,
             logo: null,
@@ -117,5 +118,49 @@ describe('buildSeo', () => {
     const base = page();
     const seo = buildSeo(page({ profile: { ...base.profile, job: '', image: null }, links: [] }), site);
     expect(Object.keys(seo.jsonLd)).toEqual(['@context', '@type', 'name', 'url', 'email', 'description']);
+  });
+});
+
+describe('buildProjectSeo', () => {
+  const project: ProjectData = {
+    name: 'PianoAI',
+    description: 'IA qui compose des mélodies de piano.',
+    year: '2023',
+    linkLabel: 'piano.example.com',
+    href: 'https://piano.example.com',
+    image: { src: 'https://media.test/piano.png', width: 960, height: 540, isSvg: false },
+    github: [],
+    languages: [{ name: 'Python', color: '#3776ab' }],
+    documentId: 'doc-piano',
+    slug: 'pianoai',
+    path: '/projets/pianoai/',
+    contentHtml: '',
+    gallery: [],
+  };
+
+  it('titre, description, image de partage et hreflang des seules langues traduites', () => {
+    const seo = buildProjectSeo(project, page(), { fr: '/projets/pianoai/', en: '/en/projets/pianoai/' }, site);
+    expect(seo.title).toBe('PianoAI | Camille Martin');
+    expect(seo.description).toBe('IA qui compose des mélodies de piano.');
+    expect(seo.image?.src).toBe('https://media.test/piano.png');
+    expect(seo.alternates).toEqual([
+      { hreflang: 'fr', href: 'https://mathi3u.com/projets/pianoai/' },
+      { hreflang: 'en', href: 'https://mathi3u.com/en/projets/pianoai/' },
+      { hreflang: 'x-default', href: 'https://mathi3u.com/projets/pianoai/' },
+    ]);
+    expect(seo.ogLocaleAlternates).toEqual(['en_US']);
+  });
+
+  it('JSON-LD CreativeWork avec auteur, technologies et site', () => {
+    const { jsonLd } = buildProjectSeo(project, page(), { fr: '/projets/pianoai/' }, site);
+    expect(jsonLd).toMatchObject({
+      '@type': 'CreativeWork',
+      name: 'PianoAI',
+      url: 'https://mathi3u.com/projets/pianoai/',
+      dateCreated: '2023',
+      keywords: 'Python',
+      sameAs: 'https://piano.example.com',
+      author: { '@type': 'Person', name: 'Camille Martin', url: 'https://mathi3u.com/' },
+    });
   });
 });

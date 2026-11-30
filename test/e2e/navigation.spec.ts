@@ -30,16 +30,26 @@ test('le menu de langue se ferme avec Échap et au clic extérieur', async ({ pa
   await expect(menu).not.toHaveAttribute('open', '');
 });
 
-test('un clic n’importe où sur une carte projet ouvre le projet', async ({ page, context }) => {
-  // Domaine fictif des données de test : on répond localement
-  await context.route('https://alpha.example.com/**', (route) => route.fulfill({ body: 'projet' }));
+test('un clic n’importe où sur une carte projet ouvre la page du projet', async ({ page }) => {
   await page.goto('/');
   const description = page.locator('.project-item').filter({ hasText: 'Projet Alpha' }).locator('.project-text-cont p.text-4');
   await description.scrollIntoViewIfNeeded();
   const box = (await description.boundingBox())!;
   // Vrai clic souris aux coordonnées de la description : c'est le lien étiré
   // de la carte (par-dessus, volontairement) qui doit le recevoir.
-  const [onglet] = await Promise.all([page.waitForEvent('popup'), page.mouse.click(box.x + 10, box.y + box.height / 2)]);
+  await page.mouse.click(box.x + 10, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/projets\/alpha\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projet Alpha');
+});
+
+test('le lien du site sur une carte ouvre le site, pas la page du projet', async ({ page, context }) => {
+  // Domaine fictif des données de test : on répond localement
+  await context.route('https://alpha.example.com/**', (route) => route.fulfill({ body: 'projet' }));
+  await page.goto('/');
+  const lien = page.locator('.project-item').filter({ hasText: 'Projet Alpha' }).locator('.project-link');
+  await lien.scrollIntoViewIfNeeded();
+  const box = (await lien.boundingBox())!;
+  const [onglet] = await Promise.all([page.waitForEvent('popup'), page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)]);
   expect(onglet.url()).toBe('https://alpha.example.com/');
 });
 
@@ -57,10 +67,11 @@ test('les boutons GitHub d’une carte restent indépendants du lien de la carte
   expect(auDessus).toBe(true);
 });
 
-test('une carte sans URL n’est pas un lien', async ({ page }) => {
+test('une carte sans URL mène à sa page, sans lien vers un site', async ({ page }) => {
   await page.goto('/');
   const carte = page.locator('.project-item').filter({ hasText: 'Projet Beta' });
-  await expect(carte.locator('a')).toHaveCount(0);
+  await expect(carte.locator('a')).toHaveCount(1);
+  await expect(carte.locator('a.project-card-link')).toHaveAttribute('href', '/projets/projet-beta/');
 });
 
 test('le lien d’évitement est le premier élément au clavier et mène au contenu', async ({ page }) => {
@@ -106,4 +117,41 @@ test('box Compétences : domaines dans l’ordre, pastilles, couleurs sûres', a
   );
   // Expériences et Formations compactes : plus de liste de réalisations
   await expect(page.locator('.timeline-item li')).toHaveCount(0);
+});
+
+test('un détail d’expérience très long revient à la ligne sans rien faire déborder', async ({ page }) => {
+  await page.goto('/');
+  const detail = page.locator('.timeline-subtext').first();
+  const before = (await detail.boundingBox())!.height;
+  await detail.evaluate((el) => {
+    el.lastChild!.textContent = ' Alternance (2019-2023) puis CDI, développement full-stack PHP/Symfony et React. '.repeat(4);
+  });
+  // Le texte passe sur plusieurs lignes au lieu d'être coupé
+  expect((await detail.boundingBox())!.height).toBeGreaterThan(before * 2);
+  // Aucun défilement horizontal de la page
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // La colonne Expériences / Formations ne passe pas sous la box Compétences
+  const col = (await page.locator('.el-2-col').boundingBox())!;
+  const skills = (await page.locator('section.skills').boundingBox())!;
+  if (skills.x > col.x) expect(col.x + col.width).toBeLessThanOrEqual(skills.x);
+});
+
+test('sans détail, une expérience n’affiche pas de séparateur en trop', async ({ page }) => {
+  await page.goto('/');
+  const subtexts = page.locator('section').filter({ hasText: 'Expériences' }).locator('.timeline-subtext');
+  // Avec détail : période ● durée ● détail
+  await expect(subtexts.nth(0).locator('.text-separator')).toHaveCount(2);
+  // Sans détail : période ● durée, rien après
+  await expect(subtexts.nth(1).locator('.text-separator')).toHaveCount(1);
+  await expect(subtexts.nth(1)).toHaveText(/4\sans,?\s*$/);
+});
+
+test('sans détail, une formation n’affiche pas de séparateur', async ({ page }) => {
+  await page.goto('/');
+  const subtexts = page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: 'Formations' }) }).locator('.timeline-subtext');
+  // Avec détail : période ● détail (pas de durée pour les formations)
+  await expect(subtexts.nth(0).locator('.text-separator')).toHaveCount(1);
+  // Sans détail : la période seule
+  await expect(subtexts.nth(1).locator('.text-separator')).toHaveCount(0);
+  await expect(subtexts.nth(1)).toHaveText('2018 - 2021');
 });

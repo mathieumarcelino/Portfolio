@@ -47,8 +47,16 @@ export interface StrapiTimeline {
 }
 
 export interface StrapiProject {
+  /** Identifiant commun à toutes les langues d'un même projet (Strapi 5). */
+  documentId: string;
   name: string;
+  /** Slug d'URL commun aux langues ; absent sur les projets créés avant ce champ. */
+  slug: string | null;
   description: string;
+  /** Article de la page projet, en Markdown (facultatif). */
+  content: string | null;
+  /** Images affichées en fin d'article (facultatif). */
+  gallery: StrapiMedia[] | null;
   date: string;
   url: string | null;
   github: { name: string | null; url: string }[] | null;
@@ -105,6 +113,8 @@ export interface TimelineData {
   url: string | null;
   detail: string | null;
   period: string;
+  /** Durée du poste (« 1 an et 2 mois »), expériences uniquement ; null sinon. */
+  duration: string | null;
   isCurrent: boolean;
   logo: ImageData | null;
 }
@@ -128,6 +138,14 @@ export interface ProjectData {
   github: { name: string | null; url: string }[];
   /** Technos du projet ; color : code hexadécimal sûr (voir techColor). */
   languages: { name: string; color: string }[];
+  /** Identifiant commun aux langues : relie les versions d'un même projet. */
+  documentId: string;
+  slug: string;
+  /** Chemin de la page du projet, ex. /projets/pianoai/ ou /en/projets/pianoai/. */
+  path: string;
+  /** Article déjà converti de Markdown en HTML (chaîne vide sans article). */
+  contentHtml: string;
+  gallery: ImageData[];
 }
 
 export interface PageData {

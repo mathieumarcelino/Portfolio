@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTranslator, formatDate, formatPeriod, toLocales } from '../../src/lib/i18n';
+import { createTranslator, formatDate, formatDuration, formatPeriod, toLocales } from '../../src/lib/i18n';
 
 describe('toLocales', () => {
   it('met la langue par défaut en premier, à la racine', () => {
@@ -62,5 +62,33 @@ describe('formatPeriod', () => {
 
   it('n’affiche que le début sans date de fin', () => {
     expect(formatPeriod('2018-09-01', null, false, true, 'fr', t)).toBe('2018');
+  });
+});
+
+describe('formatDuration', () => {
+  const now = new Date(Date.UTC(2026, 10, 30)); // 30 novembre 2026
+  // Intl sépare nombre et unité par une espace insécable (jamais coupée en
+  // fin de ligne) : on la remplace par une espace simple pour comparer.
+  const d = (...args: Parameters<typeof formatDuration>) => formatDuration(...args)?.replace(/[\u00a0\u202f]/g, ' ') ?? null;
+
+  it('compte les mois de début et de fin', () => {
+    expect(d('2019-10-01', '2023-09-01', false, false, 'fr')).toBe('4 ans');
+    expect(d('2024-01-01', '2024-01-01', false, false, 'fr')).toBe('1 mois');
+  });
+
+  it('assemble années et mois dans la langue de la page', () => {
+    expect(d('2023-10-01', '2024-11-01', false, false, 'fr')).toBe('1 an et 2 mois');
+    expect(d('2023-10-01', '2024-11-01', false, false, 'en')).toBe('1 year and 2 months');
+    expect(d('2023-10-01', '2024-07-01', false, false, 'fr')).toBe('10 mois');
+  });
+
+  it('arrête un poste en cours à la date du build', () => {
+    expect(d('2023-10-01', null, true, false, 'fr', now)).toBe('3 ans et 2 mois');
+  });
+
+  it('ne calcule rien sans fin, à l’année ou avec des dates inversées', () => {
+    expect(d('2023-10-01', null, false, false, 'fr', now)).toBeNull();
+    expect(d('2021-09-01', '2023-06-01', false, true, 'fr')).toBeNull();
+    expect(d('2024-05-01', '2023-01-01', false, false, 'fr')).toBeNull();
   });
 });

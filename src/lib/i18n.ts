@@ -41,3 +41,43 @@ export function formatPeriod(
   const endText = isCurrent ? t('Present') : formatDate(end, isYearly, locale);
   return endText ? `${startText} - ${endText}` : startText;
 }
+
+/**
+ * Durée d'un poste, ex. « 1 an et 2 mois » (« 1 year and 2 months » en
+ * anglais) : unités et conjonction viennent d'Intl, sans clé de traduction.
+ * Les mois de début et de fin comptent tous les deux (oct. 2019 - sept. 2023
+ * = 4 ans). Un poste en cours se termine à `now`, c'est-à-dire à la date du
+ * build : la durée affichée avance à chaque reconstruction du site.
+ * Renvoie null sans date de fin, pour des dates à l'année (isYearly) ou
+ * incohérentes.
+ */
+export function formatDuration(
+  start: string,
+  end: string | null,
+  isCurrent: boolean,
+  isYearly: boolean,
+  locale: string,
+  now: Date = new Date(),
+): string | null {
+  if (isYearly) return null;
+  const [startYear, startMonth] = start.split('-').map(Number);
+  let endYear: number;
+  let endMonth: number;
+  if (isCurrent) {
+    endYear = now.getUTCFullYear();
+    endMonth = now.getUTCMonth() + 1;
+  } else if (end) {
+    [endYear, endMonth] = end.split('-').map(Number);
+  } else {
+    return null;
+  }
+  const months = (endYear - startYear) * 12 + (endMonth - startMonth) + 1;
+  if (!Number.isFinite(months) || months < 1) return null;
+
+  const unit = (value: number, name: 'year' | 'month') =>
+    new Intl.NumberFormat(locale, { style: 'unit', unit: name, unitDisplay: 'long' }).format(value);
+  const parts = [];
+  if (months >= 12) parts.push(unit(Math.floor(months / 12), 'year'));
+  if (months % 12 > 0) parts.push(unit(months % 12, 'month'));
+  return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(parts);
+}

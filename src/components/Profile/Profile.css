@@ -1,62 +1,141 @@
-.profile-cont{
-    display: flex;
-    justify-content: space-between;
+/* En-tête en deux box (bento) : même largeur que les autres blocs, même
+   espace entre les box que la grille Expériences / Compétences (.el-2).
+   Côte à côte au-delà de 1024 px, l'une sous l'autre en dessous. */
+.profile-bento{
+    width: min(100% - 2 * var(--page-gutter), var(--content-max));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-4);
 }
 
-.card-cont{
+/* Box de gauche : identité, centrée */
+.profile-card{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+}
+
+.profile-name{
+    margin-top: var(--space-2);
+    margin-bottom: 4px;
+}
+
+.profile-job{
+    margin-bottom: var(--space-1);
+}
+
+.profile-email{
+    margin-bottom: var(--space-2);
+    overflow-wrap: anywhere;
+}
+
+.profile-links{
     display: flex;
     justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    position: relative;
-    width: calc(100% / 3);
-    padding-right: 32px;
-    border-right: 1px solid var(--color-border);
+    gap: 10px;
 }
 
-.quote-cont{
-    width: calc(((100% / 3)* 2) - 130px);
-    padding-left: 64px;
-    padding-right: 32px;
+.profile-links-link{
+    display: inline-flex;
+}
+
+.profile-links-link svg{
+    width: 22px;
+    height: 22px;
+}
+
+/* Box de droite : présentation et boutons */
+.profile-about{
     display: flex;
+    flex-direction: column;
     justify-content: center;
-    align-items: center;
-    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
 }
 
-.card-image-cont{
-    width: 90px;
-    height: 90px;
-    border-radius: 50px;
-    position: relative;
+.text-quote{
+    font-size: clamp(15px, 12.5px + 0.35vw, 17px);
+    color: var(--color-text);
+    line-height: 1.6;
+    white-space: pre-line;
 }
 
-.card-text-cont{
+.text-quote strong{
+    color: var(--color-link);
+    font-weight: inherit;
+}
+
+/* Liens saisis dans la présentation (soulignés : voir App.css) */
+.text-quote a{
+    color: var(--color-link);
+}
+
+.text-quote a:hover{
+    color: var(--color-link-hover);
+}
+
+.profile-actions{
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
+
+/* Bouton principal (Contact) et secondaire blanc à contour (CV) */
+.profile-btn{
+    display: inline-flex;
     align-items: center;
+    gap: var(--space-1);
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.profile-btn svg{
+    width: 14px;
+    height: 14px;
+}
+
+.profile-btn--ghost{
+    background: var(--color-surface);
+    color: var(--color-link);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.profile-btn--ghost:hover{
+    background: var(--color-primary-soft);
+}
+
+/* Avatar : disque --disc, anneau --ring, image --avatar-h de haut (valeurs
+   posées par Profile.astro). La marge garde la place de l'anneau, qui
+   déborde du disque. */
+.profile-avatar{
+    flex: none;
+    position: relative;
+    width: var(--disc);
+    height: var(--disc);
+    margin: var(--ring-offset);
 }
 
 .card-image-background{
-    width: 90px;
-    height: 90px;
-    background: var(--color-bg);
-    border-radius: 50%;
     position: absolute;
-    right: 50%;
-    top: 50%;
-    transform: translate(50%, -50%);
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-bg);
     z-index: 3;
 }
 
-/* Anneau de 98 px centré sur le disque de 90 px (masqué autour de l'avatar,
-   voir Profile.astro) */
+/* Anneau centré sur le disque (masqué autour de l'avatar, voir Profile.astro) */
 .card-image-ring{
     position: absolute;
-    top: -4px;
-    left: -4px;
-    width: 98px;
-    height: 98px;
+    top: calc(-1 * var(--ring-offset));
+    left: calc(-1 * var(--ring-offset));
+    width: var(--ring);
+    height: var(--ring);
     overflow: visible;
     z-index: 1;
 }
@@ -64,115 +143,32 @@
 .card-image-ring circle{
     fill: none;
     stroke: var(--color-border);
-    stroke-width: 2;
 }
 
 .card-image{
-    height: 87px;
+    height: var(--avatar-h);
+    width: auto;
+    max-width: none;
     position: absolute;
     left: 13%;
     bottom: 0;
     z-index: 4;
 }
 
-.card-links-cont{
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-}
-
-
-.card-links-link svg{
-    font-size: 22px;
-}
-
-.text-quote{
-    font-size: 18px;
-    color: var(--color-text);
-    line-height: 1.4;
-    white-space: pre-line;
-}
-
-.text-quote strong{
-    color: var(--color-link);
-}
-
-.quote-button-cont{
-    width: 100%;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.button-quote{
-    display: inline-block;
-    padding: 8px;
-    text-decoration: none;
-    border-radius: var(--radius-md);
-    font-size: 16px;
-}
-
-.button-quote svg{
-    margin-left: 6px;
-}
-
-
-
-@media screen and (min-width: 600px) and (max-width: 1024px) {
-
-    .profile-cont{
-        flex-wrap: wrap;
+/* Tablette et mobile : les deux box l'une sous l'autre, au même point de
+   rupture que la grille Expériences / Compétences (.el-2, App.css) */
+@media screen and (max-width: 1024px) {
+    .profile-bento{
+        grid-template-columns: minmax(0, 1fr);
     }
-
-    .card-cont{
-        width: calc(100% - 32px);
-        padding: 16px 0 32px 0;
-        margin: 0 16px;
-        border-bottom: 1px solid var(--color-border);
-        border-right: none;
-    }
-
-    .quote-cont{
-        width: 100%;
-        padding: 64px 32px 32px 32px;
-    }
-
-    .text-quote{
-        font-size: 16px;
-    }
-
-    .button-quote{
-        font-size: 14px;
-    }
-
 }
 
 @media screen and (max-width: 600px) {
-
-    .profile-cont{
-        flex-wrap: wrap;
+    .profile-bento{
+        gap: var(--space-2);
     }
 
-    .card-cont{
-        width: calc(100% - 32px);
-        padding: 16px 0 32px 0;
-        margin: 0 16px;
-        border-bottom: 1px solid var(--color-border);
-        border-right: none;
-    }
-
-    .quote-cont{
-        width: 100%;
-        padding: 32px 32px 16px 32px;
-    }
-
-    .text-quote{
-        font-size: 16px;
-    }
-
-    .button-quote{
+    .profile-btn{
         font-size: 14px;
     }
-
 }

@@ -1,0 +1,134 @@
+---
+// Page d'un projet (option A) : en-tête, image et article à gauche, fiche à
+// droite (liens, technologies, année) qui reste visible au défilement. Sur
+// tablette et mobile, la fiche passe sous l'en-tête, avant l'article.
+import './ProjectDetail.css';
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { faArrowLeft, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import { iconSvg } from '../../lib/icons';
+import StrapiImage from '../StrapiImage.astro';
+import TechTag from '../TechTag/TechTag.astro';
+import type { ProjectData, Translator } from '../../lib/types';
+
+interface Props {
+  project: ProjectData;
+  /** Accueil de la langue courante (lien de retour vers la liste des projets). */
+  homePath: string;
+  t: Translator;
+}
+
+const { project, homePath, t } = Astro.props;
+const hasLinks = Boolean(project.href) || project.github.length > 0;
+---
+
+<div class="project-page">
+  <a class="link project-back" href={`${homePath}#projets`}>
+    <Fragment set:html={iconSvg(faArrowLeft)} />
+    {t('All projects')}
+  </a>
+
+  <header class="b-2 project-head">
+    <h1 class="text-1 project-title">{project.name}</h1>
+    <p class="text-3 project-year">{project.year}</p>
+    <p class="project-lead">{project.description}</p>
+  </header>
+
+  <div class="project-layout">
+    <aside class="b-2 project-side" aria-label={t('Project details')}>
+      {
+        hasLinks && (
+          <div class="project-ctas">
+            {project.href && (
+              <a class="project-btn btn" href={project.href} target="_blank" rel="noopener noreferrer">
+                {t('Visit website')}
+                <Fragment set:html={iconSvg(faArrowUpRightFromSquare)} />
+                <span class="sr-only"> ({t('opens in a new tab')})</span>
+              </a>
+            )}
+            {project.github.map((repo) => (
+              <a class="project-btn project-btn--ghost" href={repo.url} target="_blank" rel="noreferrer">
+                <Fragment set:html={iconSvg(faGithub)} />
+                {t('Source code')}
+                {repo.name && ` ${repo.name}`}
+                <span class="sr-only"> (GitHub, {t('opens in a new tab')})</span>
+              </a>
+            ))}
+          </div>
+        )
+      }
+      <dl class="project-facts">
+        {
+          project.languages.length > 0 && (
+            <div>
+              <dt class="text-3 project-fact-title">{t('Technologies')}</dt>
+              <dd>
+                <ul class="tech-tags">
+                  {project.languages.map((language) => (
+                    <TechTag name={language.name} color={language.color} />
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+        <div>
+          <dt class="text-3 project-fact-title">{t('Year')}</dt>
+          <dd class="text-4">{project.year}</dd>
+        </div>
+        {
+          project.href && (
+            <div>
+              <dt class="text-3 project-fact-title">{t('Website')}</dt>
+              <dd class="text-4">
+                <a class="link project-site-link" href={project.href} target="_blank" rel="noopener noreferrer">
+                  {project.linkLabel}
+                  <span class="sr-only"> ({t('opens in a new tab')})</span>
+                </a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </aside>
+
+    <div class="project-main">
+      {
+        project.image && (
+          <div class="b-2 project-cover-box">
+            {/* Probable élément LCP : chargé en priorité */}
+            <StrapiImage
+              image={project.image}
+              alt={`${t('Screenshot of')} ${project.name}`}
+              class="project-cover"
+              width={1200}
+              widths={[480, 800, 1200, 1600]}
+              sizes="(max-width: 1024px) 100vw, 66vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        )
+      }
+      {project.contentHtml && <article class="b-2 project-article" set:html={project.contentHtml} />}
+      {
+        project.gallery.length > 0 && (
+          <section class="b-2 project-gallery">
+            <h2 class="project-gallery-title">{t('Gallery')}</h2>
+            <div class="project-gallery-grid">
+              {project.gallery.map((image, i) => (
+                <StrapiImage
+                  image={image}
+                  alt={`${project.name} (${i + 1}/${project.gallery.length})`}
+                  class="project-gallery-image"
+                  width={800}
+                  widths={[400, 800, 1200]}
+                  sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </div>
+</div>
