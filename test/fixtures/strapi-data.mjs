@@ -1,0 +1,165 @@
+// Données fictives au format de l'API Strapi 5, utilisées par les tests
+// unitaires et par le faux Strapi (test/mock-strapi.mjs) pour construire le
+// site sans CMS réel ni secret (CI). Chaque cas délicat y est représenté.
+
+export const locales = [
+  { id: 1, code: 'fr', name: 'Français', isDefault: true },
+  { id: 2, code: 'en', name: 'English', isDefault: false },
+];
+
+const avatar = { url: '/uploads/avatar.png', width: 400, height: 400, mime: 'image/png' };
+
+export const profiles = {
+  fr: {
+    firstName: 'Camille',
+    lastName: 'Martin',
+    job: 'Développeuse Full-Stack',
+    email: 'camille@example.com',
+    // Gras, lien, deux paragraphes et du HTML brut (doit être échappé)
+    description:
+      'Développeuse **web** basée à [Lyon](https://fr.wikipedia.org/wiki/Lyon).\n\nToujours curieuse. <script>alert(1)</script>',
+    image: avatar,
+  },
+  en: {
+    firstName: 'Camille',
+    lastName: 'Martin',
+    job: 'Full-Stack Developer',
+    email: 'camille@example.com',
+    description: 'Web developer based in Lyon.',
+    image: avatar,
+  },
+};
+
+export const links = [
+  { name: 'GitHub', url: 'https://github.com/example' },
+  { name: 'LinkedIn', url: 'https://linkedin.com/in/example' },
+  // Réseau sans icône dédiée : icône générique
+  { name: 'Mastodon', url: 'https://mastodon.social/@example' },
+];
+
+const frTranslations = {
+  Projects: 'Projets',
+  Experiences: 'Expériences',
+  Education: 'Formations',
+  Present: "Aujourd'hui",
+  at: 'chez',
+  Contact: 'Me contacter',
+  CV: 'Télécharger mon CV',
+  'Developed by mathi3u.com': 'Développé par mathi3u.com',
+  'meta.description': 'Portfolio de Camille Martin, développeuse full-stack.',
+  'Skip to content': 'Aller au contenu',
+  'opens in a new tab': 'nouvel onglet',
+  'Choose language': 'Choisir la langue',
+  'Dark theme': 'Thème sombre',
+  'Page not found': 'Page introuvable',
+  'Back to home': "Retour à l'accueil",
+};
+
+export const translations = {
+  fr: Object.entries(frTranslations).map(([key, value]) => ({ key, value })),
+  // Langue partiellement traduite : les autres clés retombent sur la clé
+  en: [{ key: 'Present', value: 'Present' }],
+};
+
+export const experiences = {
+  fr: [
+    {
+      name: 'Développeuse Full-Stack',
+      place: 'Acme',
+      url: 'https://acme.example',
+      detail: 'CDI',
+      beginning: '2023-10-01',
+      ending: null,
+      isCurrent: true,
+      isList: true,
+      isYearly: false,
+      achievements: [{ value: 'Refonte du site.' }, { value: "Création d'outils internes." }],
+      logo: { url: '/uploads/acme.svg', width: 100, height: 50, mime: 'image/svg+xml' },
+    },
+    {
+      name: 'Développeuse',
+      place: 'Globex',
+      url: null,
+      detail: 'Alternance',
+      beginning: '2019-10-01',
+      ending: '2023-09-01',
+      isCurrent: false,
+      isList: true,
+      isYearly: false,
+      achievements: [{ value: 'Tableaux de bord.' }],
+      logo: null,
+    },
+  ],
+  en: [],
+};
+
+export const educations = {
+  fr: [
+    {
+      name: 'Master Informatique',
+      place: 'Université Exemple',
+      url: 'https://univ.example',
+      detail: 'Bac+5',
+      beginning: '2021-09-01',
+      ending: '2023-06-01',
+      isCurrent: false,
+      isList: false,
+      isYearly: true,
+      achievements: [{ value: 'Architecture web' }, { value: 'Gestion de projet' }],
+      logo: null,
+    },
+  ],
+  en: [],
+};
+
+export const projects = {
+  fr: [
+    {
+      name: 'Projet Alpha',
+      description: 'Application de démonstration.',
+      date: '2025-06-01',
+      // URL sans protocole, comme saisie dans Strapi
+      url: 'alpha.example.com',
+      github: [
+        { name: 'Front', url: 'https://github.com/example/alpha' },
+        { name: null, url: 'https://github.com/example/alpha-api' },
+      ],
+      languages: [
+        // Contraste insuffisant (2,64:1) : le texte doit être remplacé au build
+        { name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff' },
+        { name: 'TypeScript', boxColor: '#3178C6', textColor: '#ffffff' },
+      ],
+      image: { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },
+    },
+    {
+      // Projet sans URL ni image : ni lien, ni carte cliquable
+      name: 'Projet Beta',
+      description: 'Projet sans site en ligne.',
+      date: '2021-01-01',
+      url: null,
+      github: [],
+      languages: [],
+      image: null,
+    },
+  ],
+  en: [],
+};
+
+const collections = { experiences, educations, projects };
+
+/** Réponse simulée de l'API Strapi pour une URL /api/... */
+export function fixtureResponse(pathname, searchParams) {
+  const path = pathname.replace(/^\/api\//, '');
+  const locale = searchParams.get('locale') ?? 'fr';
+  const list = (data) => ({
+    status: 200,
+    body: { data, meta: { pagination: { page: 1, pageSize: 100, pageCount: 1, total: data.length } } },
+  });
+
+  if (path === 'i18n/locales') return { status: 200, body: locales };
+  if (path === 'profile') return profiles[locale] ? { status: 200, body: { data: profiles[locale], meta: {} } } : { status: 404, body: { error: 'not found' } };
+  if (path === 'links') return list(links);
+  if (path === 'translations') return list(translations[locale] ?? []);
+  if (path in collections) return list(collections[path][locale] ?? []);
+  return { status: 404, body: { error: `route inconnue : ${path}` } };
+}
