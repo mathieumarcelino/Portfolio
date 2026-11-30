@@ -3,18 +3,20 @@
 // contient donc de simples liens (plus de rechargement des données).
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg } from '../../lib/icons';
-import type { LocaleData } from '../../lib/types';
+import type { LocaleData, Translator } from '../../lib/types';
 
 interface Props {
   current: LocaleData;
   locales: LocaleData[];
+  t: Translator;
 }
 
-const { current, locales } = Astro.props;
+const { current, locales, t } = Astro.props;
 ---
 
 <details class="select-wrapper custom-select" data-language-select>
-  <summary class="nav-select nav-select-button" aria-label="Choose language">
+  <summary class="nav-select nav-select-button">
+    <span class="sr-only">{t('Choose language')} : </span>
     {current.name}
     <span class="select-arrow" aria-hidden="true">▾</span>
   </summary>

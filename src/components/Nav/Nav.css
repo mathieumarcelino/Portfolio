@@ -29,7 +29,6 @@
     padding: 8px 36px 8px 12px;
     font: inherit;
     cursor: pointer;
-    outline: none;
     min-width: 150px;
     font-size: 16px;
 }
@@ -86,7 +85,6 @@
 
 .nav-select-item:hover,
 .nav-select-item:focus {
-    outline: none;
     background: #f0f2ff;
 }
 

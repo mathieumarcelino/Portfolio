@@ -51,6 +51,7 @@ const { type, items, t } = Astro.props;
                   {item.url ? (
                     <a target="_blank" rel="noreferrer" class="link" href={item.url} title={item.place}>
                       {item.place}
+                      <span class="sr-only"> ({t('opens in a new tab')})</span>
                     </a>
                   ) : (
                     item.place
@@ -60,7 +61,9 @@ const { type, items, t } = Astro.props;
             </h3>
             <div class="timeline-subtext-cont spacer-2">
               <p class="text-3 ellipsis">{item.period}</p>
-              <p class="text-separator">●</p>
+              <p class="text-separator" aria-hidden="true">
+                ●
+              </p>
               <p class="text-3 ellipsis">{item.detail}</p>
             </div>
             {item.description.length > 0 && (
