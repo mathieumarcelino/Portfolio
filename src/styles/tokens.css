@@ -2,6 +2,9 @@
    Les composants n'utilisent que ces variables (aucune couleur en dur),
    ce qui permet le thème sombre ci-dessous. */
 :root{
+  /* Le navigateur adapte ses propres éléments (barres de défilement…) */
+  color-scheme: light dark;
+
   /* Surfaces */
   --color-bg: #f1f2f6;              /* fond de page, disque de l'avatar, pastilles neutres */
   --color-surface: #ffffff;         /* blocs (cartes), menus */
@@ -48,5 +51,29 @@
 @media (min-width: 601px){
   :root{
     --page-gutter: 64px;
+  }
+}
+
+/* Thème sombre, selon le réglage du système. Contrastes vérifiés (AA) :
+   texte 13:1, texte secondaire 7,2:1, liens 6,9:1 sur les blocs ;
+   boutons inchangés (blanc sur #5352ed, 5,5:1). */
+@media (prefers-color-scheme: dark){
+  :root{
+    --color-bg: #15161c;
+    --color-surface: #1f2029;
+    --color-border: #3a3d4d;
+
+    --color-text: #e4e6ec;
+    --color-text-muted: #a7adba;
+
+    --color-primary-soft: #2c2d52;
+    --color-link: #a09fff;
+    --color-link-hover: #bdbcff;
+    --color-focus: #a09fff;
+
+    --color-dot: #3a3d4d;
+
+    --shadow-menu: 0 0 30px rgba(0, 0, 0, 0.5);
+    --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 }
