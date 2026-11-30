@@ -18,9 +18,23 @@ npm run build     # generate the static site into dist/ (fails if Strapi is unre
 npm run preview   # serve dist/
 npm run check     # type-check (astro check)
 npm run lint      # ESLint (typescript-eslint + eslint-plugin-astro)
+
+npm test                                  # unit tests (Vitest), src/lib only, no network
+npx vitest run test/unit/seo.test.ts      # one unit test file (-t "name" to filter)
+npm run build:fixtures                    # build dist/ from fake data (mock Strapi), no CMS or secret
+npm run test:e2e                          # Playwright + axe on dist/ (run build:fixtures first)
+npx playwright test theme --project=mobile  # one e2e file / one project
+npm run test:lighthouse                   # Lighthouse CI thresholds on dist/
+npm run mock:strapi                       # mock Strapi on http://127.0.0.1:1338 (foreground)
 ```
 
-There is no test suite yet.
+## Tests and CI
+
+- **Unit tests** (`test/unit/`, Vitest via Astro's `getViteConfig` so `astro:env` works). They never read the project `.env` (which may point to the production CMS): `vitest.config.ts` sets `vite.envDir` to `test/env/`, whose `.env.test` holds fake values. `fetch` is stubbed with the fixtures.
+- **Fixtures**: `test/fixtures/strapi-data.mjs` is fake Strapi data covering the tricky cases (raw HTML in Markdown, project without URL, low-contrast pill, SVG logo, current job, yearly education, partially translated locale). `test/mock-strapi.mjs` serves it, plus `test/fixtures/uploads/`. `build:fixtures` reuses a mock that is already running (in CI it stays up during the tests, to serve SVG logos).
+- **E2E** (`test/e2e/`, desktop 1440px and Pixel 7): axe in light and dark themes, **clickable-surface test** (every interactive element must receive clicks over its whole area; it catches invisible overlaps), theme toggle, navigation, 404, SEO. Use real mouse coordinates (`page.mouse.click`) to click through the stretched link of project cards. Astro 7 `astro preview` uses a lock file, hence `--ignore-lock` in `playwright.config.ts`.
+- **Lighthouse CI** (`lighthouserc.json`): mobile, 3 runs, median; fails under perf 90, accessibility 100, SEO 100, best practices 95. Under WSL it needs `CHROME_PATH` (e.g. Playwright's Chromium) and leaves `C:\...lighthouse.*` folders (gitignored).
+- **CI** (`.github/workflows/ci.yml`, on PRs to main and pushes to main), no secret: job `qualite` (lint, check, unit tests, shellcheck of `deploy/webhook/*.sh`) and job `site` (mock Strapi, `build:fixtures`, e2e, Lighthouse, Docker image build, then nginx checks: pages, 404, gzip, cache headers, `nginx -t`).
 
 ## Environment
 
