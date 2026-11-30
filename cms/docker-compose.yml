@@ -1,0 +1,53 @@
+services:
+  strapi:
+    image: mathieumarcelino/portfolio-cms:latest
+    container_name: portfolio-cms
+    restart: unless-stopped
+
+    env_file: .env
+
+    environment:
+      NODE_ENV: production
+      DATABASE_CLIENT: sqlite
+      DATABASE_FILENAME: .tmp/data.db
+
+    volumes:
+      # Volume persistant pour la base SQLite
+      - sqlite_data:/app/.tmp
+
+      # Volume persistant pour les fichiers uploadés
+      - uploads_data:/app/public/uploads
+
+    networks:
+      - proxy      # Réseau partagé avec Nginx Proxy Manager
+      - internal   # Réseau interne isolé
+
+    expose:
+      - "1337"    # Port non exposé publiquement
+
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+
+# ── Volumes persistants ───────────────────────────────────────────────────────
+volumes:
+  sqlite_data:
+    driver: local
+
+  uploads_data:
+    driver: local
+
+
+# ── Réseaux ───────────────────────────────────────────────────────────────────
+networks:
+  # Réseau external partagé avec Nginx Proxy Manager.
+  proxy:
+    external: true
+    name: proxy
+
+  # Réseau bridge interne
+  internal:
+    driver: bridge
+    internal: true
