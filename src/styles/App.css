@@ -78,8 +78,16 @@ body{
   width: 100%;
 }
 
+/* Barre de navigation, puis 16 px avant le premier bloc. Pas de marge
+   négative : elle faisait remonter <main> sous la barre, qui recouvrait
+   alors la moitié basse du lien d'accueil et du bouton de thème (clics
+   perdus au-delà de 600 px). */
 .el-1:has(.b-e-1) {
-  margin: var(--space-2) 0 calc(-1 * var(--space-2)) 0;
+  margin: var(--space-2) 0 0 0;
+}
+
+.main-content > .el-1:first-child{
+  margin-top: var(--space-2);
 }
 
 .b-1,
@@ -211,10 +219,6 @@ li:not(:last-child) {
   .b-1,
   .b-2{
     padding: var(--space-2);
-  }
-
-  .el-1:has(.b-e-1) {
-    margin: var(--space-2) 0 0 0;
   }
 
   .cont-title{
