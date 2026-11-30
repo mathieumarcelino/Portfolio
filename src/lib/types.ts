@@ -56,6 +56,12 @@ export interface StrapiProject {
   image: StrapiMedia | null;
 }
 
+export interface StrapiSkillCategory {
+  name: string;
+  order: number | null;
+  technologies: { name: string; boxColor: string; skillOrder: number | null }[] | null;
+}
+
 // --- Données consommées par les composants ---
 
 /** Image Strapi prête à l'emploi : URL absolue et dimensions d'origine. */
@@ -99,9 +105,14 @@ export interface TimelineData {
   detail: string | null;
   period: string;
   isCurrent: boolean;
-  description: string[];
-  isList: boolean;
   logo: ImageData | null;
+}
+
+/** Un domaine de la box Compétences et ses technos, dans l'ordre d'affichage. */
+export interface SkillGroup {
+  /** Nom du domaine, déjà traduit. */
+  name: string;
+  skills: { name: string; color: string }[];
 }
 
 export interface ProjectData {
@@ -126,4 +137,5 @@ export interface PageData {
   experiences: TimelineData[];
   educations: TimelineData[];
   projects: ProjectData[];
+  skills: SkillGroup[];
 }

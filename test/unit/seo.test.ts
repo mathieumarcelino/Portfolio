@@ -26,6 +26,7 @@ function page(overrides: Partial<PageData> = {}): PageData {
     experiences: [],
     educations: [],
     projects: [],
+    skills: [],
     ...overrides,
   };
 }
@@ -94,8 +95,6 @@ describe('buildSeo', () => {
             detail: null,
             period: '',
             isCurrent: true,
-            description: [],
-            isList: false,
             logo: null,
           },
         ],

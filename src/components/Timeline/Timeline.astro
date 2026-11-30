@@ -59,30 +59,13 @@ const { type, items, t } = Astro.props;
                 </Fragment>
               )}
             </h3>
-            <div class="timeline-subtext-cont spacer-2">
+            <div class="timeline-subtext-cont">
               <p class="text-3 ellipsis">{item.period}</p>
               <p class="text-separator" aria-hidden="true">
                 ●
               </p>
               <p class="text-3 ellipsis">{item.detail}</p>
             </div>
-            {item.description.length > 0 && (
-              <div class="text-4 spacer-4">
-                {item.isList ? (
-                  <ul>
-                    {item.description.map((line) => (
-                      <li>{line}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div class="timeline-not-list">
-                    {item.description.map((line) => (
-                      <div>{line}</div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
       ))
