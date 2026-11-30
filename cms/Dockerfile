@@ -1,12 +1,13 @@
 # ── Stage 1 : Build complet (TypeScript + Admin Panel) ───────────────────────
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
 RUN apk add --no-cache python3 make g++
 
 COPY package*.json ./
-RUN npm install --no-fund --no-audit
+# npm ci : versions exactes du lockfile (builds reproductibles)
+RUN npm ci --no-fund --no-audit
 
 COPY . .
 RUN npm run build
@@ -16,7 +17,7 @@ RUN npm prune --omit=dev --no-fund --no-audit
 
 
 # ── Stage 2 : Image de production finale ─────────────────────────────────────
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 
 WORKDIR /app
 
@@ -46,7 +47,9 @@ USER strapi
 
 EXPOSE 1337
 
+# 127.0.0.1 et non localhost : sous Alpine, localhost peut être résolu en IPv6
+# (::1) alors que Strapi écoute en IPv4, ce qui rendait le conteneur « unhealthy ».
 HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
-  CMD wget -qO- http://localhost:1337/_health || exit 1
+  CMD wget -qO- http://127.0.0.1:1337/_health || exit 1
 
 CMD ["node_modules/.bin/strapi", "start"]
