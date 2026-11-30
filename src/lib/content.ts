@@ -1,5 +1,6 @@
 // Récupération et mise en forme des données Strapi pour une page de langue.
 import { marked } from 'marked';
+import { contrastRatio, readableTextColor } from './contrast';
 import { createTranslator, formatPeriod, toLocales } from './i18n';
 import { fetchStrapi, resolveImage } from './strapi';
 import type {
@@ -57,7 +58,18 @@ function mapProjects(items: StrapiProject[]): ProjectData[] {
       href: p.url ? (/^https?:\/\//.test(p.url) ? p.url : `https://${p.url}`) : null,
       image: resolveImage(p.image),
       github: p.github ?? [],
-      languages: (p.languages ?? []).map(({ name, boxColor, textColor }) => ({ name, boxColor, textColor })),
+      languages: (p.languages ?? []).map(({ name, boxColor, textColor }) => {
+        // Contraste AA garanti : la couleur de texte saisie dans Strapi est
+        // remplacée (blanc ou quasi-noir) si elle n'est pas assez lisible.
+        const { color, adjusted } = readableTextColor(boxColor, textColor);
+        if (adjusted) {
+          const ratio = contrastRatio(boxColor, textColor)?.toFixed(2);
+          console.warn(
+            `[contraste] Pastille « ${name} » : ${textColor} sur ${boxColor} (${ratio}:1 < 4,5:1), texte remplacé par ${color}. À corriger dans Strapi.`,
+          );
+        }
+        return { name, boxColor, textColor: color };
+      }),
     };
   });
 }
