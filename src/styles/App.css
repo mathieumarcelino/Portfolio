@@ -106,8 +106,21 @@ body{
   margin-top: var(--space-4);
 }
 
+/* Colonne de gauche : Expériences au-dessus de Formations (compactes) */
+.el-2-col{
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
 @media (min-width: 1025px){
   .el-2{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Sans box Compétences : Expériences et Formations côte à côte, comme avant */
+  .el-2-col:only-child{
+    grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -211,9 +224,13 @@ li:not(:last-child) {
     margin-top: var(--space-2);
   }
 
+  .el-2,
+  .el-2-col{
+    gap: var(--space-2);
+  }
+
   .el-2{
     margin-top: var(--space-2);
-    gap: var(--space-2);
   }
 
   .b-1,

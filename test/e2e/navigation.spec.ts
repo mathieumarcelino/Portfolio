@@ -92,3 +92,18 @@ test('meta SEO, hreflang et données structurées', async ({ page }) => {
   const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
   expect(jsonLd).toMatchObject({ '@type': 'Person', name: 'Camille Martin', worksFor: { name: 'Acme' } });
 });
+
+test('box Compétences : domaines dans l’ordre, pastilles, couleurs sûres', async ({ page }) => {
+  await page.goto('/');
+  const box = page.locator('section.skills');
+  await expect(box.getByRole('heading', { level: 2 })).toHaveText('Compétences');
+  await expect(box.getByRole('heading', { level: 3 })).toHaveText(['Front-end', 'Back-end', 'Outils']);
+  await expect(box.getByRole('listitem')).toHaveText(['React', 'TypeScript', 'Symfony', 'Go', 'Docker', 'Git']);
+  // La couleur invalide de « Git » n'est jamais insérée telle quelle
+  await expect(box.getByRole('listitem').filter({ hasText: 'Git' }).locator('.skill-dot')).toHaveAttribute(
+    'style',
+    'background:var(--color-border)',
+  );
+  // Expériences et Formations compactes : plus de liste de réalisations
+  await expect(page.locator('.timeline-item li')).toHaveCount(0);
+});
