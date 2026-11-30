@@ -2,6 +2,7 @@
 import './Profile.css';
 import { faEnvelope, faFile } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg, socialIcon } from '../../lib/icons';
+import { getImage } from 'astro:assets';
 import StrapiImage from '../StrapiImage.astro';
 import type { LinkData, ProfileData, Translator } from '../../lib/types';
 
@@ -12,6 +13,17 @@ interface Props {
 }
 
 const { profile, links, t } = Astro.props;
+
+// Avatar : 87 px de haut, décalé de 13 % vers la droite et calé en bas d'un
+// disque de 90 px, entouré d'un anneau de 98 px (Profile.css). L'anneau est
+// masqué là où l'avatar le chevauche (main, bras), grâce à la silhouette de
+// l'image épaissie de 2,5 px : la découpe suit n'importe quelle photo.
+const AVATAR_HEIGHT = 87;
+const avatarWidth = profile.image ? Math.round((AVATAR_HEIGHT * profile.image.width) / profile.image.height) : 0;
+const ringMask =
+  profile.image && !profile.image.isSvg
+    ? await getImage({ src: profile.image.src, width: avatarWidth, height: AVATAR_HEIGHT, format: 'webp' })
+    : null;
 ---
 
 <section class="b-1">
@@ -19,10 +31,32 @@ const { profile, links, t } = Astro.props;
     <div class="card-cont">
       <div class="card-image-cont spacer-2">
         <div class="card-image-background"></div>
-        <div class="card-image-border"></div>
-        <div class="card-image-mask-1"></div>
-        <div class="card-image-mask-2"></div>
-        <div class="card-image-mask-3"></div>
+        <svg class="card-image-ring" viewBox="0 0 98 98" aria-hidden="true">
+          {
+            ringMask && (
+              <defs>
+                <filter id="avatar-halo" x="-10%" y="-10%" width="120%" height="120%">
+                  <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="halo" />
+                  <feFlood flood-color="black" />
+                  <feComposite in2="halo" operator="in" />
+                </filter>
+                <mask id="avatar-ring-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="98" height="98">
+                  <rect width="98" height="98" fill="white" />
+                  {/* Même position que .card-image, dans le repère de l'anneau (décalé de 4 px) */}
+                  <image
+                    href={ringMask.src}
+                    x={4 + 90 * 0.13}
+                    y={4 + 90 - AVATAR_HEIGHT}
+                    width={avatarWidth}
+                    height={AVATAR_HEIGHT}
+                    filter="url(#avatar-halo)"
+                  />
+                </mask>
+              </defs>
+            )
+          }
+          <circle cx="49" cy="49" r="48" mask={ringMask ? 'url(#avatar-ring-mask)' : undefined} />
+        </svg>
         {
           profile.image && (
             // Affiché à 87 px de haut (Profile.css) ; probable élément LCP : chargé en priorité.
@@ -30,7 +64,7 @@ const { profile, links, t } = Astro.props;
               image={profile.image}
               alt={profile.fullName}
               class="card-image"
-              height={87}
+              height={AVATAR_HEIGHT}
               loading="eager"
               fetchpriority="high"
             />

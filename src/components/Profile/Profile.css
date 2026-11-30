@@ -49,49 +49,22 @@
     z-index: 3;
 }
 
-.card-image-border{
-    width: 94px;
-    height: 94px;
-    border-radius: 50%;
-    border: 2px solid var(--color-border);
+/* Anneau de 98 px centré sur le disque de 90 px (masqué autour de l'avatar,
+   voir Profile.astro) */
+.card-image-ring{
     position: absolute;
-    right: 50%;
-    top: 50%;
-    transform: translate(50%, -50%);
+    top: -4px;
+    left: -4px;
+    width: 98px;
+    height: 98px;
+    overflow: visible;
     z-index: 1;
 }
 
-.card-image-mask-1{
-    width: 22px;
-    height: 21px;
-    background: var(--color-surface);
-    position: absolute;
-    right: -9px;
-    top: 14.5px;
-    transform: rotate(120deg);
-    z-index: 2;
-}
-
-.card-image-mask-2{
-    width: 18px;
-    height: 10px;
-    background: var(--color-surface);
-    position: absolute;
-    right: -2px;
-    top: 72px;
-    transform: rotate(32deg);
-    z-index: 2;
-}
-
-.card-image-mask-3{
-    width: 7px;
-    height: 20px;
-    background: var(--color-surface);
-    position: absolute;
-    right: -2.5px;
-    top: 49px;
-    transform: rotate(-7deg);
-    z-index: 2;
+.card-image-ring circle{
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 2;
 }
 
 .card-image{
