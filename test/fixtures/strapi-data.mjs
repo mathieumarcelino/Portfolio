@@ -130,7 +130,7 @@ export const projects = {
         { name: null, url: 'https://github.com/example/alpha-api' },
       ],
       languages: [
-        // Contraste insuffisant (2,64:1) : le texte doit être remplacé au build
+        // textColor n'est plus affiché (pastilles teintées, texte du thème)
         { name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff' },
         { name: 'TypeScript', boxColor: '#3178C6', textColor: '#ffffff' },
       ],

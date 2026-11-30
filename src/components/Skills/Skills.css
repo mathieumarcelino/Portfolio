@@ -1,43 +1,9 @@
 /* Box Compétences : un sous-titre par domaine, puis les technos en pastilles
-   sobres avec un point de couleur (couleur de la techno dans Strapi). */
+   (composant TechTag, partagé avec les cartes de projet). */
 .skill-group + .skill-group {
     margin-top: var(--space-3);
 }
 
 .skill-category {
     margin-bottom: var(--space-1);
-}
-
-.skill-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.skill-list li:not(:last-child) {
-    margin-bottom: 0;
-}
-
-.skill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: 5px 11px;
-    border-radius: var(--radius-lg);
-    background: var(--color-bg);
-    white-space: nowrap;
-    line-height: 1.3;
-}
-
-.skill-dot {
-    flex: none;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    /* Liseré discret : un point très sombre (thème sombre) ou très clair
-       (thème clair) reste visible sur le fond de la pastille */
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text) 30%, transparent);
 }

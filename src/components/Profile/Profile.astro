@@ -18,6 +18,9 @@ const { profile, links, t } = Astro.props;
 // disque de 90 px, entouré d'un anneau de 98 px (Profile.css). L'anneau est
 // masqué là où l'avatar le chevauche (main, bras), grâce à la silhouette de
 // l'image épaissie de 2,5 px : la découpe suit n'importe quelle photo.
+// Seules les parties qui sortent du disque (au-delà d'un rayon de 46 px,
+// l'anneau commençant à 47 px) sont épaissies : un bord d'avatar qui longe le
+// disque (bas du buste) ne grignote pas l'anneau.
 const AVATAR_HEIGHT = 87;
 const avatarWidth = profile.image ? Math.round((AVATAR_HEIGHT * profile.image.width) / profile.image.height) : 0;
 const ringMask =
@@ -40,17 +43,24 @@ const ringMask =
                   <feFlood flood-color="black" />
                   <feComposite in2="halo" operator="in" />
                 </filter>
+                {/* Tout sauf le disque de rayon 46 centré sur l'anneau */}
+                <clipPath id="avatar-outside-disc" clipPathUnits="userSpaceOnUse">
+                  <path clip-rule="evenodd" d="M0 0H98V98H0Z M3 49a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" />
+                </clipPath>
                 <mask id="avatar-ring-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="98" height="98">
                   <rect width="98" height="98" fill="white" />
                   {/* Même position que .card-image, dans le repère de l'anneau (décalé de 4 px) */}
-                  <image
-                    href={ringMask.src}
-                    x={4 + 90 * 0.13}
-                    y={4 + 90 - AVATAR_HEIGHT}
-                    width={avatarWidth}
-                    height={AVATAR_HEIGHT}
-                    filter="url(#avatar-halo)"
-                  />
+                  {/* Découpe avant épaississement : le filtre s'applique au groupe */}
+                  <g filter="url(#avatar-halo)">
+                    <image
+                      href={ringMask.src}
+                      x={4 + 90 * 0.13}
+                      y={4 + 90 - AVATAR_HEIGHT}
+                      width={avatarWidth}
+                      height={AVATAR_HEIGHT}
+                      clip-path="url(#avatar-outside-disc)"
+                    />
+                  </g>
                 </mask>
               </defs>
             )

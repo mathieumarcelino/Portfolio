@@ -33,7 +33,7 @@ npm run mock:strapi                       # mock Strapi on http://127.0.0.1:1338
 ## Tests and CI
 
 - **Unit tests** (`test/unit/`, Vitest via Astro's `getViteConfig` so `astro:env` works). They never read the project `.env` (which may point to the production CMS): `vitest.config.ts` sets `vite.envDir` to `test/env/`, whose `.env.test` holds fake values. `fetch` is stubbed with the fixtures.
-- **Fixtures**: `test/fixtures/strapi-data.mjs` is fake Strapi data covering the tricky cases (raw HTML in Markdown, project without URL, low-contrast pill, SVG logo, current job, yearly education, partially translated locale). `test/mock-strapi.mjs` serves it, plus `test/fixtures/uploads/`. `build:fixtures` reuses a mock that is already running (in CI it stays up during the tests, to serve SVG logos).
+- **Fixtures**: `test/fixtures/strapi-data.mjs` is fake Strapi data covering the tricky cases (raw HTML in Markdown, project without URL, SVG logo, current job, yearly education, partially translated locale). `test/mock-strapi.mjs` serves it, plus `test/fixtures/uploads/`. `build:fixtures` reuses a mock that is already running (in CI it stays up during the tests, to serve SVG logos).
 - **E2E** (`test/e2e/`, desktop 1440px and Pixel 7): axe in light and dark themes, **clickable-surface test** (every interactive element must receive clicks over its whole area; it catches invisible overlaps), theme toggle, navigation, 404, SEO. Use real mouse coordinates (`page.mouse.click`) to click through the stretched link of project cards. Astro 7 `astro preview` uses a lock file, hence `--ignore-lock` in `playwright.config.ts`.
 - **Lighthouse CI** (`lighthouserc.json`): mobile, 3 runs, median; fails under perf 90, accessibility 100, SEO 100, best practices 95. Under WSL it needs `CHROME_PATH` (e.g. Playwright's Chromium) and leaves `C:\...lighthouse.*` folders (gitignored).
 - **CI** (`.github/workflows/ci.yml`, on PRs to main and pushes to main), no secret: job `qualite` (lint, check, unit tests, shellcheck of `deploy/webhook/*.sh`) and job `site` (mock Strapi, `build:fixtures`, e2e, Lighthouse, Docker image build, then nginx checks: pages, 404, gzip, cache headers, `nginx -t`).
@@ -71,7 +71,7 @@ Accessibility conventions (WCAG 2.2 AA, checked with axe-core):
 - Landmarks: `<header>` (Nav), `<main id="contenu">` (target of the skip link in `Base.astro`), `<footer>`. One `<h1>` (profile name), sections use `<h2>`, items use `<h3>`.
 - Visually hidden text uses the `.sr-only` class. Every UI string, accessibility text included, goes through `t()` (Strapi `translations`): `Skip to content`, `opens in a new tab`, `Choose language`…
 - Links opening a new tab carry a hidden "(opens in a new tab)" hint. Links inside running text are underlined (color alone is not enough).
-- `src/lib/contrast.ts` forces an AA text color on project language pills when the Strapi colors fail (with a build warning). `src/lib/markdown.ts` renders profile Markdown with raw HTML escaped and only http(s)/mailto/internal links.
+- Technology pills (`TechTag`, shared by the Skills box and project cards) keep `--color-text` on a background tinted with the Strapi color (`color-mix` with `--color-surface`), so they stay AA in both themes whatever the color; `textColor` is no longer displayed. Colors go into a `style` attribute, so `techColor()` (`content.ts`) only lets hex codes through. `src/lib/markdown.ts` renders profile Markdown with raw HTML escaped and only http(s)/mailto/internal links.
 
 ## Deployment
 

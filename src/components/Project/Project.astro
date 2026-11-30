@@ -4,6 +4,7 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faLink } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg } from '../../lib/icons';
 import StrapiImage from '../StrapiImage.astro';
+import TechTag from '../TechTag/TechTag.astro';
 import type { ProjectData, Translator } from '../../lib/types';
 
 interface Props {
@@ -76,16 +77,11 @@ const { projects, t } = Astro.props;
                 )}
               </div>
               {project.languages.length > 0 && (
-                <div class="project-language-cont">
+                <ul class="tech-tags">
                   {project.languages.map((language) => (
-                    <p
-                      class="project-language-text"
-                      style={{ backgroundColor: language.boxColor, color: language.textColor }}
-                    >
-                      {language.name}
-                    </p>
+                    <TechTag name={language.name} color={language.color} />
                   ))}
-                </div>
+                </ul>
               )}
             </div>
           </div>

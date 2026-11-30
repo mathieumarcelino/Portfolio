@@ -100,9 +100,9 @@ test('box Compétences : domaines dans l’ordre, pastilles, couleurs sûres', a
   await expect(box.getByRole('heading', { level: 3 })).toHaveText(['Front-end', 'Back-end', 'Outils']);
   await expect(box.getByRole('listitem')).toHaveText(['React', 'TypeScript', 'Symfony', 'Go', 'Docker', 'Git']);
   // La couleur invalide de « Git » n'est jamais insérée telle quelle
-  await expect(box.getByRole('listitem').filter({ hasText: 'Git' }).locator('.skill-dot')).toHaveAttribute(
+  await expect(box.getByRole('listitem').filter({ hasText: 'Git' })).toHaveAttribute(
     'style',
-    'background:var(--color-border)',
+    '--tech:var(--color-border)',
   );
   // Expériences et Formations compactes : plus de liste de réalisations
   await expect(page.locator('.timeline-item li')).toHaveCount(0);
