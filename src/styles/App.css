@@ -1,5 +1,5 @@
 body{
-  background: #f1f2f6;
+  background: var(--color-bg);
   font-family: var(--font-parkinsans);
   font-optical-sizing: auto;
   font-style: normal;
@@ -39,9 +39,9 @@ body{
   left: 8px;
   z-index: 100;
   padding: 8px 12px;
-  border-radius: 8px;
-  background: #5352ed;
-  color: #ffffff;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -52,7 +52,7 @@ body{
 
 /* Contour de focus visible au clavier sur tous les éléments interactifs */
 :focus-visible{
-  outline: 2px solid #5352ed;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -71,8 +71,8 @@ body{
 .b-2{
   width: calc(35% - 48px);
   padding: 32px;
-  background: #fff;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
 }
 
 .el-1{
@@ -89,8 +89,8 @@ body{
 .b-1{
   width: 70%;
   padding: 32px;
-  background: #fff;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
 }
 
 .b-e-1{
@@ -104,44 +104,44 @@ body{
 
 .text-1{
   font-size: 30px;
-  color: #2f3542;
+  color: var(--color-text);
 }
 
 .text-2{
   font-size: 18px;
-  color: #2f3542;
+  color: var(--color-text);
   font-weight: 500;
   line-height: 1.2;
 }
 
 .text-3{
   font-size: 16px;
-  color: #57606f;
+  color: var(--color-text-muted);
 }
 
 .text-4{
   font-size: 16px;
-  color: #2f3542;
+  color: var(--color-text);
   line-height: 1.4;
 }
 
 .text-nav{
   font-size: 18px;
-  color: #57606f;
+  color: var(--color-text-muted);
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
 }
 
 .link{
-  color: #5352ed;
-  fill: #5352ed;
+  color: var(--color-link);
+  fill: var(--color-link);
   text-decoration: none;
 }
 
 .link:hover{
-  color: #4242c2;
-  fill: #4242c2;
+  color: var(--color-link-hover);
+  fill: var(--color-link-hover);
 }
 
 /* Liens au milieu d'un texte : soulignés, car la couleur seule ne les
@@ -157,7 +157,7 @@ body{
   /* « ● » n'existe pas dans Parkinsans : sans cela, il serait pris dans la
      police de secours ajustée (Arial agrandie) et paraîtrait plus gros. */
   font-family: serif;
-  color: #57606f;
+  color: var(--color-text-muted);
   margin: 0 8px;
   font-size: 10px;
 }
@@ -198,17 +198,17 @@ li:not(:last-child) {
 }
 
 .btn{
-  background: #5352ed;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   cursor: pointer;
 }
 
 .btn:hover{
-  background: #4242c2;
+  background: var(--color-primary-hover);
 }
 
 span.c{
-  color: #5352ed;
+  color: var(--color-link);
 }
 
 .loading{
@@ -223,7 +223,7 @@ span.c{
    width: 24px;
    height: 24px;
    border-radius: 50%;
-   border: 3.8px solid #ced6e0;
+   border: 3.8px solid var(--color-border);
    animation: spinner-bulqg1 0.8s infinite linear alternate,
         spinner-oaa3wk 1.6s infinite linear;
 }

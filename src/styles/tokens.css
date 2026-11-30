@@ -1,0 +1,32 @@
+/* Design tokens : toutes les couleurs, rayons et ombres du site.
+   Les composants n'utilisent que ces variables (aucune couleur en dur),
+   ce qui permet le thème sombre ci-dessous. */
+:root{
+  /* Surfaces */
+  --color-bg: #f1f2f6;              /* fond de page, disque de l'avatar, pastilles neutres */
+  --color-surface: #ffffff;         /* blocs (cartes), menus */
+  --color-border: #ced6e0;          /* séparateurs, bordures, contours de cartes */
+
+  /* Texte */
+  --color-text: #2f3542;
+  --color-text-muted: #57606f;
+
+  /* Couleur principale */
+  --color-primary: #5352ed;         /* fonds : boutons, badges GitHub, lien d'évitement */
+  --color-primary-hover: #4242c2;
+  --color-on-primary: #ffffff;      /* texte et icônes sur --color-primary */
+  --color-primary-soft: #eef0ff;    /* fond de l'option de langue active / survolée */
+  --color-link: #5352ed;            /* liens et texte accentué */
+  --color-link-hover: #4242c2;
+  --color-focus: #5352ed;           /* contour de focus clavier */
+
+  /* Timeline */
+  --color-dot: #2f3542;             /* pastille ronde des entrées */
+  --color-on-dot: #ffffff;
+
+  /* Formes */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --shadow-menu: 0 0 30px rgba(82, 82, 237, 0.15);
+}
