@@ -123,10 +123,6 @@ a.nav-select-item {
     color: var(--color-link);
 }
 
-@media screen and (min-width: 1024px) and (max-width: 1440px) {
-
-}
-
 @media screen and (min-width: 600px) and (max-width: 1024px) {
     .nav-select {
         min-width: 128px;
