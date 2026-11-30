@@ -15,13 +15,21 @@ interface Props {
 const { profile, links, t } = Astro.props;
 
 // Avatar : 87 px de haut, décalé de 13 % vers la droite et calé en bas d'un
-// disque de 90 px, entouré d'un anneau de 98 px (Profile.css). L'anneau est
-// masqué là où l'avatar le chevauche (main, bras), grâce à la silhouette de
-// l'image épaissie de 2,5 px : la découpe suit n'importe quelle photo.
-// Seules les parties qui sortent du disque (au-delà d'un rayon de 46 px,
-// l'anneau commençant à 47 px) sont épaissies : un bord d'avatar qui longe le
-// disque (bas du buste) ne grignote pas l'anneau.
+// disque de 90 px, entouré d'un anneau de 98 px. Ces tailles sont passées au
+// CSS (variables --disc, --ring, --ring-offset, --avatar-h).
+// L'anneau est masqué là où l'avatar le chevauche (main, bras), grâce à la
+// silhouette de l'image épaissie de 2,5 px : la découpe suit n'importe quelle
+// photo. Seules les parties qui sortent du disque (au-delà de CLIP_R, juste
+// avant le bord intérieur de l'anneau) sont épaissies : un bord d'avatar qui
+// longe le disque (bas du buste) ne grignote pas l'anneau.
+const DISC = 90;
+const RING = 98;
+const RING_STROKE = 2;
+const RING_OFFSET = (RING - DISC) / 2;
+const RING_R = RING / 2 - RING_STROKE / 2;
+const CLIP_R = RING_R - RING_STROKE / 2 - 1;
 const AVATAR_HEIGHT = 87;
+const avatarVars = `--disc:${DISC}px;--ring:${RING}px;--ring-offset:${RING_OFFSET}px;--avatar-h:${AVATAR_HEIGHT}px`;
 const avatarWidth = profile.image ? Math.round((AVATAR_HEIGHT * profile.image.width) / profile.image.height) : 0;
 const ringMask =
   profile.image && !profile.image.isSvg
@@ -29,91 +37,95 @@ const ringMask =
     : null;
 ---
 
-<section class="b-1">
-  <div class="profile-cont">
-    <div class="card-cont">
-      <div class="card-image-cont spacer-2">
-        <div class="card-image-background"></div>
-        <svg class="card-image-ring" viewBox="0 0 98 98" aria-hidden="true">
-          {
-            ringMask && (
-              <defs>
-                <filter id="avatar-halo" x="-10%" y="-10%" width="120%" height="120%">
-                  <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="halo" />
-                  <feFlood flood-color="black" />
-                  <feComposite in2="halo" operator="in" />
-                </filter>
-                {/* Tout sauf le disque de rayon 46 centré sur l'anneau */}
-                <clipPath id="avatar-outside-disc" clipPathUnits="userSpaceOnUse">
-                  <path clip-rule="evenodd" d="M0 0H98V98H0Z M3 49a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" />
-                </clipPath>
-                <mask id="avatar-ring-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="98" height="98">
-                  <rect width="98" height="98" fill="white" />
-                  {/* Même position que .card-image, dans le repère de l'anneau (décalé de 4 px) */}
-                  {/* Découpe avant épaississement : le filtre s'applique au groupe */}
-                  <g filter="url(#avatar-halo)">
-                    <image
-                      href={ringMask.src}
-                      x={4 + 90 * 0.13}
-                      y={4 + 90 - AVATAR_HEIGHT}
-                      width={avatarWidth}
-                      height={AVATAR_HEIGHT}
-                      clip-path="url(#avatar-outside-disc)"
-                    />
-                  </g>
-                </mask>
-              </defs>
-            )
-          }
-          <circle cx="49" cy="49" r="48" mask={ringMask ? 'url(#avatar-ring-mask)' : undefined} />
-        </svg>
+<!-- En-tête en deux box (bento) : identité à gauche, présentation à droite -->
+<section class="profile-bento">
+  <div class="b-2 profile-card">
+    <div class="profile-avatar" style={avatarVars}>
+      <div class="card-image-background"></div>
+      <svg class="card-image-ring" viewBox={`0 0 ${RING} ${RING}`} aria-hidden="true">
         {
-          profile.image && (
-            // Affiché à 87 px de haut (Profile.css) ; probable élément LCP : chargé en priorité.
-            <StrapiImage
-              image={profile.image}
-              alt={profile.fullName}
-              class="card-image"
-              height={AVATAR_HEIGHT}
-              loading="eager"
-              fetchpriority="high"
-            />
+          ringMask && (
+            <defs>
+              <filter id="avatar-halo" x="-10%" y="-10%" width="120%" height="120%">
+                <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="halo" />
+                <feFlood flood-color="black" />
+                <feComposite in2="halo" operator="in" />
+              </filter>
+              {/* Tout sauf le disque de rayon CLIP_R centré sur l'anneau */}
+              <clipPath id="avatar-outside-disc" clipPathUnits="userSpaceOnUse">
+                <path
+                  clip-rule="evenodd"
+                  d={`M0 0H${RING}V${RING}H0Z M${RING / 2 - CLIP_R} ${RING / 2}a${CLIP_R} ${CLIP_R} 0 1 0 ${2 * CLIP_R} 0a${CLIP_R} ${CLIP_R} 0 1 0 ${-2 * CLIP_R} 0Z`}
+                />
+              </clipPath>
+              <mask id="avatar-ring-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={RING} height={RING}>
+                <rect width={RING} height={RING} fill="white" />
+                {/* Découpe avant épaississement : le filtre s'applique au groupe */}
+                <g filter="url(#avatar-halo)">
+                  {/* Même position que .card-image, dans le repère de l'anneau */}
+                  <image
+                    href={ringMask.src}
+                    x={RING_OFFSET + DISC * 0.13}
+                    y={RING_OFFSET + DISC - AVATAR_HEIGHT}
+                    width={avatarWidth}
+                    height={AVATAR_HEIGHT}
+                    clip-path="url(#avatar-outside-disc)"
+                  />
+                </g>
+              </mask>
+            </defs>
           )
         }
-      </div>
-      <div class="card-text-cont">
-        <h1 class="text-2 spacer-1">{profile.fullName}</h1>
-        <p class="text-3 spacer-1">{profile.job}</p>
-        <a href={`mailto:${profile.email}`} class="text-4 spacer-2 link">{profile.email}</a>
-        <div class="card-links-cont">
-          {
-            links.map((link) => (
-              <a href={link.url} target="_blank" rel="noreferrer" class="card-links-link">
-                <Fragment set:html={iconSvg(socialIcon(link.name), ['link'])} />
-                <span class="sr-only">
-                  {link.name} ({t('opens in a new tab')})
-                </span>
-              </a>
-            ))
-          }
-        </div>
-      </div>
+        <circle
+          cx={RING / 2}
+          cy={RING / 2}
+          r={RING_R}
+          stroke-width={RING_STROKE}
+          mask={ringMask ? 'url(#avatar-ring-mask)' : undefined}
+        />
+      </svg>
+      {
+        profile.image && (
+          // Affiché à AVATAR_HEIGHT px de haut ; probable élément LCP : chargé en priorité.
+          <StrapiImage
+            image={profile.image}
+            alt={profile.fullName}
+            class="card-image"
+            height={AVATAR_HEIGHT}
+            loading="eager"
+            fetchpriority="high"
+          />
+        )
+      }
     </div>
-    <div class="quote-cont">
-      <div class="quote-text-cont">
-        <div class="text-quote spacer-2" set:html={profile.descriptionHtml} />
-      </div>
-      <div class="quote-button-cont">
-        <a href={`mailto:${profile.email}`} class="button-quote btn">
-          <span>{t('Contact')}</span>
-          <Fragment set:html={iconSvg(faEnvelope)} />
-        </a>
-        <a href="https://cv.mathi3u.com/" target="_blank" rel="noreferrer" class="button-quote btn">
-          <span>{t('CV')}</span>
-          <Fragment set:html={iconSvg(faFile)} />
-          <span class="sr-only"> ({t('opens in a new tab')})</span>
-        </a>
-      </div>
+    <h1 class="text-2 profile-name">{profile.fullName}</h1>
+    <p class="text-3 profile-job">{profile.job}</p>
+    <a href={`mailto:${profile.email}`} class="text-4 link profile-email">{profile.email}</a>
+    <div class="profile-links">
+      {
+        links.map((link) => (
+          <a href={link.url} target="_blank" rel="noreferrer" class="profile-links-link link">
+            <Fragment set:html={iconSvg(socialIcon(link.name), ['link'])} />
+            <span class="sr-only">
+              {link.name} ({t('opens in a new tab')})
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <div class="b-2 profile-about">
+    <div class="text-quote" set:html={profile.descriptionHtml} />
+    <div class="profile-actions">
+      <a href={`mailto:${profile.email}`} class="profile-btn btn">
+        <span>{t('Contact')}</span>
+        <Fragment set:html={iconSvg(faEnvelope)} />
+      </a>
+      <a href="https://cv.mathi3u.com/" target="_blank" rel="noreferrer" class="profile-btn profile-btn--ghost">
+        <span>{t('CV')}</span>
+        <Fragment set:html={iconSvg(faFile)} />
+        <span class="sr-only"> ({t('opens in a new tab')})</span>
+      </a>
     </div>
   </div>
 </section>
