@@ -1,5 +1,4 @@
 // Récupération et mise en forme des données Strapi pour une page de langue.
-import { contrastRatio, readableTextColor } from './contrast';
 import { renderMarkdown } from './markdown';
 import { createTranslator, formatPeriod, toLocales } from './i18n';
 import { fetchStrapi, resolveImage, StrapiHttpError } from './strapi';
@@ -47,6 +46,15 @@ function mapTimeline(items: StrapiTimeline[], type: TimelineData['type'], locale
   }));
 }
 
+/**
+ * Couleur d'une techno (pastilles TechTag). Elle est insérée dans un attribut
+ * style : seul un code hexadécimal passe, sinon couleur neutre du thème.
+ * Le texte des pastilles garde la couleur du thème : plus de contraste à forcer.
+ */
+function techColor(boxColor: string): string {
+  return /^#[0-9a-f]{3,8}$/i.test(boxColor) ? boxColor : 'var(--color-border)';
+}
+
 function mapProjects(items: StrapiProject[]): ProjectData[] {
   return items.map((p) => {
     const linkLabel = p.url ? p.url.replace(/^https?:\/\//, '') : null;
@@ -58,18 +66,7 @@ function mapProjects(items: StrapiProject[]): ProjectData[] {
       href: p.url ? (/^https?:\/\//.test(p.url) ? p.url : `https://${p.url}`) : null,
       image: resolveImage(p.image),
       github: p.github ?? [],
-      languages: (p.languages ?? []).map(({ name, boxColor, textColor }) => {
-        // Contraste AA garanti : la couleur de texte saisie dans Strapi est
-        // remplacée (blanc ou quasi-noir) si elle n'est pas assez lisible.
-        const { color, adjusted } = readableTextColor(boxColor, textColor);
-        if (adjusted) {
-          const ratio = contrastRatio(boxColor, textColor)?.toFixed(2);
-          console.warn(
-            `[contraste] Pastille « ${name} » : ${textColor} sur ${boxColor} (${ratio}:1 < 4,5:1), texte remplacé par ${color}. À corriger dans Strapi.`,
-          );
-        }
-        return { name, boxColor, textColor: color };
-      }),
+      languages: (p.languages ?? []).map(({ name, boxColor }) => ({ name, color: techColor(boxColor) })),
     };
   });
 }
@@ -102,8 +99,7 @@ export async function getSkills(): Promise<SkillGroup[]> {
       name: c.name,
       skills: (c.technologies ?? []).map(({ name, boxColor }) => ({
         name,
-        // Couleur insérée dans un attribut style : uniquement un code hexadécimal
-        color: /^#[0-9a-f]{3,8}$/i.test(boxColor) ? boxColor : 'var(--color-border)',
+        color: techColor(boxColor),
       })),
     }))
     .filter((group) => group.skills.length > 0);

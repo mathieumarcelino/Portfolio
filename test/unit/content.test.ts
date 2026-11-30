@@ -104,13 +104,12 @@ describe('getPageData (fr)', () => {
     expect(projects[1]).toMatchObject({ href: null, linkLabel: null, image: null, github: [], languages: [] });
   });
 
-  it('corrige le contraste des pastilles illisibles et le signale', async () => {
+  it('donne aux technos des projets une seule couleur, celle de la pastille', async () => {
     const { projects } = await frPage();
     expect(projects[0].languages).toEqual([
-      { name: 'Go', boxColor: '#00ADD8', textColor: '#1f1f1f' },
-      { name: 'TypeScript', boxColor: '#3178C6', textColor: '#ffffff' },
+      { name: 'Go', color: '#00ADD8' },
+      { name: 'TypeScript', color: '#3178C6' },
     ]);
-    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Pastille « Go »'));
   });
 
   it('traduit l’interface et retombe sur la clé si besoin', async () => {

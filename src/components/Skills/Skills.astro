@@ -1,5 +1,6 @@
 ---
 import './Skills.css';
+import TechTag from '../TechTag/TechTag.astro';
 import type { SkillGroup, Translator } from '../../lib/types';
 
 interface Props {
@@ -18,12 +19,9 @@ const { groups, t } = Astro.props;
     groups.map((group) => (
       <div class="skill-group">
         <h3 class="skill-category text-3">{group.name}</h3>
-        <ul class="skill-list">
+        <ul class="tech-tags">
           {group.skills.map((skill) => (
-            <li class="skill text-4">
-              <span class="skill-dot" style={{ background: skill.color }} aria-hidden="true" />
-              {skill.name}
-            </li>
+            <TechTag name={skill.name} color={skill.color} />
           ))}
         </ul>
       </div>

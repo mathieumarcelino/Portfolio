@@ -126,7 +126,8 @@ export interface ProjectData {
   href: string | null;
   image: ImageData | null;
   github: { name: string | null; url: string }[];
-  languages: { name: string; boxColor: string; textColor: string }[];
+  /** Technos du projet ; color : code hexadécimal sûr (voir techColor). */
+  languages: { name: string; color: string }[];
 }
 
 export interface PageData {
