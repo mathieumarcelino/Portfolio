@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Personal portfolio (deployed at https://mathi3u.com), built with **Astro** as a fully static site. All content (profile, links, experiences, educations, projects, UI translations, locales) comes from a separate **Strapi 5 CMS** that lives outside this repo, in `/home/mmarcelino/PortfolioCMS` (run it with `npx strapi start` there, port 1337).
+Personal portfolio (deployed at https://mathi3u.com), built with **Astro** as a fully static site. All content (profile, links, experiences, educations, projects, UI translations, locales) comes from a **Strapi 5 CMS** that lives in this repo, in `cms/` (imported from the former PortfolioCMS repo with its history). It is an independent Node project: its own `package.json`, lockfile, `tsconfig.json` and `.gitignore`; the site's ESLint, `astro check` and Docker context ignore it. Run it with `cd cms && npm ci && npm run develop` (port 1337). Its Docker image is built by GitHub Actions (`.github/workflows/cms-image.yml`: build + start-up test on PRs touching `cms/`, then push to `ghcr.io/mathieumarcelino/portfolio-cms` with `latest` and `sha-<commit>` tags on main), because the 2 GB VPS cannot compile the Strapi admin.
+
+**Content types are code** (`cms/src/api/*/content-types/*/schema.json`): Strapi creates tables and columns on start-up, but never migrates data. Renaming or moving a field creates an empty one and loses the old values, so restructuring content needs a migration script or manual re-entry, and a database backup first.
 
 Strapi is queried **only at build time**. Visitors receive plain HTML: no API calls, and no token in the browser.
 
@@ -43,7 +45,7 @@ npm run mock:strapi                       # mock Strapi on http://127.0.0.1:1338
 - `STRAPI_TOKEN`: optional read-only API token
 - `STRAPI_MEDIA_URL`: optional public base URL for `/uploads/...` media, when it differs from `STRAPI_URL` (e.g. build through an internal Docker network)
 
-**CORS** only matters for the Strapi admin now. Strapi's allowlist is built from `PUBLIC_URL` and `PUBLIC_FRONTEND_URL` in the CMS `.env` (`PortfolioCMS/config/middlewares.ts`).
+**CORS** only matters for the Strapi admin now. Strapi's allowlist is built from `PUBLIC_URL` and `PUBLIC_FRONTEND_URL` in the CMS `.env` (`cms/config/middlewares.ts`).
 
 ## Architecture
 
