@@ -62,3 +62,5 @@ Thumbs.db
 /playwright-report
 /test-results
 /.lighthouseci
+# Profils Chrome temporaires créés par Lighthouse sous WSL (bug de chrome-launcher)
+/C:*
