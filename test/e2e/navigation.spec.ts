@@ -42,36 +42,26 @@ test('un clic n’importe où sur une carte projet ouvre la page du projet', asy
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projet Alpha');
 });
 
-test('le lien du site sur une carte ouvre le site, pas la page du projet', async ({ page, context }) => {
-  // Domaine fictif des données de test : on répond localement
-  await context.route('https://alpha.example.com/**', (route) => route.fulfill({ body: 'projet' }));
+test('une carte en cours affiche la pastille à la place de l’année', async ({ page }) => {
   await page.goto('/');
-  const lien = page.locator('.project-item').filter({ hasText: 'Projet Alpha' }).locator('.project-link');
-  await lien.scrollIntoViewIfNeeded();
-  const box = (await lien.boundingBox())!;
-  const [onglet] = await Promise.all([page.waitForEvent('popup'), page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)]);
-  expect(onglet.url()).toBe('https://alpha.example.com/');
+  const alpha = page.locator('.project-item').filter({ hasText: 'Projet Alpha' });
+  await expect(alpha.locator('.status-badge')).toHaveText('En cours');
+  await expect(alpha.locator('.project-year')).toHaveCount(0);
+  const beta = page.locator('.project-item').filter({ hasText: 'Projet Beta' });
+  await expect(beta.locator('.status-badge')).toHaveCount(0);
+  await expect(beta.locator('.project-year')).toHaveText('2021');
 });
 
-test('les boutons GitHub d’une carte restent indépendants du lien de la carte', async ({ page }) => {
+test('une carte n’a qu’un lien, vers la page du projet (site et GitHub sont sur cette page)', async ({ page }) => {
   await page.goto('/');
-  const carte = page.locator('.project-item').filter({ hasText: 'Projet Alpha' });
-  const lien = carte.getByRole('link', { name: /GitHub Projet Alpha Front/ });
-  await expect(lien).toHaveAttribute('href', 'https://github.com/example/alpha');
-  await lien.scrollIntoViewIfNeeded();
-  // Le bouton est bien au-dessus du lien étiré de la carte
-  const auDessus = await lien.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-  });
-  expect(auDessus).toBe(true);
-});
-
-test('une carte sans URL mène à sa page, sans lien vers un site', async ({ page }) => {
-  await page.goto('/');
-  const carte = page.locator('.project-item').filter({ hasText: 'Projet Beta' });
-  await expect(carte.locator('a')).toHaveCount(1);
-  await expect(carte.locator('a.project-card-link')).toHaveAttribute('href', '/projets/projet-beta/');
+  for (const [name, href] of [
+    ['Projet Alpha', '/projets/alpha/'],
+    ['Projet Beta', '/projets/projet-beta/'],
+  ]) {
+    const carte = page.locator('.project-item').filter({ hasText: name });
+    await expect(carte.locator('a')).toHaveCount(1);
+    await expect(carte.locator('a.project-card-link')).toHaveAttribute('href', href);
+  }
 });
 
 test('le lien d’évitement est le premier élément au clavier et mène au contenu', async ({ page }) => {

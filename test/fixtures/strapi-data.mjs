@@ -64,6 +64,7 @@ const frTranslations = {
   Gallery: 'Galerie',
   'Screenshot of': 'Capture de',
   'In development': 'En cours de développement',
+  'In progress': 'En cours',
 };
 
 export const translations = {
