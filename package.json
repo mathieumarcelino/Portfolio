@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build:fixtures": "node test/build-with-fixtures.mjs",
-    "mock:strapi": "node test/mock-strapi.mjs"
+    "mock:strapi": "node test/mock-strapi.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/parkinsans": "^5.3.0",
@@ -28,7 +29,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
     "eslint": "^10.15.0",
     "eslint-plugin-astro": "^3.2.2",
