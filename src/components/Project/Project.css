@@ -8,8 +8,8 @@
 
 .project-item{
     display: flex;
-    border-radius: 8px;
-    outline: 1px solid #ced6e0;
+    border-radius: var(--radius-md);
+    outline: 1px solid var(--color-border);
     flex-direction: column;
     text-decoration: none;
     /* Repère du lien étiré (.project-card-link::after) */
@@ -19,8 +19,8 @@
 .project-image-cont{
     width: 100%;
     height: 160px;
-    border-radius: 8px 8px 0 0;
-    background: #f1f2f6;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: var(--color-bg);
     position: relative;
 }
 
@@ -28,7 +28,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
 .project-image-default{
@@ -40,7 +40,7 @@
 }
 
 .project-image-default svg{
-    color: #ced6e0;
+    color: var(--color-border);
     font-size: 48px;
 }
 
@@ -50,13 +50,36 @@
     text-overflow: ellipsis;
 }
 
+/* Survol d'une carte cliquable (appareils avec souris) */
+.project-item:has(.project-card-link){
+    transition: outline-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+@media (hover: hover){
+    .project-item:has(.project-card-link):hover{
+        outline-color: var(--color-primary);
+        box-shadow: var(--shadow-card-hover);
+        transform: translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .project-item:has(.project-card-link){
+        transition: none;
+    }
+
+    .project-item:has(.project-card-link):hover{
+        transform: none;
+    }
+}
+
 /* Lien étiré : le lien du projet couvre toute la carte (clic n'importe où),
    tout en restant un vrai lien, accessible au clavier. */
 .project-card-link::after{
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
 }
 
 /* Le focus clavier entoure toute la carte. */
@@ -65,7 +88,7 @@
 }
 
 .project-card-link:focus-visible::after{
-    outline: 2px solid #5352ed;
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
 }
 
@@ -101,7 +124,7 @@
 
 .project-language-text{
     padding: 2px 6px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     font-size: 14px;
 }
 
@@ -115,35 +138,31 @@
     align-items: center;
     flex-direction: column;
     padding: 4px;
-    border-radius: 4px;
-    background: #5252ed;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
     gap: 2px;
     text-decoration: none;
 }
 
 .project-github span{
     font-size: 12px;
-    color: #ffffff;
+    color: var(--color-on-primary);
 }
 
 .project-github svg{
     font-size: 18px;
     width: 18px;
-    color: #ffffff;
+    color: var(--color-on-primary);
 }
 
 .project-github:hover { 
-  background: #4242c2; 
-  fill: #4242c2;
+  background: var(--color-primary-hover); 
+  fill: var(--color-primary-hover);
 }
 
 @media screen and (min-width: 1440px) {
     .project-item{
         width: calc(25% - 24px);
-    }
-
-    .project-link-cont a svg{
-        height: 20px;
     }
 }
 
@@ -154,11 +173,6 @@
 }
 
 @media screen and (min-width: 600px) and (max-width: 1024px) {
-    .project-cont-subtitle{
-        margin-bottom: 16px;
-        font-size: 24px;
-        margin-left: 8px;
-    }
 
     .project-item-cont{
         gap: 16px;
@@ -180,18 +194,9 @@
     .project-github svg{
         height: 17px;
     }
-
-    .project-item:hover{
-        outline: 1px solid #ced6e0;
-    }
 }
 
 @media screen and (max-width: 600px) {
-    .project-cont-subtitle{
-        margin-bottom: 16px;
-        font-size: 24px;
-        margin-left: 8px;
-    }
 
     .project-item-cont{
         gap: 16px;
@@ -206,11 +211,11 @@
     .project-image-cont {
         width: 36%;
         height: auto;
-        border-radius: 8px 0 0 8px;
+        border-radius: var(--radius-md) 0 0 var(--radius-md);
     }
 
     .project-image{
-        border-radius: 8px 0 0 8px;
+        border-radius: var(--radius-md) 0 0 var(--radius-md);
         object-position: -10px 50%;
     }
 
@@ -231,12 +236,8 @@
         height: 16px;
     }
 
-    .project-item:hover{
-        outline: 1px solid #ced6e0;
-    }
-
     .project-image-default svg{
-        color: #ced6e0;
+        color: var(--color-border);
         font-size: 32px;
     }
 

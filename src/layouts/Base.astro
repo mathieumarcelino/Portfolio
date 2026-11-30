@@ -1,7 +1,7 @@
 ---
 // Ordre des feuilles de style identique à l'ancienne app CRA
-// (index.css, puis reset.css, puis App.css, puis CSS des composants).
-import '../styles/index.css';
+// (tokens, reset.css, App.css, puis CSS des composants).
+import '../styles/tokens.css';
 import '../styles/reset.css';
 import '../styles/App.css';
 import '@fortawesome/fontawesome-svg-core/styles.css';
@@ -60,7 +60,34 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     {!noindex && <link rel="canonical" href={pageUrl} />}
     {alternates.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
 
-    <meta name="theme-color" content="#f1f2f6" />
+    <meta name="theme-color" content="#f1f2f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15161c" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Thème appliqué avant l'affichage (pas de flash du mauvais thème) :
+      // choix enregistré par le bouton, sinon réglage du système.
+      (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const stored = () => {
+          try {
+            const value = localStorage.getItem('theme');
+            return value === 'dark' || value === 'light' ? value : null;
+          } catch {
+            return null;
+          }
+        };
+        const syncThemeColor = () => {
+          const color = root.dataset.theme === 'dark' ? '#15161c' : '#f1f2f6';
+          for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+        };
+        new MutationObserver(syncThemeColor).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        root.dataset.theme = stored() ?? (system.matches ? 'dark' : 'light');
+        // Sans choix enregistré, le thème continue de suivre le système.
+        system.addEventListener('change', (event) => {
+          if (!stored()) root.dataset.theme = event.matches ? 'dark' : 'light';
+        });
+      })();
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

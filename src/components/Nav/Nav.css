@@ -11,6 +11,42 @@
 .nav-language-cont {
     display: flex;
     align-items: center;
+    gap: var(--space-1);
+}
+
+/* Bouton clair / sombre : même style que le sélecteur de langue */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Carré de la hauteur du sélecteur de langue (texte + 2 × 8 px) */
+    width: calc(1em + 16px);
+    height: calc(1em + 16px);
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-link);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.theme-toggle[hidden] {
+    display: none;
+}
+
+.theme-toggle:hover {
+    color: var(--color-link-hover);
+}
+
+/* Lune en thème clair (passer en sombre), soleil en thème sombre */
+:root[data-theme="dark"] .theme-toggle-moon,
+:root:not([data-theme="dark"]) .theme-toggle-sun {
+    display: none;
+}
+
+.theme-toggle-icon {
+    display: flex;
 }
 
 .select-wrapper {
@@ -22,19 +58,15 @@
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-    background: #ffffff;
-    color: #5352ed;
+    background: var(--color-surface);
+    color: var(--color-link);
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: 8px 36px 8px 12px;
     font: inherit;
     cursor: pointer;
     min-width: 150px;
     font-size: 16px;
-}
-
-.nav-select:focus {
-    box-shadow: 0 0 0 3px #5252ed52;
 }
 
 .select-arrow {
@@ -44,7 +76,7 @@
     transform: translateY(-50%);
     pointer-events: none;
     font-size: 22px;
-    color: #5352ed;
+    color: var(--color-link);
 }
 
 .nav-select.nav-select-button {
@@ -58,12 +90,12 @@
     z-index: 20;
     margin-top: 6px;
     min-width: 158px;
-    background: #ffffff;
-    color: #000000;
-    border: 1px solid #ced6e0;
-    border-radius: 10px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     padding: 6px;
-    box-shadow: 0 0 30px rgba(82, 82, 237, 0.15);
+    box-shadow: var(--shadow-menu);
     list-style: none;
 }
 
@@ -73,30 +105,30 @@
     background: transparent;
     border: 0;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     font: inherit;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #1f1f1f;
+    color: var(--color-text);
     font-size: 16px;
 }
 
 .nav-select-item:hover,
 .nav-select-item:focus {
-    background: #f0f2ff;
+    background: var(--color-primary-soft);
 }
 
 .nav-select-item[aria-selected="true"] {
-    background: #eef0ff;
-    color: #5352ed;
+    background: var(--color-primary-soft);
+    color: var(--color-link);
 }
 
 .nav-select-item .check {
     margin-left: auto;
     font-size: 14px;
-    color: #5352ed;
+    color: var(--color-link);
 }
 
 .custom-select {
@@ -123,15 +155,15 @@ a.nav-select-item {
 }
 
 .nav-select-item[aria-current="page"] {
-    background: #eef0ff;
-    color: #5352ed;
-}
-
-@media screen and (min-width: 1024px) and (max-width: 1440px) {
-
+    background: var(--color-primary-soft);
+    color: var(--color-link);
 }
 
 @media screen and (min-width: 600px) and (max-width: 1024px) {
+    .theme-toggle {
+        font-size: 14px;
+    }
+
     .nav-select {
         min-width: 128px;
         font-size: 14px;
@@ -151,6 +183,10 @@ a.nav-select-item {
 }
 
 @media screen and (max-width: 600px) {
+    .theme-toggle {
+        font-size: 14px;
+    }
+
     .nav-select {
         min-width: 128px;
         font-size: 14px;
