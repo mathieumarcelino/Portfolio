@@ -1,6 +1,6 @@
 // Récupération et mise en forme des données Strapi pour une page de langue.
-import { marked } from 'marked';
 import { contrastRatio, readableTextColor } from './contrast';
+import { renderMarkdown } from './markdown';
 import { createTranslator, formatPeriod, toLocales } from './i18n';
 import { fetchStrapi, resolveImage } from './strapi';
 import type {
@@ -104,10 +104,7 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
       job: profile.job ?? '',
       email: profile.email,
       image: resolveImage(profile.image),
-      // Contenu saisi dans notre propre CMS : rendu Markdown au build.
-      // trim() : le saut de ligne final de marked créerait une ligne vide
-      // (le conteneur est en white-space: pre-line).
-      descriptionHtml: profile.description ? (await marked.parse(profile.description)).trim() : '',
+      descriptionHtml: profile.description ? await renderMarkdown(profile.description) : '',
     },
     links: links.map(({ name, url }) => ({ name, url })),
     experiences: mapTimeline(experiences, 'experience', code, t),
