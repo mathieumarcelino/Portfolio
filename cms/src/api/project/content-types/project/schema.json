@@ -5,7 +5,7 @@
     "singularName": "project",
     "pluralName": "projects",
     "displayName": "Project",
-    "description": "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun à toutes les langues (généré depuis le nom) ; content = article en Markdown ; gallery = images en fin d'article."
+    "description": "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun à toutes les langues (généré depuis le nom) ; content = article en Markdown ; inProgress = projet en cours de développement ; gallery = images en fin d'article."
   },
   "options": {
     "draftAndPublish": true
@@ -60,14 +60,23 @@
       },
       "required": true
     },
+    "inProgress": {
+      "type": "boolean",
+      "default": false,
+      "required": false,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "url": {
       "type": "string",
       "pluginOptions": {
         "i18n": {
           "localized": true
         }
-      },
-      "required": true
+      }
     },
     "github": {
       "type": "component",

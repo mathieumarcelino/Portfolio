@@ -34,6 +34,15 @@
     text-wrap: balance;
 }
 
+/* Titre et pastille « En cours de développement » sur une ligne, la
+   pastille passe dessous si la place manque */
+.project-title-row{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) 12px;
+}
+
 .project-year{
     font-size: 16px;
 }

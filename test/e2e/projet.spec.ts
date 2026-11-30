@@ -6,6 +6,8 @@ test('la page d’un projet affiche l’article, la fiche et ses liens', async (
   await expect(page).toHaveTitle('Projet Alpha | Camille Martin');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projet Alpha');
   await expect(page.locator('.project-lead')).toHaveText('Application de démonstration.');
+  // Case « inProgress » cochée : pastille traduite à côté du titre
+  await expect(page.locator('.project-title-row .status-badge')).toHaveText('En cours de développement');
 
   const fiche = page.getByRole('complementary', { name: 'Fiche projet' });
   await expect(fiche.getByRole('link', { name: /Voir le site/ })).toHaveAttribute('href', 'https://alpha.example.com');
@@ -55,6 +57,11 @@ test('un projet minimal (sans site, image ni article) a une page propre', async 
   await expect(page.locator('.project-article')).toHaveCount(0);
   await expect(page.locator('.project-cover')).toHaveCount(0);
   await expect(page.locator('.project-gallery')).toHaveCount(0);
+  // Projet terminé : pas de pastille « en cours »
+  await expect(page.locator('.project-head .status-badge')).toHaveCount(0);
+  // URL vide dans Strapi : pas d'intitulé « Site web » dans la fiche
+  await expect(page.locator('.project-facts dt')).toHaveText(['Année']);
+
 });
 
 test('SEO d’une page projet : canonical, hreflang, Open Graph et JSON-LD', async ({ page }) => {

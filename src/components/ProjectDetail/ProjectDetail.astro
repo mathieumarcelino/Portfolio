@@ -6,6 +6,7 @@ import './ProjectDetail.css';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faArrowLeft, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg } from '../../lib/icons';
+import StatusBadge from '../StatusBadge/StatusBadge.astro';
 import StrapiImage from '../StrapiImage.astro';
 import TechTag from '../TechTag/TechTag.astro';
 import type { ProjectData, Translator } from '../../lib/types';
@@ -28,7 +29,15 @@ const hasLinks = Boolean(project.href) || project.github.length > 0;
   </a>
 
   <header class="b-2 project-head">
-    <h1 class="text-1 project-title">{project.name}</h1>
+    <div class="project-title-row">
+      <h1 class="text-1 project-title">{project.name}</h1>
+      {/* Case « inProgress » cochée dans Strapi */}
+      {
+        project.inProgress && (
+          <StatusBadge label={t('In development')} pulse />
+        )
+      }
+    </div>
     <p class="text-3 project-year">{project.year}</p>
     <p class="project-lead">{project.description}</p>
   </header>

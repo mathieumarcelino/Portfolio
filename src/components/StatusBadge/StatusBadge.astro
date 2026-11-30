@@ -1,0 +1,19 @@
+---
+// Pastille « en cours de développement » (case inProgress de Strapi) :
+// à côté du titre de la page projet, et sur la carte du projet à l'accueil.
+import './StatusBadge.css';
+
+interface Props {
+  label: string;
+  /** Point qui pulse doucement (immobile si les animations sont réduites). */
+  pulse?: boolean;
+  class?: string;
+}
+
+const { label, pulse = false, class: className } = Astro.props;
+---
+
+<p class:list={['status-badge', pulse && 'status-badge--pulse', className]}>
+  <span class="status-badge-dot" aria-hidden="true"></span>
+  {label}
+</p>

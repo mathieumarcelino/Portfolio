@@ -82,14 +82,17 @@ export function slugify(text: string): string {
 async function mapProjects(items: StrapiProject[], locale: LocaleData): Promise<ProjectData[]> {
   const projects = await Promise.all(
     items.map(async (p): Promise<ProjectData> => {
-      const linkLabel = p.url ? p.url.replace(/^https?:\/\//, '') : null;
+      // URL facultative : vide ou absente, ni lien « Site web » ni bouton
+      const url = p.url?.trim() || null;
+      const linkLabel = url ? url.replace(/^https?:\/\//, '') : null;
       const slug = p.slug?.trim() ? slugify(p.slug) : slugify(p.name);
       return {
         name: p.name,
         description: p.description,
         year: p.date.substring(0, 4),
+        inProgress: p.inProgress === true,
         linkLabel,
-        href: p.url ? (/^https?:\/\//.test(p.url) ? p.url : `https://${p.url}`) : null,
+        href: url ? (/^https?:\/\//.test(url) ? url : `https://${url}`) : null,
         image: resolveImage(p.image),
         github: p.github ?? [],
         languages: (p.languages ?? []).map(({ name, boxColor }) => ({ name, color: techColor(boxColor) })),
