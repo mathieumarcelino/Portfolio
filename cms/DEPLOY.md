@@ -1,5 +1,7 @@
 # Guide de déploiement — Portfolio CMS (Strapi 5 + Docker + Nginx Proxy Manager)
 
+> **Évolution en cours (regroupement dans le dépôt Portfolio).** L'image n'est plus à construire sur ton PC : GitHub Actions la construit et la publie sur `ghcr.io/mathieumarcelino/portfolio-cms` (workflow `.github/workflows/cms-image.yml`). Ce guide décrit encore le déploiement actuel du VPS (`/opt/portfolio-cms`, image Docker Hub), valable jusqu'à l'étape 2 (déploiement unifié), qui le remplacera.
+
 ## Prérequis
 
 - Ubuntu 24.04 LTS
