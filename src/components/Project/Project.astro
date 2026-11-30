@@ -46,7 +46,9 @@ const { projects, t } = Astro.props;
                     title={`GitHub${repo.name ? ` - ${repo.name}` : ''}`}
                   >
                     <Fragment set:html={iconSvg(faGithub)} />
+                    <span class="sr-only">GitHub {project.name} </span>
                     {repo.name && <span>{repo.name}</span>}
+                    <span class="sr-only"> ({t('opens in a new tab')})</span>
                   </a>
                 ))}
               </div>
@@ -69,6 +71,7 @@ const { projects, t } = Astro.props;
                     title={project.name}
                   >
                     {project.linkLabel}
+                    <span class="sr-only"> ({t('opens in a new tab')})</span>
                   </a>
                 )}
               </div>

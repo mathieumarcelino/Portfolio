@@ -46,6 +46,9 @@ const { profile, links, t } = Astro.props;
             links.map((link) => (
               <a href={link.url} target="_blank" rel="noreferrer" class="card-links-link">
                 <Fragment set:html={iconSvg(socialIcon(link.name), ['link'])} />
+                <span class="sr-only">
+                  {link.name} ({t('opens in a new tab')})
+                </span>
               </a>
             ))
           }
@@ -57,13 +60,14 @@ const { profile, links, t } = Astro.props;
         <div class="text-quote spacer-2" set:html={profile.descriptionHtml} />
       </div>
       <div class="quote-button-cont">
-        <a href={`mailto:${profile.email}`} target="_blank" rel="noreferrer" class="button-quote btn">
+        <a href={`mailto:${profile.email}`} class="button-quote btn">
           <span>{t('Contact')}</span>
           <Fragment set:html={iconSvg(faEnvelope)} />
         </a>
         <a href="https://cv.mathi3u.com/" target="_blank" rel="noreferrer" class="button-quote btn">
           <span>{t('CV')}</span>
           <Fragment set:html={iconSvg(faFile)} />
+          <span class="sr-only"> ({t('opens in a new tab')})</span>
         </a>
       </div>
     </div>
