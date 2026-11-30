@@ -40,7 +40,12 @@ There is no test suite yet.
 - `src/lib/i18n.ts`: locale list (the Strapi locale with `isDefault` is served at `/`, the others at `/<code>/`), the `t(key)` translator (Strapi `translations` collection, falls back to the key), and date formatting with `Intl.DateTimeFormat`.
 - `src/lib/icons.ts`: Font Awesome icons rendered to inline SVG at build time.
 - `src/pages/[...lang].astro`: `getStaticPaths()` emits one page per Strapi locale.
-- `src/components/<Name>/<Name>.astro` with a sibling `.css` file. The class names and CSS come unchanged from the former React app; global styles are in `src/styles/`.
+- `src/components/<Name>/<Name>.astro` with a sibling `.css` file (class names inherited from the former React app); global styles are in `src/styles/` (`tokens.css`, `reset.css`, `App.css`).
+
+Styling conventions:
+- **No hard-coded colors outside `src/styles/tokens.css`.** Components use role-based variables (`--color-bg`, `--color-surface`, `--color-border`, `--color-text`, `--color-text-muted`, `--color-primary`, `--color-link`, `--color-focus`…), plus `--radius-*`, `--space-*` and `--shadow-*`. The dark theme only redefines these variables under `@media (prefers-color-scheme: dark)`, so a new color must get a dark value too, with its AA contrast checked.
+- Layout: the nav, the blocks (`.b-1`) and the Experiences/Education grid (`.el-2`) share `width: min(100% - 2 * var(--page-gutter), var(--content-max))`. Breakpoints are mobile ≤ 600px, tablet 601–1024px, desktop > 1024px. Main text sizes are fluid (`clamp()`).
+- The avatar ring (`Profile.astro`) is an SVG circle masked by the avatar's own silhouette, dilated with `feMorphology`, so it follows any photo.
 
 The only client-side JS is one small inline script that closes the language `<details>` menu (outside click, Escape). Project cards are clickable through a CSS "stretched link" (`.project-card-link::after`), not JS.
 
