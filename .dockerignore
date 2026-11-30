@@ -21,3 +21,6 @@ npm-debug.log*
 
 # Le CMS a sa propre image (cms/Dockerfile)
 cms
+
+# Sauvegardes du CMS : jamais dans le contexte de build
+backups
