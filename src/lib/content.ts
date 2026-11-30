@@ -2,7 +2,7 @@
 import { contrastRatio, readableTextColor } from './contrast';
 import { renderMarkdown } from './markdown';
 import { createTranslator, formatPeriod, toLocales } from './i18n';
-import { fetchStrapi, resolveImage } from './strapi';
+import { fetchStrapi, resolveImage, StrapiHttpError } from './strapi';
 import type {
   LocaleData,
   PageData,
@@ -11,7 +11,9 @@ import type {
   StrapiLocale,
   StrapiProfile,
   StrapiProject,
+  StrapiSkillCategory,
   StrapiTimeline,
+  SkillGroup,
   StrapiTranslation,
   TimelineData,
   Translator,
@@ -41,8 +43,6 @@ function mapTimeline(items: StrapiTimeline[], type: TimelineData['type'], locale
     detail: e.detail,
     period: formatPeriod(e.beginning, e.ending, e.isCurrent, e.isYearly, locale, t),
     isCurrent: e.isCurrent,
-    description: (e.achievements ?? []).map((a) => a.value),
-    isList: e.isList,
     logo: resolveImage(e.logo),
   }));
 }
@@ -74,11 +74,46 @@ function mapProjects(items: StrapiProject[]): ProjectData[] {
   });
 }
 
+/**
+ * Box Compétences : domaines (skill-categories) et leurs technos publiées,
+ * triés par ordre puis par nom. Les domaines sans techno sont masqués.
+ * Noms bruts : getPageData les traduit avec t() (clé = nom saisi dans Strapi).
+ * Un CMS qui ne connaît pas encore ce type (404) donne une box absente
+ * plutôt qu'un build en échec ; toute autre erreur fait échouer le build.
+ */
+export async function getSkills(): Promise<SkillGroup[]> {
+  let categories: StrapiSkillCategory[];
+  try {
+    categories = await fetchStrapi<StrapiSkillCategory[]>('skill-categories', {
+      sort: ['order:asc', 'name:asc'],
+      'populate[technologies][fields]': ['name', 'boxColor', 'skillOrder'],
+      'populate[technologies][sort]': ['skillOrder:asc', 'name:asc'],
+      'pagination[pageSize]': PAGE_SIZE,
+    });
+  } catch (error) {
+    if (error instanceof StrapiHttpError && error.status === 404) {
+      console.warn('[compétences] Type « skill-categories » absent du CMS : box Compétences masquée.');
+      return [];
+    }
+    throw error;
+  }
+  return categories
+    .map((c) => ({
+      name: c.name,
+      skills: (c.technologies ?? []).map(({ name, boxColor }) => ({
+        name,
+        // Couleur insérée dans un attribut style : uniquement un code hexadécimal
+        color: /^#[0-9a-f]{3,8}$/i.test(boxColor) ? boxColor : 'var(--color-border)',
+      })),
+    }))
+    .filter((group) => group.skills.length > 0);
+}
+
 export async function getPageData(locale: LocaleData, locales: LocaleData[]): Promise<PageData> {
   const code = locale.code;
   const timelineParams = { locale: code, populate: '*', sort: ['beginning:desc', 'isCurrent:desc'], 'pagination[pageSize]': PAGE_SIZE };
 
-  const [profile, links, translations, experiences, educations, projects] = await Promise.all([
+  const [profile, links, translations, experiences, educations, projects, skillCategories] = await Promise.all([
     fetchStrapi<StrapiProfile | null>('profile', { locale: code, populate: '*' }),
     fetchStrapi<StrapiLink[]>('links', { 'pagination[pageSize]': PAGE_SIZE }),
     fetchStrapi<StrapiTranslation[]>('translations', { locale: code, 'pagination[pageSize]': PAGE_SIZE }),
@@ -90,6 +125,7 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
       sort: ['date:desc'],
       'pagination[pageSize]': PAGE_SIZE,
     }),
+    getSkills(),
   ]);
 
   if (!profile) throw new Error(`Aucun profil publié dans Strapi pour la langue "${code}".`);
@@ -110,5 +146,6 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
     experiences: mapTimeline(experiences, 'experience', code, t),
     educations: mapTimeline(educations, 'education', code, t),
     projects: mapProjects(projects),
+    skills: skillCategories.map((group) => ({ ...group, name: t(group.name) })),
   };
 }

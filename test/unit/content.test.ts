@@ -2,7 +2,7 @@
 // qui répond à partir des données fictives de test/fixtures/.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureResponse } from '../fixtures/strapi-data.mjs';
-import { getLocales, getPageData, getTranslator } from '../../src/lib/content';
+import { getLocales, getPageData, getSkills, getTranslator } from '../../src/lib/content';
 
 const requests: { url: URL; headers: Record<string, string> }[] = [];
 
@@ -91,10 +91,11 @@ describe('getPageData (fr)', () => {
       type: 'experience',
       period: "Oct. 2023 - Aujourd'hui",
       isCurrent: true,
-      description: ['Refonte du site.', "Création d'outils internes."],
     });
+    // Version compacte : plus de liste de réalisations
+    expect(experiences[0]).not.toHaveProperty('description');
     expect(experiences[1].url).toBeNull();
-    expect(educations[0]).toMatchObject({ type: 'education', period: '2021 - 2023', isList: false });
+    expect(educations[0]).toMatchObject({ type: 'education', period: '2021 - 2023' });
   });
 
   it('ajoute https:// aux URL de projets et n’invente pas de lien sans URL', async () => {
@@ -117,5 +118,40 @@ describe('getPageData (fr)', () => {
     expect(t('Present')).toBe('Present');
     expect(t('Projects')).toBe('Projects');
     expect((await frPage()).t('Projects')).toBe('Projets');
+  });
+});
+
+describe('compétences', () => {
+  it('demande les domaines triés, avec leurs technos triées', async () => {
+    await getSkills();
+    const req = requests.find((r) => r.url.pathname === '/api/skill-categories')!;
+    expect(req.url.searchParams.get('sort[0]')).toBe('order:asc');
+    expect(req.url.searchParams.get('populate[technologies][sort][0]')).toBe('skillOrder:asc');
+    expect(req.url.searchParams.getAll('populate[technologies][fields][0]')).toEqual(['name']);
+  });
+
+  it('groupe par domaine, masque les domaines vides et protège les couleurs', async () => {
+    expect(await getSkills()).toEqual([
+      { name: 'Front-end', skills: [{ name: 'React', color: '#61DAFB' }, { name: 'TypeScript', color: '#3178C6' }] },
+      { name: 'Back-end', skills: [{ name: 'Symfony', color: '#1a1a1a' }, { name: 'Go', color: '#00ADD8' }] },
+      { name: 'Outils', skills: [{ name: 'Docker', color: '#2496ED' }, { name: 'Git', color: 'var(--color-border)' }] },
+    ]);
+  });
+
+  it('traduit les noms de domaines dans la page', async () => {
+    const locales = await getLocales();
+    const en = await getPageData(locales[1], locales);
+    expect(en.skills.map((g) => g.name)).toEqual(['Front-end', 'Back-end', 'Tools']);
+  });
+
+  it('masque la box si le CMS ne connaît pas encore les compétences (404)', async () => {
+    stubFetch((url) => (url.pathname === '/api/skill-categories' ? new Response('{}', { status: 404 }) : undefined));
+    expect(await getSkills()).toEqual([]);
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('box Compétences masquée'));
+  });
+
+  it('fait échouer le build sur toute autre erreur', async () => {
+    stubFetch((url) => (url.pathname === '/api/skill-categories' ? new Response('{}', { status: 500 }) : undefined));
+    await expect(getSkills()).rejects.toThrow('Strapi a répondu 500 sur /api/skill-categories');
   });
 });

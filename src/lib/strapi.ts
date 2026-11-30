@@ -9,6 +9,17 @@ const TIMEOUT_MS = 15_000;
 
 type Params = Record<string, string | string[]>;
 
+/** Réponse HTTP en erreur de Strapi (le code permet de traiter un 404 à part). */
+export class StrapiHttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly path: string,
+  ) {
+    super(`Strapi a répondu ${status} sur /api/${path}`);
+    this.name = 'StrapiHttpError';
+  }
+}
+
 /**
  * Appelle l'API Strapi. Toute erreur (réseau, statut HTTP, délai dépassé)
  * fait échouer le build : la version déjà en ligne reste alors en place.
@@ -35,7 +46,7 @@ export async function fetchStrapi<T>(path: string, params: Params = {}): Promise
     throw new Error(`Strapi injoignable (${API_URL}/api/${path}) : ${String(error)}`, { cause: error });
   }
   if (!res.ok) {
-    throw new Error(`Strapi a répondu ${res.status} sur /api/${path}`);
+    throw new StrapiHttpError(res.status, path);
   }
   const json = await res.json();
   // Les collections renvoient { data, meta } ; i18n/locales renvoie un tableau.

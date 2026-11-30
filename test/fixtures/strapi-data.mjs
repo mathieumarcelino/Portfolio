@@ -53,12 +53,17 @@ const frTranslations = {
   'Dark theme': 'Thème sombre',
   'Page not found': 'Page introuvable',
   'Back to home': "Retour à l'accueil",
+  Skills: 'Compétences',
 };
 
 export const translations = {
   fr: Object.entries(frTranslations).map(([key, value]) => ({ key, value })),
   // Langue partiellement traduite : les autres clés retombent sur la clé
-  en: [{ key: 'Present', value: 'Present' }],
+  en: [
+    { key: 'Present', value: 'Present' },
+    // Nom de domaine de compétences traduit (clé = nom saisi dans Strapi)
+    { key: 'Outils', value: 'Tools' },
+  ],
 };
 
 export const experiences = {
@@ -145,6 +150,38 @@ export const projects = {
   en: [],
 };
 
+// Domaines de la box Compétences, dans l'ordre renvoyé par l'API (sort)
+export const skillCategories = [
+  {
+    name: 'Front-end',
+    order: 1,
+    technologies: [
+      { name: 'React', boxColor: '#61DAFB', skillOrder: 1 },
+      { name: 'TypeScript', boxColor: '#3178C6', skillOrder: 2 },
+    ],
+  },
+  {
+    name: 'Back-end',
+    order: 2,
+    technologies: [
+      // Couleur presque noire : doit rester visible en thème sombre
+      { name: 'Symfony', boxColor: '#1a1a1a', skillOrder: 1 },
+      { name: 'Go', boxColor: '#00ADD8', skillOrder: 2 },
+    ],
+  },
+  {
+    name: 'Outils',
+    order: 3,
+    technologies: [
+      { name: 'Docker', boxColor: '#2496ED', skillOrder: 1 },
+      // Couleur qui n'est pas un code hexadécimal : jamais insérée telle quelle
+      { name: 'Git', boxColor: 'red;position:fixed', skillOrder: 2 },
+    ],
+  },
+  // Domaine sans techno publiée : masqué
+  { name: 'Vide', order: 4, technologies: [] },
+];
+
 const collections = { experiences, educations, projects };
 
 /** Réponse simulée de l'API Strapi pour une URL /api/... */
@@ -160,6 +197,7 @@ export function fixtureResponse(pathname, searchParams) {
   if (path === 'profile') return profiles[locale] ? { status: 200, body: { data: profiles[locale], meta: {} } } : { status: 404, body: { error: 'not found' } };
   if (path === 'links') return list(links);
   if (path === 'translations') return list(translations[locale] ?? []);
+  if (path === 'skill-categories') return list(skillCategories);
   if (path in collections) return list(collections[path][locale] ?? []);
   return { status: 404, body: { error: `route inconnue : ${path}` } };
 }
