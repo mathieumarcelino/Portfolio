@@ -18,3 +18,6 @@ npm-debug.log*
 .vscode
 .idea
 *.md
+
+# Le CMS a sa propre image (cms/Dockerfile)
+cms
