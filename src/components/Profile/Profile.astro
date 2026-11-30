@@ -39,13 +39,16 @@ const { profile, links, t } = Astro.props;
       </div>
       <div class="card-text-cont">
         <h1 class="text-2 spacer-1">{profile.fullName}</h1>
-        <h2 class="text-3 spacer-1">{profile.job}</h2>
+        <p class="text-3 spacer-1">{profile.job}</p>
         <a href={`mailto:${profile.email}`} class="text-4 spacer-2 link">{profile.email}</a>
         <div class="card-links-cont">
           {
             links.map((link) => (
               <a href={link.url} target="_blank" rel="noreferrer" class="card-links-link">
                 <Fragment set:html={iconSvg(socialIcon(link.name), ['link'])} />
+                <span class="sr-only">
+                  {link.name} ({t('opens in a new tab')})
+                </span>
               </a>
             ))
           }
@@ -57,13 +60,14 @@ const { profile, links, t } = Astro.props;
         <div class="text-quote spacer-2" set:html={profile.descriptionHtml} />
       </div>
       <div class="quote-button-cont">
-        <a href={`mailto:${profile.email}`} target="_blank" rel="noreferrer" class="button-quote btn">
+        <a href={`mailto:${profile.email}`} class="button-quote btn">
           <span>{t('Contact')}</span>
           <Fragment set:html={iconSvg(faEnvelope)} />
         </a>
         <a href="https://cv.mathi3u.com/" target="_blank" rel="noreferrer" class="button-quote btn">
           <span>{t('CV')}</span>
           <Fragment set:html={iconSvg(faFile)} />
+          <span class="sr-only"> ({t('opens in a new tab')})</span>
         </a>
       </div>
     </div>

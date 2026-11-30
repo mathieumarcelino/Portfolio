@@ -1,23 +1,24 @@
 ---
 import './Nav.css';
 import LanguageSelect from './LanguageSelect.astro';
-import type { LocaleData } from '../../lib/types';
+import type { LocaleData, Translator } from '../../lib/types';
 
 interface Props {
   current: LocaleData;
   locales: LocaleData[];
+  t: Translator;
 }
 
-const { current, locales } = Astro.props;
+const { current, locales, t } = Astro.props;
 ---
 
-<section class="b-e-1">
+<header class="b-e-1">
   <div class="nav-cont">
     <div class="nav-title-cont">
-      <h3 class="text-2">mathi3u.com</h3>
+      <a class="text-2 nav-home" href={current.path}>mathi3u.com</a>
     </div>
     <div class="nav-language-cont">
-      <LanguageSelect current={current} locales={locales} />
+      <LanguageSelect current={current} locales={locales} t={t} />
     </div>
   </div>
-</section>
+</header>

@@ -42,7 +42,13 @@ There is no test suite yet.
 - `src/pages/[...lang].astro`: `getStaticPaths()` emits one page per Strapi locale.
 - `src/components/<Name>/<Name>.astro` with a sibling `.css` file. The class names and CSS come unchanged from the former React app; global styles are in `src/styles/`.
 
-The only client-side JS is two small inline scripts: closing the language `<details>` menu, and the click handler on project cards.
+The only client-side JS is one small inline script that closes the language `<details>` menu (outside click, Escape). Project cards are clickable through a CSS "stretched link" (`.project-card-link::after`), not JS.
+
+Accessibility conventions (WCAG 2.2 AA, checked with axe-core):
+- Landmarks: `<header>` (Nav), `<main id="contenu">` (target of the skip link in `Base.astro`), `<footer>`. One `<h1>` (profile name), sections use `<h2>`, items use `<h3>`.
+- Visually hidden text uses the `.sr-only` class. Every UI string, accessibility text included, goes through `t()` (Strapi `translations`): `Skip to content`, `opens in a new tab`, `Choose language`…
+- Links opening a new tab carry a hidden "(opens in a new tab)" hint. Links inside running text are underlined (color alone is not enough).
+- `src/lib/contrast.ts` forces an AA text color on project language pills when the Strapi colors fail (with a build warning). `src/lib/markdown.ts` renders profile Markdown with raw HTML escaped and only http(s)/mailto/internal links.
 
 ## Deployment
 
