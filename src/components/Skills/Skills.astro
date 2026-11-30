@@ -1,0 +1,32 @@
+---
+import './Skills.css';
+import type { SkillGroup, Translator } from '../../lib/types';
+
+interface Props {
+  groups: SkillGroup[];
+  t: Translator;
+}
+
+const { groups, t } = Astro.props;
+---
+
+<section class="b-2 skills">
+  <div class="cont-title">
+    <h2 class="text-1">{t('Skills')}</h2>
+  </div>
+  {
+    groups.map((group) => (
+      <div class="skill-group">
+        <h3 class="skill-category text-3">{group.name}</h3>
+        <ul class="skill-list">
+          {group.skills.map((skill) => (
+            <li class="skill text-4">
+              <span class="skill-dot" style={{ background: skill.color }} aria-hidden="true" />
+              {skill.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</section>
