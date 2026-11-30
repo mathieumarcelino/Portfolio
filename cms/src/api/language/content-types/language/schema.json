@@ -5,7 +5,7 @@
     "singularName": "language",
     "pluralName": "languages",
     "displayName": "Technology",
-    "description": "Techno avec ses couleurs : pastilles des projets et, si un domaine est choisi, box Compétences."
+    "description": "Techno avec ses couleurs : pastilles des projets et, si un domaine est choisi, box Compétences (ordre : glisser-déposer dans le domaine)."
   },
   "options": {
     "draftAndPublish": true
@@ -29,10 +29,6 @@
       "relation": "manyToOne",
       "target": "api::skill-category.skill-category",
       "inversedBy": "technologies"
-    },
-    "skillOrder": {
-      "type": "integer",
-      "default": 0
     }
   }
 }

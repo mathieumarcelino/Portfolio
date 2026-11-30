@@ -59,7 +59,8 @@ export interface StrapiProject {
 export interface StrapiSkillCategory {
   name: string;
   order: number | null;
-  technologies: { name: string; boxColor: string; skillOrder: number | null }[] | null;
+  /** Dans l'ordre choisi par glisser-déposer dans l'admin Strapi. */
+  technologies: { name: string; boxColor: string }[] | null;
 }
 
 // --- Données consommées par les composants ---
