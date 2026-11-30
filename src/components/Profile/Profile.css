@@ -11,7 +11,7 @@
     position: relative;
     width: calc(100% / 3);
     padding-right: 32px;
-    border-right: 1px solid #ced6e0;
+    border-right: 1px solid var(--color-border);
 }
 
 .quote-cont{
@@ -40,7 +40,7 @@
 .card-image-background{
     width: 90px;
     height: 90px;
-    background: #f1f2f6;
+    background: var(--color-bg);
     border-radius: 50%;
     position: absolute;
     right: 50%;
@@ -49,49 +49,22 @@
     z-index: 3;
 }
 
-.card-image-border{
-    width: 94px;
-    height: 94px;
-    border-radius: 50%;
-    border: 2px solid #ced6e0;
+/* Anneau de 98 px centré sur le disque de 90 px (masqué autour de l'avatar,
+   voir Profile.astro) */
+.card-image-ring{
     position: absolute;
-    right: 50%;
-    top: 50%;
-    transform: translate(50%, -50%);
+    top: -4px;
+    left: -4px;
+    width: 98px;
+    height: 98px;
+    overflow: visible;
     z-index: 1;
 }
 
-.card-image-mask-1{
-    width: 22px;
-    height: 21px;
-    background: #fff;
-    position: absolute;
-    right: -9px;
-    top: 14.5px;
-    transform: rotate(120deg);
-    z-index: 2;
-}
-
-.card-image-mask-2{
-    width: 18px;
-    height: 10px;
-    background: #fff;
-    position: absolute;
-    right: -2px;
-    top: 72px;
-    transform: rotate(32deg);
-    z-index: 2;
-}
-
-.card-image-mask-3{
-    width: 7px;
-    height: 20px;
-    background: #fff;
-    position: absolute;
-    right: -2.5px;
-    top: 49px;
-    transform: rotate(-7deg);
-    z-index: 2;
+.card-image-ring circle{
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 2;
 }
 
 .card-image{
@@ -116,13 +89,13 @@
 
 .text-quote{
     font-size: 18px;
-    color: #2f3542;
+    color: var(--color-text);
     line-height: 1.4;
     white-space: pre-line;
 }
 
 .text-quote strong{
-    color: #5352ed;;
+    color: var(--color-link);
 }
 
 .quote-button-cont{
@@ -136,7 +109,7 @@
     display: inline-block;
     padding: 8px;
     text-decoration: none;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     font-size: 16px;
 }
 
@@ -144,13 +117,7 @@
     margin-left: 6px;
 }
 
-@media screen and (min-width: 1440px) {
 
-}
-
-@media screen and (min-width: 1024px) and (max-width: 1440px) {
-
-}
 
 @media screen and (min-width: 600px) and (max-width: 1024px) {
 
@@ -162,12 +129,8 @@
         width: calc(100% - 32px);
         padding: 16px 0 32px 0;
         margin: 0 16px;
-        border-bottom: 1px solid #ced6e0;
+        border-bottom: 1px solid var(--color-border);
         border-right: none;
-    }
-    
-    .card-image-cont{
-
     }
 
     .quote-cont{
@@ -195,7 +158,7 @@
         width: calc(100% - 32px);
         padding: 16px 0 32px 0;
         margin: 0 16px;
-        border-bottom: 1px solid #ced6e0;
+        border-bottom: 1px solid var(--color-border);
         border-right: none;
     }
 
