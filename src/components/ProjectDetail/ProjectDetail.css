@@ -56,12 +56,24 @@
     color: var(--color-text);
 }
 
-/* Article à gauche, fiche à droite (au-delà de 1024 px) */
+/* En-tête puis article à gauche, fiche à droite sur toute la hauteur, alignée
+   sur l'en-tête (au-delà de 1024 px) */
 .project-layout{
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas:
+        "head side"
+        "main side";
     gap: var(--space-4);
     align-items: start;
+}
+
+.project-head{
+    grid-area: head;
+}
+
+.project-layout--no-main{
+    grid-template-areas: "head side";
 }
 
 .project-main{
@@ -69,13 +81,11 @@
     flex-direction: column;
     gap: var(--space-4);
     min-width: 0;
-    grid-column: 1;
-    grid-row: 1;
+    grid-area: main;
 }
 
 .project-side{
-    grid-column: 2;
-    grid-row: 1;
+    grid-area: side;
     position: sticky;
     top: var(--space-2);
     display: flex;
@@ -268,12 +278,16 @@
 @media screen and (max-width: 1024px) {
     .project-layout{
         grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "head"
+            "side"
+            "main";
     }
 
-    .project-side,
-    .project-main{
-        grid-column: 1;
-        grid-row: auto;
+    .project-layout--no-main{
+        grid-template-areas:
+            "head"
+            "side";
     }
 
     .project-side{
