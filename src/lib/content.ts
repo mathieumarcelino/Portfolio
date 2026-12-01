@@ -101,6 +101,7 @@ async function mapProjects(items: StrapiProject[], locale: LocaleData): Promise<
         path: `${locale.path}projets/${slug}/`,
         contentHtml: p.content?.trim() ? await renderMarkdown(p.content) : '',
         gallery: (p.gallery ?? []).map(resolveImage).filter((image): image is ImageData => image !== null),
+        demo: (p.demo ?? []).map(resolveImage).filter((image): image is ImageData => image !== null),
       };
     }),
   );

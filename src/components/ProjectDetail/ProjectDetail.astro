@@ -7,6 +7,7 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faArrowLeft, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg } from '../../lib/icons';
 import StatusBadge from '../StatusBadge/StatusBadge.astro';
+import ImageGrid from '../ImageGrid/ImageGrid.astro';
 import StrapiImage from '../StrapiImage.astro';
 import TechTag from '../TechTag/TechTag.astro';
 import type { ProjectData, Translator } from '../../lib/types';
@@ -20,6 +21,7 @@ interface Props {
 
 const { project, homePath, t } = Astro.props;
 const hasLinks = Boolean(project.href) || project.github.length > 0;
+
 ---
 
 <div class="project-page">
@@ -102,38 +104,34 @@ const hasLinks = Boolean(project.href) || project.github.length > 0;
 
     <div class="project-main">
       {
-        project.image && (
-          <div class="b-2 project-cover-box">
-            {/* Probable élément LCP : chargé en priorité */}
-            <StrapiImage
-              image={project.image}
-              alt={`${t('Screenshot of')} ${project.name}`}
-              class="project-cover"
-              width={1200}
-              widths={[480, 800, 1200, 1600]}
-              sizes="(max-width: 1024px) 100vw, 66vw"
-              loading="eager"
-              fetchpriority="high"
-            />
+        /* Champ « demo » renseigné : ses images remplacent l'image principale */
+        project.demo.length > 0 ? (
+          <div class="b-2 project-cover-box project-demo">
+            <ImageGrid images={project.demo} alt={`${t('Screenshot of')} ${project.name}`} priority />
           </div>
+        ) : (
+          project.image && (
+            <div class="b-2 project-cover-box">
+              {/* Probable élément LCP : chargé en priorité */}
+              <StrapiImage
+                image={project.image}
+                alt={`${t('Screenshot of')} ${project.name}`}
+                class="project-cover"
+                width={1200}
+                widths={[480, 800, 1200, 1600]}
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+          )
         )
       }
       {project.contentHtml && <article class="b-2 project-article" set:html={project.contentHtml} />}
       {
         project.gallery.length > 0 && (
           <section class="b-2 project-gallery" aria-label={t('Gallery')}>
-            <div class="project-gallery-grid">
-              {project.gallery.map((image, i) => (
-                <StrapiImage
-                  image={image}
-                  alt={`${project.name} (${i + 1}/${project.gallery.length})`}
-                  class="project-gallery-image"
-                  width={800}
-                  widths={[400, 800, 1200]}
-                  sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-              ))}
-            </div>
+            <ImageGrid images={project.gallery} alt={project.name} />
           </section>
         )
       }

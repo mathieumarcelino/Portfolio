@@ -5,7 +5,7 @@
     "singularName": "project",
     "pluralName": "projects",
     "displayName": "Project",
-    "description": "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun à toutes les langues (généré depuis le nom) ; content = article en Markdown ; inProgress = projet en cours de développement ; gallery = images en fin d'article."
+    "description": "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun à toutes les langues (généré depuis le nom) ; content = article en Markdown ; inProgress = projet en cours de développement ; gallery = images en fin d'article ; demo = images qui remplacent l'image principale sur la page projet."
   },
   "options": {
     "draftAndPublish": true
@@ -109,6 +109,18 @@
       ]
     },
     "gallery": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "demo": {
       "type": "media",
       "multiple": true,
       "allowedTypes": [

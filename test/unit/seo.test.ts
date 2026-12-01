@@ -137,6 +137,7 @@ describe('buildProjectSeo', () => {
     path: '/projets/pianoai/',
     contentHtml: '',
     gallery: [],
+    demo: [],
   };
 
   it('titre, description, image de partage et hreflang des seules langues traduites', () => {

@@ -157,7 +157,17 @@ export const projects = {
       // lien javascript: et HTML brut (neutralisés)
       content:
         "## Le projet\n\nUne application de **démonstration**.\n\n- Premier point\n- Second point\n\n![Écran principal](/uploads/alpha.png)\n\n[Documentation](https://docs.example.com) et [piège](javascript:alert(1)).\n\n<script>alert(1)</script>",
-      gallery: [{ url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' }],
+      gallery: [
+        { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },
+        // Capture verticale : la galerie mélange les deux orientations
+        { url: '/uploads/alpha-mobile.png', width: 450, height: 800, mime: 'image/png' },
+      ],
+      // Démo (champ commun aux langues dans Strapi, laissé vide en anglais ici
+      // pour tester aussi l'image principale) : remplace l'image sur la page
+      demo: [
+        { url: '/uploads/alpha-mobile.png', width: 450, height: 800, mime: 'image/png' },
+        { url: '/uploads/alpha-mobile.png', width: 450, height: 800, mime: 'image/png' },
+      ],
       date: '2025-06-01',
       // URL sans protocole, comme saisie dans Strapi
       url: 'alpha.example.com',
