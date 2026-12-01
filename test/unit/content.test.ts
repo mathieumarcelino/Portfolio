@@ -147,9 +147,9 @@ describe('pages projet', () => {
       { src: 'https://media.test/uploads/alpha.png', width: 1200, height: 675, isSvg: false },
       { src: 'https://media.test/uploads/alpha-mobile.png', width: 450, height: 800, isSvg: false },
     ]);
-    expect(projects[0].demo).toHaveLength(2);
-    expect(projects[0].demo[0]).toEqual({ src: 'https://media.test/uploads/alpha-mobile.png', width: 450, height: 800, isSvg: false });
-    expect(projects[1]).toMatchObject({ contentHtml: '', gallery: [], demo: [], href: null, linkLabel: null, inProgress: false });
+    expect(projects[0].demo).toEqual({ src: 'https://media.test/uploads/alpha-mobile.png', width: 450, height: 800, isSvg: false });
+    expect(projects[0].logo).toMatchObject({ src: 'https://media.test/uploads/acme.svg', isSvg: true });
+    expect(projects[1]).toMatchObject({ contentHtml: '', gallery: [], logo: null, demo: null, href: null, linkLabel: null, inProgress: false });
     expect(projects[0].inProgress).toBe(true);
   });
 

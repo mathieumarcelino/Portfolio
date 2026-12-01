@@ -57,8 +57,10 @@ export interface StrapiProject {
   content: string | null;
   /** Images affichées en fin d'article (facultatif). */
   gallery: StrapiMedia[] | null;
-  /** Images de démo : remplacent l'image principale sur la page projet (facultatif ; absent tant que le CMS n'a pas le champ). */
-  demo?: StrapiMedia[] | null;
+  /** Logo du projet (facultatif ; absent tant que le CMS n'a pas le champ). */
+  logo?: StrapiMedia | null;
+  /** Image de démo (facultative). Tableau tant que le CMS a l'ancien champ multiple. */
+  demo?: StrapiMedia | StrapiMedia[] | null;
   date: string;
   /** Projet en cours de développement (case à cocher, commune aux langues). */
   inProgress?: boolean | null;
@@ -152,8 +154,10 @@ export interface ProjectData {
   /** Article déjà converti de Markdown en HTML (chaîne vide sans article). */
   contentHtml: string;
   gallery: ImageData[];
-  /** Images de démo : si non vide, remplacent `image` sur la page projet. */
-  demo: ImageData[];
+  /** Logo et image de démo : si l'un au moins existe, ils remplacent `image`
+   *  sur la page projet (une box chacun, logo en premier). */
+  logo: ImageData | null;
+  demo: ImageData | null;
 }
 
 export interface PageData {

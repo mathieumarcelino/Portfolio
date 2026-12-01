@@ -771,7 +771,7 @@ export interface ApiProfileProfile extends Struct.SingleTypeSchema {
 export interface ApiProjectProject extends Struct.CollectionTypeSchema {
   collectionName: 'projects';
   info: {
-    description: "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun \u00E0 toutes les langues (g\u00E9n\u00E9r\u00E9 depuis le nom) ; content = article en Markdown ; inProgress = projet en cours de d\u00E9veloppement ; gallery = images en fin d'article ; demo = images qui remplacent l'image principale sur la page projet.";
+    description: "Projet : carte sur l'accueil et page /projets/<slug>/. slug commun \u00E0 toutes les langues (g\u00E9n\u00E9r\u00E9 depuis le nom) ; content = article en Markdown ; inProgress = projet en cours de d\u00E9veloppement ; gallery = images en fin d'article ; logo et demo = images simples qui, si l'une au moins est renseign\u00E9e, remplacent l'image principale sur la page projet (deux box c\u00F4te \u00E0 c\u00F4te, logo en premier).";
     displayName: 'Project';
     pluralName: 'projects';
     singularName: 'project';
@@ -801,17 +801,17 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
           localized: true;
         };
       }>;
+    demo: Schema.Attribute.Media<'images'> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
     description: Schema.Attribute.Text &
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
-        };
-      }>;
-    demo: Schema.Attribute.Media<'images', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: false;
         };
       }>;
     gallery: Schema.Attribute.Media<'images', true> &
@@ -845,6 +845,12 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
       'oneToMany',
       'api::project.project'
     >;
+    logo: Schema.Attribute.Media<'images'> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
     name: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{

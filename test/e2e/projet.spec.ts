@@ -26,17 +26,38 @@ test('la page d’un projet affiche l’article, la fiche et ses liens', async (
 
   await expect(page.locator('.project-gallery img')).toHaveCount(2);
 
-  // Champ « demo » renseigné : ses images remplacent l'image principale
+  // Logo et démo renseignés : ils remplacent l'image principale
   await expect(page.locator('.project-cover')).toHaveCount(0);
-  const demo = page.locator('.project-demo img');
-  await expect(demo).toHaveCount(2);
-  await expect(demo.first()).toHaveAttribute('fetchpriority', 'high');
-  await expect(demo.first()).toHaveAttribute('loading', 'eager');
+  await expect(page.locator('.project-logo')).toHaveAttribute('alt', 'Logo Projet Alpha');
+  const demo = page.locator('.project-demo-image');
+  await expect(demo).toHaveAttribute('fetchpriority', 'high');
+  await expect(demo).toHaveAttribute('loading', 'eager');
 });
 
-test('sans démo, la page affiche l’image principale', async ({ page }) => {
+test('logo et démo côte à côte sur toute la hauteur, l’un au-dessus de l’autre en pleine largeur sur mobile', async ({ page, isMobile }) => {
+  await page.goto('/projets/alpha/');
+  const box = async (s: string) => (await page.locator(s).boundingBox())!;
+  const [logoBox, demoBox, logo, demo] = await Promise.all(
+    ['.project-logo-box', '.project-demo-box', '.project-logo', '.project-demo-image'].map(box),
+  );
+  // Chaque image remplit sa box, marge intérieure mise à part
+  for (const [b, img] of [[logoBox, logo], [demoBox, demo]]) {
+    expect(b.width - img.width).toBeLessThanOrEqual(33);
+    expect(b.height - img.height).toBeLessThanOrEqual(33);
+  }
+  if (isMobile) {
+    expect(logoBox.y + logoBox.height).toBeLessThanOrEqual(demoBox.y);
+  } else {
+    // Même ligne, même hauteur d'image, logo à gauche
+    expect(Math.abs(logoBox.y - demoBox.y)).toBeLessThan(1);
+    expect(Math.abs(logo.height - demo.height)).toBeLessThan(2);
+    expect(logoBox.x + logoBox.width).toBeLessThan(demoBox.x);
+  }
+});
+
+test('sans logo ni démo, la page affiche l’image principale', async ({ page }) => {
   await page.goto('/en/projets/alpha/');
-  await expect(page.locator('.project-demo')).toHaveCount(0);
+  await expect(page.locator('.project-showcase')).toHaveCount(0);
   await expect(page.locator('.project-cover')).toHaveAttribute('fetchpriority', 'high');
 });
 

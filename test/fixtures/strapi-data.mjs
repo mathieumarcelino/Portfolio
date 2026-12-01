@@ -162,12 +162,11 @@ export const projects = {
         // Capture verticale : la galerie mélange les deux orientations
         { url: '/uploads/alpha-mobile.png', width: 450, height: 800, mime: 'image/png' },
       ],
-      // Démo (champ commun aux langues dans Strapi, laissé vide en anglais ici
-      // pour tester aussi l'image principale) : remplace l'image sur la page
-      demo: [
-        { url: '/uploads/alpha-mobile.png', width: 450, height: 800, mime: 'image/png' },
-        { url: '/uploads/alpha-mobile.png', width: 450, height: 800, mime: 'image/png' },
-      ],
+      // Logo (SVG) et démo (champs communs aux langues dans Strapi, laissés
+      // vides en anglais ici pour tester aussi l'image principale) : deux box
+      // qui remplacent l'image sur la page
+      logo: { url: '/uploads/acme.svg', width: 100, height: 50, mime: 'image/svg+xml' },
+      demo: { url: '/uploads/alpha-mobile.png', width: 450, height: 800, mime: 'image/png' },
       date: '2025-06-01',
       // URL sans protocole, comme saisie dans Strapi
       url: 'alpha.example.com',
