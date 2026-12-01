@@ -22,10 +22,12 @@ interface Props {
 
 const { project, homePath, t } = Astro.props;
 const hasLinks = Boolean(project.href) || project.github.length > 0;
-// Sans démo, image, article ni galerie : pas de colonne de contenu (sinon
-// sa ligne de grille vide ajouterait un écart sous l'en-tête)
-const hasMain =
-  project.demo.length > 0 || Boolean(project.image) || Boolean(project.contentHtml) || project.gallery.length > 0;
+// Logo et démo (Strapi) : s'il y en a au moins un, ils remplacent l'image
+// principale, chacun dans sa box (logo en premier)
+const hasShowcase = Boolean(project.logo || project.demo);
+// Sans visuel, article ni galerie : pas de colonne de contenu (sinon sa
+// ligne de grille vide ajouterait un écart sous l'en-tête)
+const hasMain = hasShowcase || Boolean(project.image) || Boolean(project.contentHtml) || project.gallery.length > 0;
 
 ---
 
@@ -110,10 +112,44 @@ const hasMain =
       hasMain && (
         <div class="project-main">
           {
-            /* Champ « demo » renseigné : ses images remplacent l'image principale */
-            project.demo.length > 0 ? (
-              <div class="b-2 project-cover-box project-demo">
-                <ImageGrid images={project.demo} alt={`${t('Screenshot of')} ${project.name}`} priority />
+            hasShowcase ? (
+              /* Côte à côte (bento) ; l'un au-dessus de l'autre sur mobile, logo en haut */
+              <div
+                class:list={[
+                  'project-showcase',
+                  {
+                    'project-showcase--single': !(project.logo && project.demo),
+                  },
+                ]}
+              >
+                {project.logo && (
+                  <div class="b-2 project-logo-box" style={`--ratio: ${(project.logo.width / project.logo.height).toFixed(4)}`}>
+                    <StrapiImage
+                      image={project.logo}
+                      alt={`${t('Logo')} ${project.name}`}
+                      class="project-logo"
+                      width={640}
+                      widths={[320, 640, 960]}
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      loading="eager"
+                    />
+                  </div>
+                )}
+                {project.demo && (
+                  <div class="b-2 project-demo-box" style={`--ratio: ${(project.demo.width / project.demo.height).toFixed(4)}`}>
+                    {/* Probable élément LCP : chargé en priorité */}
+                    <StrapiImage
+                      image={project.demo}
+                      alt={`${t('Screenshot of')} ${project.name}`}
+                      class="project-demo-image"
+                      width={800}
+                      widths={[400, 800, 1200]}
+                      sizes="(max-width: 1024px) 100vw, 66vw"
+                      loading="eager"
+                      fetchpriority="high"
+                    />
+                  </div>
+                )}
               </div>
             ) : (
               project.image && (

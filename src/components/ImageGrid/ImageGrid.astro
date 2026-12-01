@@ -1,5 +1,5 @@
 ---
-// Grille d'images à hauteur commune (galerie et démo des pages projet) :
+// Grille d'images à hauteur commune (galerie des pages projet) :
 // verticales et horizontales mélangées, toutes à la même hauteur, chacune
 // gardant son ratio. Toutes sur une ligne (4 au plus), 2 par ligne quand la
 // grille est étroite. Le calcul est dans ImageGrid.css.
@@ -11,11 +11,9 @@ interface Props {
   images: ImageData[];
   /** Texte alternatif, complété par « (i/n) » quand il y a plusieurs images. */
   alt: string;
-  /** Première image chargée en priorité (probable élément LCP). */
-  priority?: boolean;
 }
 
-const { images, alt, priority = false } = Astro.props;
+const { images, alt } = Astro.props;
 const count = images.length;
 const ratioAvg = images.reduce((sum, img) => sum + img.width / img.height, 0) / count;
 const gridStyle = [
@@ -37,8 +35,6 @@ const gridStyle = [
             width={800}
             widths={[400, 800, 1200, 1600]}
             sizes="(max-width: 1024px) 100vw, 66vw"
-            loading={priority && i < 4 ? 'eager' : 'lazy'}
-            fetchpriority={priority && i === 0 ? 'high' : undefined}
           />
         </div>
       ))

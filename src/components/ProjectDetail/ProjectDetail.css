@@ -156,6 +156,49 @@
     border-radius: var(--radius-md);
 }
 
+/* Logo et démo : deux box côte à côte (bento). Chaque box grandit en
+   proportion du ratio de son image (--ratio, posé dans le HTML) : les
+   marges intérieures mises à part, la largeur se partage selon les ratios,
+   donc les deux images, en pleine largeur de leur box, ont exactement la
+   même hauteur et remplissent leur box. Une seule des deux : seule sur la
+   ligne. Sur mobile (600 px et moins), l'une au-dessus de l'autre, chacune
+   en pleine largeur, le logo en haut. */
+.project-showcase{
+    display: flex;
+    gap: var(--space-4);
+}
+
+.project-logo-box,
+.project-demo-box{
+    flex: var(--ratio, 1) 1 0;
+    min-width: 0;
+    padding: var(--space-2);
+}
+
+.project-logo,
+.project-demo-image{
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+}
+
+/* Une seule image : entière et centrée, sans devenir démesurée */
+.project-showcase--single .project-logo,
+.project-showcase--single .project-demo-image{
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+}
+
+.project-showcase--single .project-logo{
+    max-height: 240px;
+}
+
+.project-showcase--single .project-demo-image{
+    max-height: 520px;
+}
+
 /* Article (Markdown saisi dans Strapi) */
 .project-article{
     max-width: 100%;
@@ -312,7 +355,23 @@
     }
 
     .project-cover-box,
+    .project-demo-box,
     .project-gallery{
+        padding: var(--space-1);
+    }
+
+    /* Empilé : chaque image en pleine largeur de sa box, logo en haut */
+    .project-showcase{
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .project-logo-box,
+    .project-demo-box{
+        flex: none;
+    }
+
+    .project-logo-box{
         padding: var(--space-1);
     }
 

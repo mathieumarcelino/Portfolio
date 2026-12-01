@@ -101,7 +101,9 @@ async function mapProjects(items: StrapiProject[], locale: LocaleData): Promise<
         path: `${locale.path}projets/${slug}/`,
         contentHtml: p.content?.trim() ? await renderMarkdown(p.content) : '',
         gallery: (p.gallery ?? []).map(resolveImage).filter((image): image is ImageData => image !== null),
-        demo: (p.demo ?? []).map(resolveImage).filter((image): image is ImageData => image !== null),
+        logo: resolveImage(p.logo ?? null),
+        // Ancien champ demo multiple (CMS pas encore mis à jour) : première image
+        demo: resolveImage((Array.isArray(p.demo) ? p.demo[0] : p.demo) ?? null),
       };
     }),
   );
