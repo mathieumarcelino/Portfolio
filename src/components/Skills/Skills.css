@@ -7,3 +7,64 @@
 .skill-category {
     margin-bottom: var(--space-1);
 }
+
+/* Survol d'une pastille (appareils avec souris uniquement) : le point grossit
+   et la bordure prend la couleur de la techno ; tant que la souris reste,
+   une onde douce part du point toutes les 1,8 s. Les pastilles des cartes de
+   projet n'ont pas cet effet (la carte entière a déjà son survol). */
+@media (hover: hover) {
+    .skills .tech-tag {
+        transition: border-color 0.25s;
+    }
+
+    .skills .tech-tag-dot {
+        position: relative;
+        transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .skills .tech-tag-dot::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: var(--tech);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .skills .tech-tag:hover {
+        border-color: color-mix(in srgb, var(--tech) 75%, transparent);
+    }
+
+    .skills .tech-tag:hover .tech-tag-dot {
+        transform: scale(1.2);
+    }
+
+    .skills .tech-tag:hover .tech-tag-dot::after {
+        animation: skill-dot-ping 1.8s cubic-bezier(0, 0, 0.2, 1) 0.25s infinite;
+    }
+}
+
+@keyframes skill-dot-ping {
+    0% {
+        transform: scale(1);
+        opacity: 0.5;
+    }
+
+    70%,
+    100% {
+        transform: scale(2.6);
+        opacity: 0;
+    }
+}
+
+/* Réduire les animations : seul le changement de couleur de la bordure reste */
+@media (prefers-reduced-motion: reduce) {
+    .skills .tech-tag:hover .tech-tag-dot {
+        transform: none;
+    }
+
+    .skills .tech-tag:hover .tech-tag-dot::after {
+        animation: none;
+    }
+}
