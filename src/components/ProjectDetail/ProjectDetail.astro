@@ -1,7 +1,8 @@
 ---
 // Page d'un projet (option A) : en-tête, image et article à gauche, fiche à
-// droite (liens, technologies, année) qui reste visible au défilement. Sur
-// tablette et mobile, la fiche passe sous l'en-tête, avant l'article.
+// droite (liens, technologies, année), alignée sur l'en-tête et visible au
+// défilement. Sur tablette et mobile, la fiche passe sous l'en-tête, avant
+// l'article.
 import './ProjectDetail.css';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faArrowLeft, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
@@ -21,6 +22,10 @@ interface Props {
 
 const { project, homePath, t } = Astro.props;
 const hasLinks = Boolean(project.href) || project.github.length > 0;
+// Sans démo, image, article ni galerie : pas de colonne de contenu (sinon
+// sa ligne de grille vide ajouterait un écart sous l'en-tête)
+const hasMain =
+  project.demo.length > 0 || Boolean(project.image) || Boolean(project.contentHtml) || project.gallery.length > 0;
 
 ---
 
@@ -30,21 +35,20 @@ const hasLinks = Boolean(project.href) || project.github.length > 0;
     {t('All projects')}
   </a>
 
-  <header class="b-2 project-head">
-    <div class="project-title-row">
-      <h1 class="text-1 project-title">{project.name}</h1>
-      {/* Case « inProgress » cochée dans Strapi */}
-      {
-        project.inProgress && (
-          <StatusBadge label={t('In development')} pulse />
-        )
-      }
-    </div>
-    <p class="text-3 project-year">{project.year}</p>
-    <p class="project-lead">{project.description}</p>
-  </header>
-
-  <div class="project-layout">
+  <div class:list={['project-layout', { 'project-layout--no-main': !hasMain }]}>
+    <header class="b-2 project-head">
+      <div class="project-title-row">
+        <h1 class="text-1 project-title">{project.name}</h1>
+        {/* Case « inProgress » cochée dans Strapi */}
+        {
+          project.inProgress && (
+            <StatusBadge label={t('In development')} pulse />
+          )
+        }
+      </div>
+      <p class="text-3 project-year">{project.year}</p>
+      <p class="project-lead">{project.description}</p>
+    </header>
     <aside class="b-2 project-side" aria-label={t('Project details')}>
       {
         hasLinks && (
@@ -102,39 +106,43 @@ const hasLinks = Boolean(project.href) || project.github.length > 0;
       </dl>
     </aside>
 
-    <div class="project-main">
-      {
-        /* Champ « demo » renseigné : ses images remplacent l'image principale */
-        project.demo.length > 0 ? (
-          <div class="b-2 project-cover-box project-demo">
-            <ImageGrid images={project.demo} alt={`${t('Screenshot of')} ${project.name}`} priority />
-          </div>
-        ) : (
-          project.image && (
-            <div class="b-2 project-cover-box">
-              {/* Probable élément LCP : chargé en priorité */}
-              <StrapiImage
-                image={project.image}
-                alt={`${t('Screenshot of')} ${project.name}`}
-                class="project-cover"
-                width={1200}
-                widths={[480, 800, 1200, 1600]}
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                loading="eager"
-                fetchpriority="high"
-              />
-            </div>
-          )
-        )
-      }
-      {project.contentHtml && <article class="b-2 project-article" set:html={project.contentHtml} />}
-      {
-        project.gallery.length > 0 && (
-          <section class="b-2 project-gallery" aria-label={t('Gallery')}>
-            <ImageGrid images={project.gallery} alt={project.name} />
-          </section>
-        )
-      }
-    </div>
+    {
+      hasMain && (
+        <div class="project-main">
+          {
+            /* Champ « demo » renseigné : ses images remplacent l'image principale */
+            project.demo.length > 0 ? (
+              <div class="b-2 project-cover-box project-demo">
+                <ImageGrid images={project.demo} alt={`${t('Screenshot of')} ${project.name}`} priority />
+              </div>
+            ) : (
+              project.image && (
+                <div class="b-2 project-cover-box">
+                  {/* Probable élément LCP : chargé en priorité */}
+                  <StrapiImage
+                    image={project.image}
+                    alt={`${t('Screenshot of')} ${project.name}`}
+                    class="project-cover"
+                    width={1200}
+                    widths={[480, 800, 1200, 1600]}
+                    sizes="(max-width: 1024px) 100vw, 66vw"
+                    loading="eager"
+                    fetchpriority="high"
+                  />
+                </div>
+              )
+            )
+          }
+          {project.contentHtml && <article class="b-2 project-article" set:html={project.contentHtml} />}
+          {
+            project.gallery.length > 0 && (
+              <section class="b-2 project-gallery" aria-label={t('Gallery')}>
+                <ImageGrid images={project.gallery} alt={project.name} />
+              </section>
+            )
+          }
+        </div>
+      )
+    }
   </div>
 </div>
