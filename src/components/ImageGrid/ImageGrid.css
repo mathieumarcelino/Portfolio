@@ -1,0 +1,50 @@
+/* Une seule hauteur pour toutes les images, quelle que soit leur orientation.
+   Elle est calculée pour que --per-row images (ratio moyen --ratio-avg, posés
+   par le composant) remplissent la largeur de la grille (100cqw), plafonnée
+   par --grid-max. Chaque image prend alors une largeur ratio × hauteur. C'est
+   exact quand toutes les images tiennent sur une ligne ou ont le même ratio ;
+   sinon une ligne de trop peut apparaître, toujours à la même hauteur. La
+   dernière ligne incomplète est centrée. */
+.image-grid-box{
+    container-type: inline-size;
+}
+
+.image-grid{
+    --grid-gap: var(--space-2);
+    --grid-max: 420px;
+    --grid-row: var(--per-row, 1);
+    /* - 1px : marge contre les arrondis, qui feraient passer une image à la ligne */
+    --grid-h: min(
+        var(--grid-max),
+        (100cqw - (var(--grid-row) - 1) * var(--grid-gap)) / (var(--grid-row) * var(--ratio-avg, 1)) - 1px
+    );
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--grid-gap);
+}
+
+/* Grille étroite : 2 images par ligne */
+@container (max-width: 640px) {
+    .image-grid{
+        --grid-row: var(--per-row-small, 1);
+    }
+}
+
+.image-grid-item{
+    flex: none;
+    width: min(100%, var(--ratio) * var(--grid-h));
+}
+
+.image-grid-image{
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+}
+
+@media screen and (max-width: 600px) {
+    .image-grid{
+        --grid-gap: var(--space-1);
+    }
+}

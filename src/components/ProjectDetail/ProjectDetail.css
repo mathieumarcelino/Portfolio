@@ -264,51 +264,6 @@
     padding: var(--space-2);
 }
 
-/* Galerie : une seule hauteur pour toutes les images, quelle que soit leur
-   orientation. Elle est calculée pour que --per-row images (ratio moyen
-   --ratio-avg, posés par le composant) remplissent la largeur de la galerie
-   (100cqw), plafonnée par --gallery-max. Chaque image prend alors une largeur
-   ratio × hauteur. C'est exact quand toutes les images tiennent sur une ligne
-   ou ont le même ratio ; sinon une ligne de trop peut apparaître, toujours à
-   la même hauteur. La dernière ligne incomplète est centrée. */
-.project-gallery{
-    container-type: inline-size;
-}
-
-.project-gallery-grid{
-    --gallery-gap: var(--space-2);
-    --gallery-max: 420px;
-    --gallery-row: var(--per-row, 1);
-    /* - 1px : marge contre les arrondis, qui feraient passer une image à la ligne */
-    --gallery-h: min(
-        var(--gallery-max),
-        (100cqw - (var(--gallery-row) - 1) * var(--gallery-gap)) / (var(--gallery-row) * var(--ratio-avg, 1)) - 1px
-    );
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--gallery-gap);
-}
-
-/* Galerie étroite : 2 images par ligne */
-@container (max-width: 640px) {
-    .project-gallery-grid{
-        --gallery-row: var(--per-row-small, 1);
-    }
-}
-
-.project-gallery-item{
-    flex: none;
-    width: min(100%, var(--ratio) * var(--gallery-h));
-}
-
-.project-gallery-image{
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-md);
-}
-
 /* Tablette et mobile : une colonne, la fiche avant l'article */
 @media screen and (max-width: 1024px) {
     .project-layout{
@@ -345,10 +300,6 @@
     .project-cover-box,
     .project-gallery{
         padding: var(--space-1);
-    }
-
-    .project-gallery-grid{
-        --gallery-gap: var(--space-1);
     }
 
     .project-btn{

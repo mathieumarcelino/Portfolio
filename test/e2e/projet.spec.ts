@@ -25,6 +25,19 @@ test('la page d’un projet affiche l’article, la fiche et ses liens', async (
   await expect(article.locator('img')).toHaveAttribute('loading', 'lazy');
 
   await expect(page.locator('.project-gallery img')).toHaveCount(2);
+
+  // Champ « demo » renseigné : ses images remplacent l'image principale
+  await expect(page.locator('.project-cover')).toHaveCount(0);
+  const demo = page.locator('.project-demo img');
+  await expect(demo).toHaveCount(2);
+  await expect(demo.first()).toHaveAttribute('fetchpriority', 'high');
+  await expect(demo.first()).toHaveAttribute('loading', 'eager');
+});
+
+test('sans démo, la page affiche l’image principale', async ({ page }) => {
+  await page.goto('/en/projets/alpha/');
+  await expect(page.locator('.project-demo')).toHaveCount(0);
+  await expect(page.locator('.project-cover')).toHaveAttribute('fetchpriority', 'high');
 });
 
 test('la galerie aligne images horizontale et verticale à la même hauteur', async ({ page }) => {
@@ -41,7 +54,7 @@ test('la galerie aligne images horizontale et verticale à la même hauteur', as
 test('la galerie de 4 images de même ratio : une ligne sur desktop, deux sur mobile', async ({ page }, testInfo) => {
   await page.goto('/projets/alpha/');
   // Simule 4 images carrées à partir de la première
-  await page.locator('.project-gallery-grid').evaluate((grid: HTMLElement) => {
+  await page.locator('.project-gallery .image-grid').evaluate((grid: HTMLElement) => {
     const model = grid.firstElementChild as HTMLElement;
     grid.replaceChildren(...[0, 1, 2, 3].map(() => {
       const item = model.cloneNode(true) as HTMLElement;
