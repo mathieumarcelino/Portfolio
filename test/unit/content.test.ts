@@ -143,7 +143,10 @@ describe('pages projet', () => {
   it('convertit l’article et résout les images de la galerie', async () => {
     const { projects } = await frPage();
     expect(projects[0].contentHtml).toContain('<h2>Le projet</h2>');
-    expect(projects[0].gallery).toEqual([{ src: 'https://media.test/uploads/alpha.png', width: 1200, height: 675, isSvg: false }]);
+    expect(projects[0].gallery).toEqual([
+      { src: 'https://media.test/uploads/alpha.png', width: 1200, height: 675, isSvg: false },
+      { src: 'https://media.test/uploads/alpha-mobile.png', width: 450, height: 800, isSvg: false },
+    ]);
     expect(projects[1]).toMatchObject({ contentHtml: '', gallery: [], href: null, linkLabel: null, inProgress: false });
     expect(projects[0].inProgress).toBe(true);
   });

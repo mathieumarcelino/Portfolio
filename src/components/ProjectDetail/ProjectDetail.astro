@@ -20,6 +20,18 @@ interface Props {
 
 const { project, homePath, t } = Astro.props;
 const hasLinks = Boolean(project.href) || project.github.length > 0;
+
+// Galerie : images par ligne (toutes sur une ligne, 4 au plus, puis 2 sur
+// petit écran) et ratio moyen, d'où le CSS déduit une hauteur commune.
+const galleryCount = project.gallery.length;
+const galleryStyle =
+  galleryCount > 0
+    ? [
+        `--per-row: ${Math.min(galleryCount, 4)}`,
+        `--per-row-small: ${Math.min(galleryCount, 2)}`,
+        `--ratio-avg: ${(project.gallery.reduce((sum, img) => sum + img.width / img.height, 0) / galleryCount).toFixed(4)}`,
+      ].join('; ')
+    : undefined;
 ---
 
 <div class="project-page">
@@ -122,16 +134,20 @@ const hasLinks = Boolean(project.href) || project.github.length > 0;
       {
         project.gallery.length > 0 && (
           <section class="b-2 project-gallery" aria-label={t('Gallery')}>
-            <div class="project-gallery-grid">
+            {/* Toutes les images ont la même hauteur, verticales comme
+                horizontales : chacune prend une largeur ratio × hauteur. */}
+            <div class="project-gallery-grid" style={galleryStyle}>
               {project.gallery.map((image, i) => (
-                <StrapiImage
-                  image={image}
-                  alt={`${project.name} (${i + 1}/${project.gallery.length})`}
-                  class="project-gallery-image"
-                  width={800}
-                  widths={[400, 800, 1200]}
-                  sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
+                <div class="project-gallery-item" style={`--ratio: ${(image.width / image.height).toFixed(4)}`}>
+                  <StrapiImage
+                    image={image}
+                    alt={`${project.name} (${i + 1}/${project.gallery.length})`}
+                    class="project-gallery-image"
+                    width={800}
+                    widths={[400, 800, 1200, 1600]}
+                    sizes="(max-width: 1024px) 100vw, 66vw"
+                  />
+                </div>
               ))}
             </div>
           </section>
