@@ -81,7 +81,10 @@ export interface StrapiSkillCategory {
 
 /** Image Strapi prête à l'emploi : URL absolue et dimensions d'origine. */
 export interface ImageData {
+  /** URL publiée dans le HTML (STRAPI_PUBLIC_MEDIA_URL, sinon STRAPI_MEDIA_URL). */
   src: string;
+  /** URL de téléchargement au build, pour les images optimisées (STRAPI_MEDIA_URL). */
+  buildSrc: string;
   width: number;
   height: number;
   /** Les SVG sont servis tels quels (pas de conversion). */

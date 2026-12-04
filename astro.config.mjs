@@ -74,6 +74,10 @@ export default defineConfig({
       // URL publique des médias (/uploads/…), si elle diffère de STRAPI_URL
       // (ex. build via le réseau Docker interne, médias servis en https)
       STRAPI_MEDIA_URL: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
+      // URL publique sous laquelle les visiteurs reçoivent les médias (/uploads/…),
+      // si elle diffère de l'URL de téléchargement au build (ex. CMS privé :
+      // médias copiés dans le site, servis par https://mathi3u.com/uploads/…)
+      STRAPI_PUBLIC_MEDIA_URL: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
     },
   },
 });

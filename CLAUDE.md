@@ -43,7 +43,8 @@ npm run mock:strapi                       # mock Strapi on http://127.0.0.1:1338
 `.env` (gitignored, template in `.env.exemple`), validated by the `astro:env` schema in `astro.config.mjs`, server context only:
 - `STRAPI_URL`: Strapi base URL used by the build
 - `STRAPI_TOKEN`: optional read-only API token
-- `STRAPI_MEDIA_URL`: optional public base URL for `/uploads/...` media, when it differs from `STRAPI_URL` (e.g. build through an internal Docker network)
+- `STRAPI_MEDIA_URL`: optional base URL the build downloads `/uploads/...` media from, when it differs from `STRAPI_URL`
+- `STRAPI_PUBLIC_MEDIA_URL`: optional base URL written into the HTML for media published as-is (SVG logos, `og:image`, JSON-LD, Markdown images), when visitors must not see the CMS URL. On the NAS VM (repo `infra-nas`) the CMS is private behind Cloudflare Access: the build reads Strapi on an internal Docker network, this is `https://mathi3u.com`, and the build copies the referenced `/uploads/` files into the site. `ImageData.src` is the public URL, `ImageData.buildSrc` the download URL used by `<Image>`/`getImage` for optimized images.
 
 **CORS** only matters for the Strapi admin now. Strapi's allowlist is built from `PUBLIC_URL` and `PUBLIC_FRONTEND_URL` in the CMS `.env` (`cms/config/middlewares.ts`).
 
