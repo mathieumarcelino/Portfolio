@@ -1,10 +1,14 @@
 // Client Strapi utilisé uniquement pendant le build (pages statiques).
 // Le token ne quitte jamais la machine de build.
-import { STRAPI_MEDIA_URL, STRAPI_TOKEN, STRAPI_URL } from 'astro:env/server';
+import { STRAPI_MEDIA_URL, STRAPI_PUBLIC_MEDIA_URL, STRAPI_TOKEN, STRAPI_URL } from 'astro:env/server';
 import type { ImageData, StrapiMedia } from './types';
 
 const API_URL = STRAPI_URL.replace(/\/$/, '');
+// Médias téléchargés par le build (images optimisées en WebP)
 const MEDIA_URL = (STRAPI_MEDIA_URL ?? STRAPI_URL).replace(/\/$/, '');
+// Médias publiés tels quels dans le HTML (SVG, og:image, JSON-LD, images du
+// Markdown) : par défaut la même URL que pour le build
+const PUBLIC_MEDIA_URL = (STRAPI_PUBLIC_MEDIA_URL ?? MEDIA_URL).replace(/\/$/, '');
 const TIMEOUT_MS = 15_000;
 
 type Params = Record<string, string | string[]>;
@@ -53,10 +57,14 @@ export async function fetchStrapi<T>(path: string, params: Params = {}): Promise
   return (json && typeof json === 'object' && 'data' in json ? json.data : json) as T;
 }
 
+function absoluteMediaUrl(base: string, url: string): string {
+  return /^https?:\/\//.test(url) ? url : `${base}${url}`;
+}
+
 /** Transforme un chemin de média Strapi (/uploads/…) en URL absolue publique. */
 export function resolveMediaUrl(url: string | null | undefined): string | null {
   if (!url) return null;
-  return /^https?:\/\//.test(url) ? url : `${MEDIA_URL}${url}`;
+  return absoluteMediaUrl(PUBLIC_MEDIA_URL, url);
 }
 
 /** Média Strapi -> image avec URL absolue et dimensions (null si absent). */
@@ -66,5 +74,11 @@ export function resolveImage(media: StrapiMedia | null | undefined): ImageData |
   const isSvg = media.mime === 'image/svg+xml' || /\.svg(\?|$)/i.test(media.url);
   // Strapi fournit toujours les dimensions des images matricielles ; valeur
   // carrée par défaut pour un SVG sans dimensions.
-  return { src, width: media.width ?? 100, height: media.height ?? 100, isSvg };
+  return {
+    src,
+    buildSrc: absoluteMediaUrl(MEDIA_URL, media.url),
+    width: media.width ?? 100,
+    height: media.height ?? 100,
+    isSvg,
+  };
 }

@@ -24,8 +24,8 @@ const markdown = new Marked({
     if ((token.type === 'link' || token.type === 'image') && !SAFE_URL.test(token.href.trim())) {
       token.href = '#';
     }
-    // Image insérée depuis la médiathèque Strapi (/uploads/…) : servie par
-    // Strapi, pas par le site
+    // Image insérée depuis la médiathèque Strapi (/uploads/…) : publiée telle
+    // quelle, à l'URL publique des médias (Strapi, ou le site si le CMS est privé)
     if (token.type === 'image' && token.href.startsWith('/uploads/')) {
       token.href = resolveMediaUrl(token.href) ?? token.href;
     }

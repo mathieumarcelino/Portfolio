@@ -81,8 +81,14 @@ describe('getPageData (fr)', () => {
 
   it('rend les URL de médias absolues avec STRAPI_MEDIA_URL', async () => {
     const { profile, experiences } = await frPage();
-    expect(profile.image).toEqual({ src: 'https://media.test/uploads/avatar.png', width: 400, height: 400, isSvg: false });
-    expect(experiences[0].logo).toMatchObject({ src: 'https://media.test/uploads/acme.svg', isSvg: true });
+    expect(profile.image).toEqual({
+      src: 'https://site.test/uploads/avatar.png',
+      buildSrc: 'https://media.test/uploads/avatar.png',
+      width: 400,
+      height: 400,
+      isSvg: false,
+    });
+    expect(experiences[0].logo).toMatchObject({ src: 'https://site.test/uploads/acme.svg', isSvg: true });
   });
 
   it('met en forme les expériences et formations', async () => {
@@ -144,11 +150,23 @@ describe('pages projet', () => {
     const { projects } = await frPage();
     expect(projects[0].contentHtml).toContain('<h2>Le projet</h2>');
     expect(projects[0].gallery).toEqual([
-      { src: 'https://media.test/uploads/alpha.png', width: 1200, height: 675, isSvg: false },
-      { src: 'https://media.test/uploads/alpha-mobile.png', width: 450, height: 800, isSvg: false },
+      { src: 'https://site.test/uploads/alpha.png', buildSrc: 'https://media.test/uploads/alpha.png', width: 1200, height: 675, isSvg: false },
+      {
+        src: 'https://site.test/uploads/alpha-mobile.png',
+        buildSrc: 'https://media.test/uploads/alpha-mobile.png',
+        width: 450,
+        height: 800,
+        isSvg: false,
+      },
     ]);
-    expect(projects[0].demo).toEqual({ src: 'https://media.test/uploads/alpha-mobile.png', width: 450, height: 800, isSvg: false });
-    expect(projects[0].logo).toMatchObject({ src: 'https://media.test/uploads/acme.svg', isSvg: true });
+    expect(projects[0].demo).toEqual({
+      src: 'https://site.test/uploads/alpha-mobile.png',
+      buildSrc: 'https://media.test/uploads/alpha-mobile.png',
+      width: 450,
+      height: 800,
+      isSvg: false,
+    });
+    expect(projects[0].logo).toMatchObject({ src: 'https://site.test/uploads/acme.svg', isSvg: true });
     expect(projects[1]).toMatchObject({ contentHtml: '', gallery: [], logo: null, demo: null, href: null, linkLabel: null, inProgress: false });
     expect(projects[0].inProgress).toBe(true);
   });

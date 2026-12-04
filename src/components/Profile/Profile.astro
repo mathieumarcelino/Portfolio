@@ -33,7 +33,7 @@ const avatarVars = `--disc:${DISC}px;--ring:${RING}px;--ring-offset:${RING_OFFSE
 const avatarWidth = profile.image ? Math.round((AVATAR_HEIGHT * profile.image.width) / profile.image.height) : 0;
 const ringMask =
   profile.image && !profile.image.isSvg
-    ? await getImage({ src: profile.image.src, width: avatarWidth, height: AVATAR_HEIGHT, format: 'webp' })
+    ? await getImage({ src: profile.image.buildSrc, width: avatarWidth, height: AVATAR_HEIGHT, format: 'webp' })
     : null;
 ---
 

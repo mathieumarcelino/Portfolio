@@ -36,7 +36,7 @@ describe('renderMarkdown', () => {
 
   it('sert les images de la médiathèque depuis Strapi, chargées à la demande', async () => {
     const html = await renderMarkdown('![Écran <b>principal</b>](/uploads/ecran.png)');
-    expect(html).toContain('src="https://media.test/uploads/ecran.png"');
+    expect(html).toContain('src="https://site.test/uploads/ecran.png"');
     expect(html).toContain('loading="lazy"');
     expect(html).not.toContain('<b>');
   });

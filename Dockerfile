@@ -1,15 +1,23 @@
 # syntax=docker/dockerfile:1
-# --- Étape 1 : génération du site statique (Astro) ---
-FROM node:22-alpine AS build
+# --- Étape 1 : sources et dépendances, sans build ---
+# Utilisée seule (target « source ») comme image de build lancée à la demande
+# sur un réseau interne, quand Strapi n'est pas joignable pendant
+# « docker build » (CMS privé, voir le dépôt infra-nas).
+FROM node:22-alpine AS source
 
 WORKDIR /app
+RUN chown node:node /app
+USER node
 
 # Dépendances d'abord : cette couche reste en cache tant que
 # package.json et package-lock.json ne changent pas.
-COPY package.json package-lock.json ./
+COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
-COPY . .
+COPY --chown=node:node . .
+
+# --- Étape 2 : génération du site statique (Astro) ---
+FROM source AS build
 
 # Variables lues par Astro au moment du build pour interroger Strapi.
 # Fournies par docker-compose.yml ; ni le site généré ni l'image finale
@@ -30,7 +38,7 @@ ARG CACHE_BUST
 RUN --mount=type=secret,id=strapi_token,env=STRAPI_TOKEN \
     npm run build
 
-# --- Étape 2 : service des fichiers statiques ---
+# --- Étape 3 : service des fichiers statiques ---
 FROM nginx:stable-alpine
 
 COPY --from=build /app/dist /usr/share/nginx/html
