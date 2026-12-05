@@ -5,7 +5,7 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Server =>
   port: env.int('PORT', 1337),
   // URL publique du CMS — utilisée pour les liens absolus générés par Strapi
   url: env('PUBLIC_URL', ''),
-  // Activer la confiance des headers X-Forwarded-* envoyés par Nginx Proxy Manager
+  // Faire confiance aux en-têtes X-Forwarded-* d'un reverse proxy (IS_PROXIED)
   proxy: env.bool('IS_PROXIED', false),
   app: {
     keys: env.array('APP_KEYS'),

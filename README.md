@@ -1,41 +1,67 @@
-# Portfolio
+# [👋 Portfolio](https://mathi3u.com/)
 
-[![CI](https://github.com/mathieumarcelino/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/mathieumarcelino/Portfolio/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/Version-0.1.0-blueviolet)
+![Langage](https://img.shields.io/badge/Langage-TypeScript-1d50de)
+![Framework](https://img.shields.io/badge/Framework-Astro-fa8925)
+![CMS](https://img.shields.io/badge/CMS-Strapi-4945ff)
+![Taille](https://img.shields.io/badge/Taille-3Mo-f12222)
+![Open Source](https://badges.frapsoft.com/os/v2/open-source.svg?v=103)
 
-Code source de [mathi3u.com](https://mathi3u.com/) : un site statique généré avec [Astro](https://astro.build/), dont le contenu vient d'un CMS [Strapi](https://strapi.io/) interrogé uniquement au moment du build.
+Mon portfolio de développeur : un site statique généré avec Astro, dont tout le contenu
+(profil, expériences, projets, traductions) vient d'un CMS Strapi interrogé uniquement au build.
 
-- HTML complet dès le premier octet, une page par langue, presque sans JavaScript
-- thème clair / sombre, accessibilité WCAG 2.2 AA (contrôlée par axe), SEO (meta par langue, hreflang, JSON-LD, sitemap)
-- site reconstruit automatiquement à chaque publication dans Strapi (webhook)
+Le projet est accessible en ligne sur **[mathi3u.com](https://mathi3u.com/)**.
 
-## Développement
+<p align="center">
+	<img src="resources/misc/thumbnail.png" width="750">
+</p>
 
-Node ≥ 22.23.4 est requis (`nvm use` lit le fichier `.nvmrc`).
+## 📋 Sommaire
 
-```bash
-npm ci
-cp .env.exemple .env   # renseigner STRAPI_URL (et STRAPI_TOKEN, en lecture seule)
-npm run dev            # http://localhost:4321
+* **[📋 Sommaire](#-sommaire)**
+* **[🛠️ Installation](#%EF%B8%8F-installation)**
+	* [📦 Dépendances](#-dépendances)
+	* [🚀 Lancement](#-lancement)
+* **[🙏 Crédits](#-crédits)**
+
+## 🛠️ Installation
+
+### 📦 Dépendances
+
+Node ≥ 22.23.4 (lu dans `.nvmrc` par `nvm use`), puis les dépendances du site et du CMS
+
+```console
+$ nvm use
+$ npm ci
+$ cd cms && npm ci
 ```
 
-Sans accès à un Strapi, le site peut être construit à partir de données fictives :
+### 🚀 Lancement
 
-```bash
-npm run build:fixtures && npm run preview
+Lancer le CMS Strapi (dossier `cms/`), puis créer un compte admin et un jeton API sur
+**[http://localhost:1337/admin](http://localhost:1337/admin)**
+
+```console
+$ cd cms && cp .env.example .env
+$ npm run develop
 ```
 
-## Qualité
+Lancer le site, après avoir renseigné le jeton (`STRAPI_TOKEN`) dans `.env`
 
-```bash
-npm run lint && npm run check   # ESLint, types
-npm test                        # tests unitaires (Vitest)
-npm run build:fixtures          # build sur données fictives (faux Strapi)
-npm run test:e2e                # bout en bout : Playwright + axe
-npm run test:lighthouse         # seuils Lighthouse
+```console
+$ cp .env.exemple .env
+$ npm run dev
 ```
 
-La CI GitHub Actions exécute l'ensemble sur chaque pull request, sans secret, ainsi que le build de l'image Docker et des contrôles nginx.
+Le site est alors accessible sur **[http://localhost:4321](http://localhost:4321)**.
 
-## Déploiement
+Sans CMS, le site peut être construit à partir de données fictives, et testé
 
-Image Docker (build Astro, puis nginx) et rebuild automatique à la publication Strapi : voir [deploy/README.md](deploy/README.md).
+```console
+$ npm run build:fixtures && npm run preview
+$ npm run lint && npm run check && npm test
+```
+
+## 🙏 Crédits
+
+* [**Mathieu Marcelino**](https://github.com/mathieumarcelino) — créateur du projet.
