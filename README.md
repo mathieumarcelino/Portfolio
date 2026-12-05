@@ -1,6 +1,5 @@
-# [👋 Portfolio](https://mathi3u.com/)
+# Portfolio
 
-![Version](https://img.shields.io/badge/Version-0.1.0-blueviolet)
 ![Langage](https://img.shields.io/badge/Langage-TypeScript-1d50de)
 ![Framework](https://img.shields.io/badge/Framework-Astro-fa8925)
 ![CMS](https://img.shields.io/badge/CMS-Strapi-4945ff)
