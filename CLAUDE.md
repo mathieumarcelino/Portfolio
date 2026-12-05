@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Personal portfolio (deployed at https://mathi3u.com), built with **Astro** as a fully static site. All content (profile, links, experiences, educations, projects, UI translations, locales) comes from a **Strapi 5 CMS** that lives in this repo, in `cms/` (imported from the former PortfolioCMS repo with its history). It is an independent Node project: its own `package.json`, lockfile, `tsconfig.json` and `.gitignore`; the site's ESLint, `astro check` and Docker context ignore it. Run it with `cd cms && npm ci && npm run develop` (port 1337). Its Docker image is built by GitHub Actions (`.github/workflows/cms-image.yml`: build + start-up test on PRs touching `cms/`, then push to `ghcr.io/mathieumarcelino/portfolio-cms` with `latest` and `sha-<commit>` tags on main), because the 2 GB VPS cannot compile the Strapi admin.
+Personal portfolio (deployed at https://mathi3u.com), built with **Astro** as a fully static site. All content (profile, links, experiences, educations, projects, UI translations, locales) comes from a **Strapi 5 CMS** that lives in this repo, in `cms/` (imported from the former PortfolioCMS repo with its history). It is an independent Node project: its own `package.json`, lockfile, `tsconfig.json` and `.gitignore`; the site's ESLint, `astro check` and Docker context ignore it. Run it with `cd cms && npm ci && npm run develop` (port 1337).
 
 **Content types are code** (`cms/src/api/*/content-types/*/schema.json`): Strapi creates tables and columns on start-up, but never migrates data. Renaming or moving a field creates an empty one and loses the old values, so restructuring content needs a migration script or manual re-entry, and a database backup first.
 
@@ -36,7 +36,7 @@ npm run mock:strapi                       # mock Strapi on http://127.0.0.1:1338
 - **Fixtures**: `test/fixtures/strapi-data.mjs` is fake Strapi data covering the tricky cases (raw HTML in Markdown, project without URL, SVG logo, current job, yearly education, partially translated locale). `test/mock-strapi.mjs` serves it, plus `test/fixtures/uploads/`. `build:fixtures` reuses a mock that is already running (in CI it stays up during the tests, to serve SVG logos).
 - **E2E** (`test/e2e/`, desktop 1440px and Pixel 7): axe in light and dark themes, **clickable-surface test** (every interactive element must receive clicks over its whole area; it catches invisible overlaps), theme toggle, navigation, 404, SEO. Use real mouse coordinates (`page.mouse.click`) to click through the stretched link of project cards. Astro 7 `astro preview` uses a lock file, hence `--ignore-lock` in `playwright.config.ts`.
 - **Lighthouse CI** (`lighthouserc.json`): mobile, 3 runs, median; fails under perf 90, accessibility 100, SEO 100, best practices 95. Under WSL it needs `CHROME_PATH` (e.g. Playwright's Chromium) and leaves `C:\...lighthouse.*` folders (gitignored).
-- **CI** (`.github/workflows/ci.yml`, on PRs to main and pushes to main), no secret: job `qualite` (lint, check, unit tests, shellcheck of `deploy/webhook/*.sh`) and job `site` (mock Strapi, `build:fixtures`, e2e, Lighthouse, Docker image build, then nginx checks: pages, 404, gzip, cache headers, `nginx -t`).
+- **CI** (`.github/workflows/ci.yml`, on PRs to main and pushes to main), no secret: job `qualite` (lint, check, unit tests) and job `site` (mock Strapi, `build:fixtures`, e2e, Lighthouse).
 
 ## Environment
 
@@ -44,7 +44,7 @@ npm run mock:strapi                       # mock Strapi on http://127.0.0.1:1338
 - `STRAPI_URL`: Strapi base URL used by the build
 - `STRAPI_TOKEN`: optional read-only API token
 - `STRAPI_MEDIA_URL`: optional base URL the build downloads `/uploads/...` media from, when it differs from `STRAPI_URL`
-- `STRAPI_PUBLIC_MEDIA_URL`: optional base URL written into the HTML for media published as-is (SVG logos, `og:image`, JSON-LD, Markdown images), when visitors must not see the CMS URL. On the NAS VM (repo `infra-nas`) the CMS is private behind Cloudflare Access: the build reads Strapi on an internal Docker network, this is `https://mathi3u.com`, and the build copies the referenced `/uploads/` files into the site. `ImageData.src` is the public URL, `ImageData.buildSrc` the download URL used by `<Image>`/`getImage` for optimized images.
+- `STRAPI_PUBLIC_MEDIA_URL`: optional base URL written into the HTML for media published as-is (SVG logos, `og:image`, JSON-LD, Markdown images), when visitors must not see the CMS URL (e.g. a private CMS whose referenced `/uploads/` files are copied into the site). `ImageData.src` is the public URL, `ImageData.buildSrc` the download URL used by `<Image>`/`getImage` for optimized images.
 
 **CORS** only matters for the Strapi admin now. Strapi's allowlist is built from `PUBLIC_URL` and `PUBLIC_FRONTEND_URL` in the CMS `.env` (`cms/config/middlewares.ts`).
 
@@ -77,11 +77,4 @@ Accessibility conventions (WCAG 2.2 AA, checked with axe-core):
 
 ## Deployment
 
-Everything runs on the VPS from **one checkout** (`~/Portfolio`), **one `docker-compose.yml`** (project name pinned to `portfolio`, external `proxy` network shared with Nginx Proxy Manager) and **one command**, `./deploy/deploy.sh`. Services:
-- `cms` (container `portfolio-cms`): image `ghcr.io/mathieumarcelino/portfolio-cms:${CMS_IMAGE_TAG:-latest}`, secrets from `cms/.env`. Its data lives in **pre-existing external volumes**, reused by exact name (`portfoliocms_sqlite_data`, `portfoliocms_uploads_data`, created by the former Compose project `portfoliocms` run from `/root/PortfolioCMS` on the VPS; overridable with `CMS_DB_VOLUME` / `CMS_UPLOADS_VOLUME`). Never make them non-external or rename them: Strapi would start on an empty database.
-- `portfolio-app`: `Dockerfile` (multi-stage): `npm ci && npm run build` with `STRAPI_URL` as a build arg and `STRAPI_TOKEN` as a **BuildKit secret**, then `dist/` served by `nginx.conf`. A `CACHE_BUST` build arg sits right before `npm run build`: content comes from Strapi, not from the repo, so without a changing value BuildKit would reuse the cached build and republish stale content. nginx serves `/_astro/` (hashed) as immutable, and all HTML as `no-cache`.
-- `portfolio-webhook` (`deploy/webhook/`): receives the Strapi publish webhook (`X-Webhook-Secret` header). It publishes no host port: Nginx Proxy Manager exposes it at `https://mathi3u.com/hooks/rebuild`, because Strapi refuses webhook URLs that resolve to private IPs in production. Through the mounted Docker socket it runs `docker compose build portfolio-app && up -d --no-deps portfolio-app` (never touches `cms`), debouncing bursts with a lock. It never runs `git pull`: code deploys stay manual. A monthly root cron (`docker exec portfolio-webhook /usr/local/bin/trigger.sh`, see `deploy/README.md`) rebuilds the site so the duration of a current job, computed at build time by `formatDuration()` (`src/lib/i18n.ts`), keeps moving.
-
-`deploy/deploy.sh` (shared helpers in `deploy/lib.sh`): checks (`.env`, `cms/.env`, `proxy` network, CMS volumes present, with no implicit creation unless `--init`) → **backup** of the SQLite database (hot, consistent copy through better-sqlite3's backup API inside the CMS container) and of the uploads into `backups/` (gitignored, 14 kept) → `git pull` → refuses to continue if `portfolio-cms` still belongs to another Compose project → `docker compose pull cms && up -d cms` → waits for `healthy` → rebuilds site and webhook with `CACHE_BUST` → prunes dangling images. `deploy/restore-cms.sh <backup>` restores a database backup (confirmation, safety backup first, removes the stale `-wal`/`-shm` journals). These scripts were tested end to end in a local sandbox reproducing the old layout.
-
-Setup and operations: `deploy/README.md`.
+This repo is for **local development only**: no deployment scripts, production Dockerfiles or server configuration live here.

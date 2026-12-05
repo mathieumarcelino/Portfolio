@@ -45,11 +45,8 @@ jobs:
       - name: Tests unitaires (Vitest)
         run: npm test
 
-      - name: Scripts de déploiement (shellcheck)
-        run: shellcheck -s sh deploy/webhook/*.sh && shellcheck -x deploy/*.sh
-
   site:
-    name: Build, bout en bout, Lighthouse, Docker
+    name: Build, bout en bout, Lighthouse
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -63,7 +60,7 @@ jobs:
       - run: npm ci
 
       # Le faux Strapi reste actif pendant tous les tests : il sert aussi les
-      # logos SVG, chargés depuis le domaine du CMS comme en prod.
+      # logos SVG, chargés depuis l'URL des médias du CMS.
       - name: Démarrer le faux Strapi
         run: |
           node test/mock-strapi.mjs &
@@ -80,28 +77,6 @@ jobs:
 
       - name: Lighthouse CI
         run: npm run test:lighthouse
-
-      - name: Image Docker (build sur données fictives)
-        env:
-          STRAPI_TOKEN: inutilise
-        run: >
-          docker build --network host
-          --secret id=strapi_token,env=STRAPI_TOKEN
-          --build-arg STRAPI_URL=http://127.0.0.1:1338
-          --build-arg CACHE_BUST=${{ github.run_id }}
-          -t portfolio-ci .
-
-      - name: "Image Docker (nginx : pages, compression, 404, cache)"
-        run: |
-          docker run -d --name portfolio-ci -p 8080:80 portfolio-ci
-          for _ in $(seq 1 20); do curl -sf -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
-          check() { echo "$1 -> $2"; [ "$1" = "$2" ] || exit 1; }
-          check "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" 200
-          check "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/en/)" 200
-          check "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/page-inconnue)" 404
-          check "$(curl -s -H 'Accept-Encoding: gzip' -o /dev/null -D - http://127.0.0.1:8080/ | tr -d '\r' | grep -i '^content-encoding:' | cut -d' ' -f2)" gzip
-          check "$(curl -s -o /dev/null -D - http://127.0.0.1:8080/ | tr -d '\r' | grep -i '^cache-control:' | cut -d' ' -f2-)" no-cache
-          docker exec portfolio-ci nginx -t
 
       - name: Rapports en cas d'échec
         if: failure()

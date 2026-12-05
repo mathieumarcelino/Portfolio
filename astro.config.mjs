@@ -5,7 +5,7 @@ import { defineConfig, envField, fontProviders } from 'astro/config';
 import { loadEnv } from 'vite';
 
 // Domaine des médias Strapi : seules les images de ce domaine sont
-// téléchargées et optimisées au build (.env en local, args Docker en prod).
+// téléchargées et optimisées au build (variables du fichier .env).
 const env = { ...loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), ''), ...process.env };
 const mediaUrl = new URL(env.STRAPI_MEDIA_URL || env.STRAPI_URL || 'http://localhost:1337');
 
@@ -71,12 +71,10 @@ export default defineConfig({
       STRAPI_URL: envField.string({ context: 'server', access: 'secret', url: true }),
       // Token API en lecture seule (optionnel si le rôle Public a les droits)
       STRAPI_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // URL publique des médias (/uploads/…), si elle diffère de STRAPI_URL
-      // (ex. build via le réseau Docker interne, médias servis en https)
+      // URL d'où le build télécharge les médias (/uploads/…), si elle diffère de STRAPI_URL
       STRAPI_MEDIA_URL: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
-      // URL publique sous laquelle les visiteurs reçoivent les médias (/uploads/…),
-      // si elle diffère de l'URL de téléchargement au build (ex. CMS privé :
-      // médias copiés dans le site, servis par https://mathi3u.com/uploads/…)
+      // URL des médias publiés tels quels dans le HTML (SVG, og:image, JSON-LD,
+      // Markdown), si elle diffère de STRAPI_MEDIA_URL (ex. médias copiés dans le site)
       STRAPI_PUBLIC_MEDIA_URL: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
     },
   },
