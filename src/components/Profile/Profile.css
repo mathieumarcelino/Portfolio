@@ -480,6 +480,21 @@
     .profile-avatar {
         --disc: 140px;
     }
+
+    /* Réseaux : les boutons d'une ligne se partagent toute la largeur de la
+       tuile, à parts égales (--per-row par ligne, comme au-dessus) */
+    .profile-socials-list {
+        max-width: none;
+        margin: 0;
+    }
+
+    .profile-socials-list > li {
+        flex: 0 0 calc((100% - (var(--per-row) - 1) * 6px) / var(--per-row));
+    }
+
+    .profile-social {
+        width: 100%;
+    }
 }
 
 /* Réduire les animations : tout est affiché d'emblée, sans mouvement */
