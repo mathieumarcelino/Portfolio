@@ -93,7 +93,13 @@ export interface ImageData {
   isSvg: boolean;
 }
 
-export type Translator = (key: string) => string;
+/** t(clé) : traduction Strapi, ou la clé elle-même si elle manque.
+ *  t.has(clé) : vrai si la clé a une traduction non vide (sert à masquer un
+ *  titre de section non traduit plutôt que d'afficher la clé). */
+export interface Translator {
+  (key: string): string;
+  has(key: string): boolean;
+}
 
 export interface LocaleData {
   code: string;

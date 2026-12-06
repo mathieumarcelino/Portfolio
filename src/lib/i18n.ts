@@ -15,7 +15,9 @@ export function toLocales(raw: StrapiLocale[]): LocaleData[] {
 /** Traductions d'interface Strapi : la clé sert de texte si elle n'est pas traduite. */
 export function createTranslator(translations: StrapiTranslation[]): Translator {
   const map = new Map(translations.map(({ key, value }) => [key, value]));
-  return (key) => map.get(key) ?? key;
+  const t = ((key: string) => map.get(key) ?? key) as Translator;
+  t.has = (key) => Boolean(map.get(key)?.trim());
+  return t;
 }
 
 /** "2019-10-01" -> "Oct. 2019" (fr), "Oct 2019" (en), ou "2019" si isYearly. */

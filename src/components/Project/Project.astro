@@ -16,12 +16,21 @@ interface Props {
 }
 
 const { projects, t } = Astro.props;
+
+// Titre de section seulement s'il est traduit dans Strapi ; sinon, pas de
+// titre et les noms de projets passent en h2 (pas de saut h1 -> h3).
+const hasTitle = t.has('Projects');
+const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 
 <section class="b-1" id="projets">
-  <div class="cont-title">
-    <h2 class="text-1">{t('Projects')}</h2>
-  </div>
+  {
+    hasTitle && (
+      <div class="cont-title">
+        <h2 class="text-1">{t('Projects')}</h2>
+      </div>
+    )
+  }
   <ul class="project-item-cont">
     {
       projects.map((project) => (
@@ -43,11 +52,11 @@ const { projects, t } = Astro.props;
           <div class="project-text-cont">
             <div class="project-top">
               {/* Lien étiré : toute la carte mène à la page du projet */}
-              <h3 class="text-2 project-name">
+              <ItemHeading class="text-2 project-name">
                 <a class="project-card-link" href={project.path}>
                   {project.name}
                 </a>
-              </h3>
+              </ItemHeading>
               {project.inProgress ? (
                 <StatusBadge label={t('In progress')} pulse class="project-status" />
               ) : (

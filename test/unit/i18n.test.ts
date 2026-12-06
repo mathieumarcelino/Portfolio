@@ -32,6 +32,16 @@ describe('createTranslator', () => {
   it('retombe sur la clé elle-même si elle n’est pas traduite', () => {
     expect(t('Education')).toBe('Education');
   });
+
+  it('has() dit si une clé a une traduction non vide', () => {
+    const t2 = createTranslator([
+      { key: 'Projects', value: 'Projets' },
+      { key: 'Skills', value: '  ' },
+    ]);
+    expect(t2.has('Projects')).toBe(true);
+    expect(t2.has('Skills')).toBe(false);
+    expect(t2.has('Education')).toBe(false);
+  });
 });
 
 describe('formatDate', () => {

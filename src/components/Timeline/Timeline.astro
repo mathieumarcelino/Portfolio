@@ -14,12 +14,22 @@ interface Props {
 // Le type est passé explicitement : l'ancienne version le déduisait du
 // premier élément et affichait « Education » pour une liste vide.
 const { type, items, t } = Astro.props;
+
+// Titre de section seulement s'il est traduit dans Strapi ; sinon, pas de
+// titre et les entrées passent en h2 (pas de saut h1 -> h3).
+const titleKey = type === 'experience' ? 'Experiences' : 'Education';
+const hasTitle = t.has(titleKey);
+const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 
 <section class="b-2">
-  <div class="cont-title">
-    <h2 class="text-1">{t(type === 'experience' ? 'Experiences' : 'Education')}</h2>
-  </div>
+  {
+    hasTitle && (
+      <div class="cont-title">
+        <h2 class="text-1">{t(titleKey)}</h2>
+      </div>
+    )
+  }
   <div class="timeline-item-cont">
     {
       items.map((item) => (
@@ -42,7 +52,7 @@ const { type, items, t } = Astro.props;
             </div>
           </div>
           <div class="timeline-text-cont">
-            <h3 class="text-2 spacer-1">
+            <ItemHeading class="text-2 spacer-1">
               {item.name}
               {item.place && (
                 <Fragment>
@@ -58,7 +68,7 @@ const { type, items, t } = Astro.props;
                   )}
                 </Fragment>
               )}
-            </h3>
+            </ItemHeading>
             {/* Texte continu : « période ● durée ● détail ». Le détail revient à la
                 ligne ; période et durée restent chacune d'un bloc avec le
                 séparateur qui les suit. */}

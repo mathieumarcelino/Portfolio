@@ -16,14 +16,25 @@ interface Props {
 }
 
 const { groups, t } = Astro.props;
+
+// Titre de section seulement s'il est traduit dans Strapi ; sinon, pas de
+// titre (onglets sans nom de groupe) et les domaines passent en h2.
+const hasTitle = t.has('Skills');
+const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 
 <section class="b-2 skills" data-skills>
-  <div class="cont-title">
-    <h2 class="text-1" id="skills-title">{t('Skills')}</h2>
-  </div>
+  {
+    hasTitle && (
+      <div class="cont-title">
+        <h2 class="text-1" id="skills-title">
+          {t('Skills')}
+        </h2>
+      </div>
+    )
+  }
   <div class="skills-layout">
-    <div class="skills-tabs" role="tablist" aria-labelledby="skills-title" hidden>
+    <div class="skills-tabs" role="tablist" aria-labelledby={hasTitle ? 'skills-title' : undefined} hidden>
       {
         groups.map((group, i) => (
           <button
@@ -44,7 +55,7 @@ const { groups, t } = Astro.props;
       {
         groups.map((group, i) => (
           <div class="skills-panel" id={`skills-panel-${i}`}>
-            <h3 class="skills-panel-title text-3">{group.name}</h3>
+            <ItemHeading class="skills-panel-title text-3">{group.name}</ItemHeading>
             <ul class="skill-tiles">
               {group.skills.map((skill) => (
                 <li class="skill-tile" style={{ '--tech': skill.color }}>

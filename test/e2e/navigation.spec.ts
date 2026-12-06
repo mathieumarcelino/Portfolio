@@ -161,6 +161,19 @@ test('contact : écrire, et télécharger le CV seulement si son adresse est ren
   await expect(page.locator('.profile-contact').getByRole('link')).toHaveCount(1);
 });
 
+test('titre de section non traduit dans Strapi : masqué, et les éléments passent en h2', async ({ page }) => {
+  // Français : titres traduits, éléments en h3
+  await page.goto('/');
+  await expect(page.locator('.cont-title h2')).toHaveText(['Projets', 'Expériences', 'Formations', 'Compétences']);
+  await expect(page.getByRole('heading', { level: 3, name: 'Projet Alpha' })).toBeVisible();
+  // Anglais (données partiellement traduites) : aucun titre affiché, pas la clé brute
+  await page.goto('/en/');
+  await expect(page.locator('.cont-title')).toHaveCount(0);
+  await expect(page.getByText('Projects', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: 'Project Alpha' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(0);
+});
+
 test('Expériences et Formations compactes : plus de liste de réalisations', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.timeline-item li')).toHaveCount(0);
