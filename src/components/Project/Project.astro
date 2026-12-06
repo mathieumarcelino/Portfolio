@@ -23,7 +23,7 @@ const hasTitle = t.has('Projects');
 const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 
-<section class="b-1" id="projets">
+<section class="b-1 project-section" id="projets">
   {
     hasTitle && (
       <div class="cont-title">
@@ -33,8 +33,8 @@ const ItemHeading = hasTitle ? 'h3' : 'h2';
   }
   <ul class="project-item-cont">
     {
-      projects.map((project) => (
-        <li class="project-item">
+      projects.map((project, i) => (
+        <li class="project-item" style={`--i:${i}`}>
           <div class="project-image-cont">
             {project.image ? (
               <StrapiImage

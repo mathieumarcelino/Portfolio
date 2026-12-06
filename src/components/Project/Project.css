@@ -17,6 +17,30 @@
     margin: 0;
 }
 
+/* Arrivée sur le site : la box Projets apparaît brièvement (fondu et
+   petite montée), juste avant ses cartes */
+.project-section{
+    animation: project-section-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards;
+}
+
+@keyframes project-section-in{
+    from{ opacity: 0; transform: translateY(12px); }
+}
+
+/* Arrivée sur le site : comme les tuiles de l'en-tête, les cartes
+   apparaissent l'une après l'autre (--i : rang de la carte, posé par
+   Project.astro), pendant la frappe du nom. fill-mode backwards : l'état
+   de départ s'applique pendant le délai, puis l'animation ne retient plus
+   rien, ce qui laisse le transform du survol fonctionner. */
+.project-item{
+    animation: project-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(450ms + min(var(--i, 0), 8) * 90ms);
+}
+
+@keyframes project-in{
+    from{ opacity: 0; transform: translateY(20px) scale(0.97); }
+}
+
 .project-item{
     display: flex;
     flex-direction: column;
@@ -166,8 +190,14 @@
     }
 }
 
-/* Réduire les animations : plus de mouvement ni de zoom, le fond change seul */
+/* Réduire les animations : ni arrivée, ni mouvement, ni zoom ; le fond
+   change seul au survol */
 @media (prefers-reduced-motion: reduce){
+    .project-section,
+    .project-item{
+        animation: none;
+    }
+
     .project-item,
     .project-image,
     .project-arrow{
