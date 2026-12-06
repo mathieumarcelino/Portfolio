@@ -25,7 +25,7 @@ const hasTitle = t.has(titleKey);
 const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 
-<section class="b-2">
+<section class={`b-2 timeline timeline--${type}`}>
   {
     hasTitle && (
       <div class="cont-title">
@@ -35,8 +35,8 @@ const ItemHeading = hasTitle ? 'h3' : 'h2';
   }
   <ul class="timeline-list">
     {
-      items.map((item) => (
-        <li class="timeline-row">
+      items.map((item, i) => (
+        <li class="timeline-row" style={`--i:${i}`}>
           <span class="timeline-logo">
             {item.logo ? (
               <StrapiImage

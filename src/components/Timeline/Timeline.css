@@ -1,3 +1,19 @@
+/* Arrivée, juste après la box Projets : la box Expériences, puis Formation,
+   puis leurs lignes une à une (même mouvement que les cartes de projet).
+   « backwards » : l'état de départ s'applique pendant le délai. */
+.timeline {
+    --box-delay: 600ms;
+    animation: timeline-box-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--box-delay) backwards;
+}
+
+.timeline--education {
+    --box-delay: 720ms;
+}
+
+@keyframes timeline-box-in {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
 .timeline-list {
     display: grid;
     gap: var(--space-1);
@@ -19,6 +35,12 @@
     padding: 10px 14px;
     border-radius: var(--radius-md);
     background: var(--color-bg);
+    animation: timeline-row-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--box-delay) + 150ms + min(var(--i), 8) * 90ms);
+}
+
+@keyframes timeline-row-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
 }
 
 /* Logos : SVG clairs, pensés pour un fond sombre */
@@ -154,6 +176,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .timeline,
+    .timeline-row,
     .timeline-live::after {
         animation: none;
     }
