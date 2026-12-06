@@ -14,7 +14,10 @@ test('changement de langue par le menu', async ({ page }) => {
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Camille Martin');
+  // Nom tapé à la machine : un seul texte, lu d'un bloc
+  const h1 = page.getByRole('heading', { level: 1 });
+  await expect(h1).toHaveText('Camille Martin');
+  await expect(h1).toHaveAccessibleName('Camille Martin');
 });
 
 test('le menu de langue se ferme avec Échap et au clic extérieur', async ({ page }) => {

@@ -1,61 +1,289 @@
-/* En-tête en deux box (bento) : même largeur que les autres blocs, même
-   espace entre les box que la grille Expériences / Compétences (.el-2).
-   Côte à côte au-delà de 1024 px, l'une sous l'autre en dessous. */
-.profile-bento{
+/* En-tête de l'accueil en quatre tuiles (bento), sur 12 colonnes au-delà
+   de 1024 px : photo (4 colonnes, 2 rangées), présentation (8), contact (5)
+   et réseaux sociaux (3). Tuiles empilées sur tablette et mobile.
+   Animations CSS uniquement, coupées avec « réduire les animations » (fin
+   du fichier). Hors animation, rien n'est invisible : sans animation, tout
+   est affiché. */
+.profile {
+    --out: cubic-bezier(0.22, 1, 0.36, 1);
     width: min(100% - 2 * var(--page-gutter), var(--content-max));
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--space-4);
 }
 
-/* Box de gauche : identité, centrée */
-.profile-card{
+.profile-tile {
+    min-width: 0;
+    animation: profile-tile 0.8s var(--out) both;
+    animation-delay: calc(var(--i) * 110ms);
+}
+
+@keyframes profile-tile {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+}
+
+.profile-photo {
+    grid-column: span 4;
+    grid-row: span 2;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    /* Teinte violette nettement distincte du fond de page et du disque
+       (--color-bg) ; suit le thème comme les autres mélanges */
+    background: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
+}
+
+/* Fond « lampe à lave » : bulles violettes et grises, floues, qui montent
+   et redescendent lentement (--rise) en changeant de forme (--morph).
+   Valeurs posées par Profile.astro. */
+.profile-lava {
+    position: absolute;
+    inset: -10%;
+    z-index: -1;
+    filter: blur(18px);
+    /* Hauteur de référence (cqh) pour faire traverser toute la tuile */
+    container-type: size;
+}
+
+.profile-lava span {
+    position: absolute;
+    left: var(--x);
+    bottom: 0;
+    width: var(--size);
+    aspect-ratio: 1;
+    background: var(--c);
+    opacity: 0.6;
+    border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
+    animation:
+        profile-rise var(--rise) ease-in-out var(--delay) infinite alternate,
+        profile-morph var(--morph) ease-in-out var(--delay) infinite alternate;
+}
+
+/* Du bas de la tuile (bulle à moitié cachée) jusqu'en haut */
+@keyframes profile-rise {
+    from { transform: translateY(45%); }
+    to { transform: translateY(calc(-100cqh + 60%)); }
+}
+
+@keyframes profile-morph {
+    0% { border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; scale: 1 1; }
+    50% { border-radius: 60% 40% 35% 65% / 55% 62% 38% 45%; scale: 0.9 1.15; }
+    100% { border-radius: 35% 65% 50% 50% / 62% 38% 62% 38%; scale: 1.12 0.92; }
+}
+
+/* Avatar dans son disque (l'image est découpée pour lui : elle en dépasse
+   par le haut), entouré d'un anneau clair. --disc : diamètre du disque. */
+.profile-avatar {
+    --disc: 220px;
+    position: relative;
+    width: var(--disc);
+    height: var(--disc);
+}
+
+.profile-ring {
+    position: absolute;
+    inset: -10px;
+    border: 2px solid color-mix(in srgb, var(--color-surface) 75%, transparent);
+    border-radius: 50%;
+}
+
+.profile-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-bg);
+    box-shadow: var(--shadow-card-hover);
+}
+
+/* Mêmes proportions que l'avatar d'origine : 87/90 du disque, décalé de 13 % */
+.profile-image {
+    position: absolute;
+    left: 13%;
+    bottom: 0;
+    height: calc(var(--disc) * 87 / 90);
+    width: auto;
+    max-width: none;
+}
+
+.profile-intro {
+    grid-column: span 8;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.profile-job {
+    color: var(--color-link);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Nom tapé à la machine : chaque caractère apparaît à son tour (--t) ;
+   le curseur suit le dernier caractère tapé (pendant --s), puis clignote
+   sans fin après le dernier. Valeurs posées par Profile.astro. */
+.profile-name {
+    margin-top: 4px;
+    font-size: clamp(26px, 14px + 2vw, 40px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+}
+
+.profile-word {
+    white-space: nowrap;
+}
+
+/* pre-wrap : l'espace entre les mots est gardé (il est « tapé ») mais le
+   nom peut passer à la ligne à cet endroit */
+.profile-char,
+.profile-caret-start {
+    position: relative;
+    white-space: pre-wrap;
+}
+
+.profile-char {
+    /* Linéaire, pas step-end : une fin arrondie juste sous 100 % laisserait
+       le caractère invisible */
+    animation: profile-type 1ms linear var(--t) both;
+}
+
+@keyframes profile-type {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.profile-char::after,
+.profile-caret-start::after {
+    content: "";
+    position: absolute;
+    top: 0.1em;
+    bottom: 0.06em;
+    left: calc(100% + 3px);
+    width: 3px;
+    border-radius: 2px;
+    background: var(--color-primary);
+    opacity: 0;
+    animation: profile-caret var(--s) step-end var(--t, 0ms);
+}
+
+.profile-caret-start::after {
+    left: 0;
+}
+
+@keyframes profile-caret {
+    from, to { opacity: 1; }
+}
+
+.profile-char--last::after {
+    animation: profile-blink 1.06s step-end var(--t) infinite;
+}
+
+@keyframes profile-blink {
+    0% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+.profile-quote {
+    margin-top: var(--space-2);
+}
+
+/* Surligneur qui se dessine sous les mots en gras, après la frappe du nom */
+.profile-quote strong {
+    background: linear-gradient(var(--color-primary-soft), var(--color-primary-soft)) no-repeat 0 88% / 100% 45%;
+    animation: profile-marker 0.9s var(--out) var(--marker-delay, 1.3s) both;
+}
+
+@keyframes profile-marker {
+    from { background-size: 0% 45%; }
+}
+
+.profile-contact {
+    grid-column: span 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.profile-email {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    color: var(--color-text);
+    font-size: clamp(17px, 13px + 0.6vw, 22px);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.profile-email-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-email svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--color-link);
+    transition: transform 0.25s var(--out);
+}
+
+.profile-email:hover {
+    color: var(--color-link);
+}
+
+.profile-email:hover svg {
+    transform: translateX(4px) rotate(-45deg);
+}
+
+/* Sans réseaux sociaux, le contact prend toute la largeur restante */
+.profile-contact:last-child {
+    grid-column: span 8;
+}
+
+.profile-socials {
+    grid-column: span 3;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--space-1);
+}
+
+.profile-social {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    min-width: 0;
+    gap: 6px;
+    padding: var(--space-2) 4px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-link);
+    text-decoration: none;
+    transition: background-color 0.2s, transform 0.2s var(--out);
 }
 
-.profile-name{
-    margin-top: var(--space-2);
-    margin-bottom: 4px;
+.profile-social:hover {
+    background: var(--color-primary-soft);
+    transform: translateY(-3px);
 }
 
-.profile-job{
-    margin-bottom: var(--space-1);
+.profile-social svg {
+    width: 26px;
+    height: 26px;
 }
 
-.profile-email{
-    margin-bottom: var(--space-2);
-    overflow-wrap: anywhere;
+.profile-social-name {
+    color: var(--color-text-muted);
+    font-size: 12px;
 }
 
-.profile-links{
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-}
-
-.profile-links-link{
-    display: inline-flex;
-}
-
-.profile-links-link svg{
-    width: 22px;
-    height: 22px;
-}
-
-/* Box de droite : présentation et boutons */
-.profile-about{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--space-3);
-    min-width: 0;
-}
-
+/* Présentation (Markdown) : mots en gras et liens dans la couleur des liens */
 .text-quote{
     font-size: clamp(15px, 12.5px + 0.35vw, 17px);
     color: var(--color-text);
@@ -83,7 +311,7 @@
     gap: var(--space-1);
 }
 
-/* Bouton principal (Contact) et secondaire blanc à contour (CV) */
+/* Bouton principal (Contact) et secondaire à contour (CV) */
 .profile-btn{
     display: inline-flex;
     align-items: center;
@@ -110,65 +338,56 @@
     background: var(--color-primary-soft);
 }
 
-/* Avatar : disque --disc, anneau --ring, image --avatar-h de haut (valeurs
-   posées par Profile.astro). La marge garde la place de l'anneau, qui
-   déborde du disque. */
-.profile-avatar{
-    flex: none;
-    position: relative;
-    width: var(--disc);
-    height: var(--disc);
-    margin: var(--ring-offset);
-}
-
-.card-image-background{
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--color-bg);
-    z-index: 3;
-}
-
-/* Anneau centré sur le disque (masqué autour de l'avatar, voir Profile.astro) */
-.card-image-ring{
-    position: absolute;
-    top: calc(-1 * var(--ring-offset));
-    left: calc(-1 * var(--ring-offset));
-    width: var(--ring);
-    height: var(--ring);
-    overflow: visible;
-    z-index: 1;
-}
-
-.card-image-ring circle{
-    fill: none;
-    stroke: var(--color-border);
-}
-
-.card-image{
-    height: var(--avatar-h);
-    width: auto;
-    max-width: none;
-    position: absolute;
-    left: 13%;
-    bottom: 0;
-    z-index: 4;
-}
-
-/* Tablette et mobile : les deux box l'une sous l'autre, au même point de
-   rupture que la grille Expériences / Compétences (.el-2, App.css) */
+/* Tablette et mobile : tuiles empilées (photo, présentation, contact,
+   réseaux), même point de rupture que le reste de la page ; seules les
+   tailles changent sous 600 px */
 @media screen and (max-width: 1024px) {
-    .profile-bento{
+    .profile {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-photo,
+    .profile-intro,
+    .profile-contact,
+    .profile-contact:last-child,
+    .profile-socials {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    .profile-photo {
+        min-height: 280px;
     }
 }
 
 @media screen and (max-width: 600px) {
-    .profile-bento{
+    .profile {
         gap: var(--space-2);
+    }
+
+    .profile-photo {
+        min-height: 240px;
+    }
+
+    .profile-avatar {
+        --disc: 160px;
     }
 
     .profile-btn{
         font-size: 14px;
+    }
+}
+
+/* Réduire les animations : tout est affiché d'emblée, sans mouvement */
+@media (prefers-reduced-motion: reduce) {
+    .profile,
+    .profile * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    /* Le curseur reste, fixe, après le nom */
+    .profile-char--last::after {
+        opacity: 1;
     }
 }
