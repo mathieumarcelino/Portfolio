@@ -97,55 +97,28 @@ test('meta SEO, hreflang et données structurées', async ({ page }) => {
   expect(jsonLd).toMatchObject({ '@type': 'Person', name: 'Camille Martin', worksFor: { name: 'Acme' } });
 });
 
-test('box Compétences : un onglet par domaine, dans l’ordre, le premier ouvert', async ({ page }) => {
+test('box Compétences : une étagère par domaine, dans l’ordre, toutes visibles', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('section.skills');
   await expect(box.getByRole('heading', { level: 2 })).toHaveText('Compétences');
-  // Domaine vide masqué ; onglets nommés par la box
-  const tabs = box.getByRole('tablist', { name: 'Compétences' }).getByRole('tab');
-  await expect(tabs).toHaveText(['Front-end', 'Back-end', 'Outils']);
-  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-  // Seul le domaine choisi est affiché, nommé par son onglet
-  const panel = box.getByRole('tabpanel', { name: 'Front-end' });
-  await expect(box.getByRole('tabpanel')).toHaveCount(1);
-  await expect(panel.getByRole('listitem')).toHaveText(['React', 'TypeScript']);
-  // Logo SVG au-dessus du nom ; sans logo, un disque de couleur
-  const react = panel.getByRole('listitem').filter({ hasText: 'React' });
-  await expect(react.locator('img.skill-logo')).toHaveAttribute('src', /\/uploads\/acme\.svg$/);
-  await expect(react.locator('img.skill-logo')).toHaveAttribute('alt', '');
+  // Domaine vide masqué ; plus d'onglets
+  await expect(box.getByRole('tablist')).toHaveCount(0);
+  await expect(box.getByRole('heading', { level: 3 })).toHaveText(['Front-end', 'Back-end', 'Outils']);
+  await expect(box.getByRole('listitem')).toHaveText(['React', 'TypeScript', 'Symfony', 'Go', 'Docker', 'Git']);
+  for (const item of await box.getByRole('listitem').all()) await expect(item).toBeVisible();
+  // Nombre de technos par domaine, masqué aux lecteurs d'écran
+  await expect(box.locator('.skills-count')).toHaveText(['2', '2', '2']);
+  await expect(box.locator('.skills-count').first()).toHaveAttribute('aria-hidden', 'true');
+  // Logo SVG à gauche du nom ; sans logo, un disque de couleur
+  const react = box.getByRole('listitem').filter({ hasText: 'React' });
+  await expect(react.locator('img.skill-logo-img')).toHaveAttribute('src', /\/uploads\/acme\.svg$/);
+  await expect(react.locator('img.skill-logo-img')).toHaveAttribute('alt', '');
   const logo = (await react.locator('.skill-logo').boundingBox())!;
   const name = (await react.locator('.skill-name').boundingBox())!;
-  expect(logo.y + logo.height).toBeLessThanOrEqual(name.y);
-  await expect(panel.getByRole('listitem').filter({ hasText: 'TypeScript' }).locator('.skill-logo--default')).toHaveCount(1);
-});
-
-test('box Compétences : changement de domaine au clic et au clavier', async ({ page }) => {
-  await page.goto('/');
-  const box = page.locator('section.skills');
-  const tabs = box.getByRole('tab');
-  await tabs.nth(2).click();
-  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
-  await expect(tabs.first()).toHaveAttribute('aria-selected', 'false');
-  const outils = box.getByRole('tabpanel', { name: 'Outils' });
-  await expect(outils.getByRole('listitem')).toHaveText(['Docker', 'Git']);
+  expect(logo.x + logo.width).toBeLessThanOrEqual(name.x);
+  await expect(box.getByRole('listitem').filter({ hasText: 'TypeScript' }).locator('.skill-logo--default')).toHaveCount(1);
   // La couleur invalide de « Git » n'est jamais insérée telle quelle
-  await expect(outils.getByRole('listitem').filter({ hasText: 'Git' })).toHaveAttribute('style', '--tech:var(--color-border)');
-
-  // Flèches (en boucle), Début et Fin ; un seul onglet dans l'ordre de tabulation
-  await tabs.nth(2).focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(tabs.first()).toBeFocused();
-  await expect(box.getByRole('tabpanel', { name: 'Front-end' })).toBeVisible();
-  await page.keyboard.press('ArrowLeft');
-  await expect(tabs.nth(2)).toBeFocused();
-  await page.keyboard.press('Home');
-  await expect(tabs.first()).toBeFocused();
-  await page.keyboard.press('End');
-  await expect(tabs.nth(2)).toBeFocused();
-  await expect(box.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
-  // Tab mène au panneau du domaine choisi
-  await page.keyboard.press('Tab');
-  await expect(box.getByRole('tabpanel', { name: 'Outils' })).toBeFocused();
+  await expect(box.getByRole('listitem').filter({ hasText: 'Git' })).toHaveAttribute('style', /^--tech:var\(--color-border\)/);
 });
 
 test('contact : écrire, et télécharger le CV seulement si son adresse est renseignée', async ({ page }) => {
@@ -177,18 +150,6 @@ test('titre de section non traduit dans Strapi : masqué, et les éléments pass
 test('Expériences et Formations compactes : plus de liste de réalisations', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.timeline-row li')).toHaveCount(0);
-});
-
-test.describe('sans JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('la box Compétences affiche tous les domaines, chacun avec son titre', async ({ page }) => {
-    await page.goto('/');
-    const box = page.locator('section.skills');
-    await expect(box.getByRole('tablist')).toBeHidden();
-    await expect(box.getByRole('heading', { level: 3 })).toHaveText(['Front-end', 'Back-end', 'Outils']);
-    await expect(box.getByRole('listitem')).toHaveText(['React', 'TypeScript', 'Symfony', 'Go', 'Docker', 'Git']);
-  });
 });
 
 test('un détail d’expérience très long revient à la ligne sans rien faire déborder', async ({ page }) => {

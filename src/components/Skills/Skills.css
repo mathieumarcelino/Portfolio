@@ -1,117 +1,104 @@
-/* Box Compétences : onglets des domaines à gauche (rangée défilante sur
-   mobile), grille des technos à droite. Sans JavaScript, tous les domaines
-   s'affichent les uns sous les autres avec leur titre (voir Skills.astro). */
-
-/* --- Sans onglets (sans JS, ou un seul domaine) --- */
-.skills-panel + .skills-panel {
-    margin-top: var(--space-3);
+/* Box Compétences : une étagère grise par domaine (nom et nombre à gauche,
+   tuiles des technos à droite), le nom au-dessus des tuiles sur mobile. */
+.skills-rows {
+    display: grid;
+    gap: var(--space-1);
 }
 
-.skills-panel-title {
-    margin-bottom: var(--space-1);
-}
-
-/* --- Avec onglets --- */
-.skills--tabs .skills-layout {
+.skills-row {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
-    gap: var(--space-4);
-    align-items: start;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    animation: skills-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(200ms + var(--g) * 120ms);
 }
 
-.skills--tabs .skills-panel + .skills-panel {
-    margin-top: 0;
-}
-
-.skills-tabs {
+.skills-head {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    gap: var(--space-1);
+    padding-left: 8px;
 }
 
-.skills-tabs[hidden] {
-    display: none;
-}
-
-/* Mêmes couleurs que l'option active du menu de langue (AA dans les deux thèmes) */
-.skills-tab {
-    padding: 10px var(--space-2);
-    border: 0;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-size: clamp(14px, 11.5px + 0.35vw, 16px);
-    font-weight: 500;
-    line-height: 1.3;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.2s, color 0.2s;
-}
-
-.skills-tab:hover {
-    background: var(--color-primary-soft);
+.skills-title {
     color: var(--color-text);
+    font-size: 16px;
+    font-weight: 500;
 }
 
-.skills-tab[aria-selected="true"] {
-    background: var(--color-primary-soft);
+/* Nombre de technos, sur fond blanc (le violet pâle se perd sur le gris) */
+.skills-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--color-surface);
     color: var(--color-link);
+    font-size: 12px;
+    font-weight: 600;
 }
 
-.skills-tab:focus-visible,
-.skills-panel:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-}
-
-.skills-panel:focus-visible {
-    border-radius: var(--radius-md);
-}
-
-/* --- Grille des technos --- */
 .skill-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.skill-tiles li:not(:last-child) {
-    margin-bottom: 0;
+.skill-tiles > .skill-tile {
+    margin: 0;
 }
 
 /* Tuile : --tech est la couleur de la techno (Strapi), mélangée à
-   --color-surface comme les pastilles des projets (teinte claire en clair,
-   sombre en sombre). Le nom garde --color-text, donc reste lisible (AA). */
+   --color-surface comme les pastilles des projets. Le nom garde
+   --color-text, donc reste lisible (AA) quelle que soit la couleur. */
 .skill-tile {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-1);
-    border: 1px solid color-mix(in srgb, var(--tech) 40%, transparent);
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 10px 6px 6px;
+    box-sizing: border-box;
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--tech) 15%, var(--color-surface));
+    background: var(--color-surface);
     color: var(--color-text);
-    text-align: center;
+    animation: skills-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(350ms + var(--g) * 120ms + min(var(--i), 12) * 50ms);
+    transition: border-color 0.2s;
 }
 
-/* Logo SVG à sa proportion, dans une zone de 48 px de haut */
 .skill-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--tech) 15%, var(--color-surface));
+}
+
+/* Logo SVG à sa proportion, dans un carré de 24 px */
+.skill-logo-img {
     display: block;
-    width: 100%;
-    height: 48px;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
 }
 
 /* Sans logo : un disque de la couleur de la techno */
 .skill-logo--default {
-    width: 40px;
-    height: 40px;
-    margin-block: 4px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: var(--tech);
     /* Liseré discret : une couleur très sombre ou très claire reste visible */
@@ -119,79 +106,52 @@
 }
 
 .skill-name {
+    min-width: 0;
     font-size: 14px;
     font-weight: 500;
     line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
-/* Survol (appareils avec souris) : la bordure prend la couleur de la techno
-   et le logo grossit légèrement. */
+/* Survol (appareils avec souris) : la bordure prend la couleur de la techno */
 @media (hover: hover) {
-    .skill-tile {
-        transition: border-color 0.25s;
-    }
-
-    .skill-logo {
-        transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
-    }
-
     .skill-tile:hover {
-        border-color: color-mix(in srgb, var(--tech) 75%, transparent);
+        border-color: color-mix(in srgb, var(--tech) 70%, transparent);
+    }
+}
+
+@keyframes skills-in {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+/* Tablette : colonne des noms plus étroite */
+@media screen and (max-width: 1024px) {
+    .skills-row {
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+}
+
+/* Mobile : le nom du domaine au-dessus de ses tuiles */
+@media screen and (max-width: 600px) {
+    .skills-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: var(--space-1);
     }
 
-    .skill-tile:hover .skill-logo {
-        transform: scale(1.08);
+    .skills-head {
+        padding: 4px 0 0 6px;
+    }
+
+    .skill-tiles {
+        grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .skill-tile:hover .skill-logo {
-        transform: none;
-    }
-}
-
-/* Tablette : colonne d'onglets plus étroite */
-@media screen and (max-width: 1024px) {
-    .skills--tabs .skills-layout {
-        grid-template-columns: 160px minmax(0, 1fr);
-        gap: var(--space-3);
-    }
-}
-
-/* Mobile : onglets en rangée défilante au-dessus de la grille */
-@media screen and (max-width: 600px) {
-    .skills--tabs .skills-layout {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-2);
-    }
-
-    .skills-tabs {
-        flex-direction: row;
-        overflow-x: auto;
-        /* Laisse la place au contour de focus */
-        padding: 2px;
-        margin: -2px;
-        scrollbar-width: none;
-    }
-
-    .skills-tab {
-        flex: none;
-        padding: 8px 12px;
-        white-space: nowrap;
-    }
-
-    .skill-tiles {
-        grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-        gap: var(--space-1);
-    }
-
-    .skill-logo {
-        height: 40px;
-    }
-
-    .skill-logo--default {
-        width: 32px;
-        height: 32px;
+    .skills-row,
+    .skill-tile {
+        animation: none;
     }
 }

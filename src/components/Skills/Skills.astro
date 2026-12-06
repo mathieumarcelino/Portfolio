@@ -1,11 +1,8 @@
 ---
-// Box Compétences : un onglet par domaine (colonne à gauche, rangée
-// défilante sur mobile) et, à droite, la grille des technos du domaine
-// choisi : logo au-dessus du nom, sur un fond teinté de la couleur Strapi.
-//
-// Sans JavaScript, la liste d'onglets reste masquée et tous les domaines
-// s'affichent les uns sous les autres, chacun avec son titre. Le script les
-// transforme en onglets ARIA (clic, flèches, Début/Fin).
+// Box Compétences : une étagère grise par domaine, nom et nombre de technos
+// à gauche (au-dessus sur mobile), technos à droite en petites tuiles
+// blanches : logo dans un carré teinté de la couleur Strapi, nom à droite.
+// Tout est visible d'un coup, sans JavaScript.
 import './Skills.css';
 import StrapiImage from '../StrapiImage.astro';
 import type { SkillGroup, Translator } from '../../lib/types';
@@ -18,122 +15,46 @@ interface Props {
 const { groups, t } = Astro.props;
 
 // Titre de section seulement s'il est traduit dans Strapi ; sinon, pas de
-// titre (onglets sans nom de groupe) et les domaines passent en h2.
+// titre et les domaines passent en h2.
 const hasTitle = t.has('Skills');
 const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 
-<section class="b-2 skills" data-skills>
+<section class="b-2 skills">
   {
     hasTitle && (
       <div class="cont-title">
-        <h2 class="text-1" id="skills-title">
-          {t('Skills')}
-        </h2>
+        <h2 class="text-1">{t('Skills')}</h2>
       </div>
     )
   }
-  <div class="skills-layout">
-    <div class="skills-tabs" role="tablist" aria-labelledby={hasTitle ? 'skills-title' : undefined} hidden>
-      {
-        groups.map((group, i) => (
-          <button
-            type="button"
-            class="skills-tab"
-            role="tab"
-            id={`skills-tab-${i}`}
-            aria-controls={`skills-panel-${i}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            tabindex={i === 0 ? 0 : -1}
-          >
-            {group.name}
-          </button>
-        ))
-      }
-    </div>
-    <div class="skills-panels">
-      {
-        groups.map((group, i) => (
-          <div class="skills-panel" id={`skills-panel-${i}`}>
-            <ItemHeading class="skills-panel-title text-3">{group.name}</ItemHeading>
-            <ul class="skill-tiles">
-              {group.skills.map((skill) => (
-                <li class="skill-tile" style={{ '--tech': skill.color }}>
-                  {skill.logo ? (
-                    <StrapiImage image={skill.logo} alt="" class="skill-logo" height={48} />
-                  ) : (
-                    <span class="skill-logo skill-logo--default" aria-hidden="true" />
-                  )}
-                  <span class="skill-name">{skill.name}</span>
-                </li>
-              ))}
-            </ul>
+  <div class="skills-rows">
+    {
+      groups.map((group, g) => (
+        <div class="skills-row" style={`--g:${g}`}>
+          <div class="skills-head">
+            <ItemHeading class="skills-title">{group.name}</ItemHeading>
+            {/* Le nombre se lit déjà en parcourant la liste */}
+            <span class="skills-count" aria-hidden="true">
+              {group.skills.length}
+            </span>
           </div>
-        ))
-      }
-    </div>
+          <ul class="skill-tiles">
+            {group.skills.map((skill, i) => (
+              <li class="skill-tile" style={{ '--tech': skill.color, '--i': String(i) }}>
+                <span class="skill-logo">
+                  {skill.logo ? (
+                    <StrapiImage image={skill.logo} alt="" class="skill-logo-img" height={24} />
+                  ) : (
+                    <span class="skill-logo-img skill-logo--default" aria-hidden="true" />
+                  )}
+                </span>
+                <span class="skill-name">{skill.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
   </div>
 </section>
-
-<script>
-  const root = document.querySelector<HTMLElement>('[data-skills]');
-  const tablist = root?.querySelector<HTMLElement>('[role="tablist"]');
-  const tabs = tablist ? [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')] : [];
-
-  // Un seul domaine : pas d'onglets, la grille reste seule avec son titre.
-  if (root && tablist && tabs.length > 1) {
-    const panelOf = (tab: HTMLButtonElement) => document.getElementById(tab.getAttribute('aria-controls')!)!;
-
-    for (const tab of tabs) {
-      const panel = panelOf(tab);
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', tab.id);
-      // Le panneau ne contient rien de focalisable : il reçoit lui-même le focus.
-      panel.tabIndex = 0;
-      panel.hidden = tab.getAttribute('aria-selected') !== 'true';
-      // Le domaine est déjà nommé par l'onglet actif
-      panel.querySelector('.skills-panel-title')?.classList.add('sr-only');
-    }
-
-    const select = (next: HTMLButtonElement, focus: boolean) => {
-      for (const tab of tabs) {
-        const selected = tab === next;
-        tab.setAttribute('aria-selected', String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-        panelOf(tab).hidden = !selected;
-      }
-      if (focus) next.focus();
-    };
-
-    // Colonne verticale sur tablette et ordinateur, rangée sur mobile.
-    const mobile = window.matchMedia('(max-width: 600px)');
-    const orient = () => tablist.setAttribute('aria-orientation', mobile.matches ? 'horizontal' : 'vertical');
-    orient();
-    mobile.addEventListener('change', orient);
-
-    tablist.addEventListener('click', (event) => {
-      const tab = (event.target as Element).closest<HTMLButtonElement>('[role="tab"]');
-      if (tab) select(tab, false);
-    });
-
-    tablist.addEventListener('keydown', (event) => {
-      const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
-      if (current === -1) return;
-      const last = tabs.length - 1;
-      const target = {
-        ArrowDown: current + 1,
-        ArrowRight: current + 1,
-        ArrowUp: current - 1,
-        ArrowLeft: current - 1,
-        Home: 0,
-        End: last,
-      }[event.key];
-      if (target === undefined) return;
-      event.preventDefault();
-      select(tabs[(target + tabs.length) % tabs.length], true);
-    });
-
-    tablist.hidden = false;
-    root.classList.add('skills--tabs');
-  }
-</script>
