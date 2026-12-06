@@ -1,10 +1,12 @@
-/* Page projet : même largeur que les blocs de l'accueil, mêmes boxes (.b-2)
-   et même écart entre les blocs (32 px, 16 px sur mobile). */
+/* Page projet en bento : même largeur que les blocs de l'accueil, mêmes
+   boxes (.b-2). À gauche, une colonne (4/12) qui reste visible au
+   défilement ; à droite (8/12), démo, article et galerie. Une seule colonne
+   sur tablette et mobile. */
 .project-page{
     width: min(100% - 2 * var(--page-gutter), var(--content-max));
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-2);
 }
 
 .project-back{
@@ -13,8 +15,6 @@
     gap: var(--space-1);
     width: fit-content;
     font-size: 15px;
-    /* Lien de retour plus proche de l'en-tête qu'un bloc ne l'est d'un autre */
-    margin-bottom: calc(var(--space-2) - var(--space-4));
 }
 
 .project-back svg{
@@ -22,181 +22,265 @@
     height: 13px;
 }
 
-.project-head{
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+/* Tuiles : apparition une à une, comme l'en-tête de l'accueil.
+   « backwards » : l'état de départ s'applique pendant le délai. */
+.project-tile{
+    min-width: 0;
+    animation: project-tile-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(min(var(--i, 0), 10) * 90ms);
 }
 
-/* Titre : taille des titres de blocs de l'accueil (.text-1) */
-.project-title{
-    line-height: 1.2;
-    text-wrap: balance;
+@keyframes project-tile-in{
+    from{ opacity: 0; transform: translateY(16px) scale(0.98); }
 }
 
-/* Titre et pastille « En cours de développement » sur une ligne, la
-   pastille passe dessous si la place manque */
-.project-title-row{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) 12px;
-}
-
-.project-year{
-    font-size: 16px;
-}
-
-
-.project-lead{
-    margin-top: var(--space-1);
-    max-width: 70ch;
-    font-size: 16px;
-    line-height: 1.55;
-    color: var(--color-text);
-}
-
-/* En-tête puis article à gauche, fiche à droite sur toute la hauteur, alignée
-   sur l'en-tête (au-delà de 1024 px) */
 .project-layout{
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-areas:
-        "head side"
-        "main side";
-    gap: var(--space-4);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-2);
     align-items: start;
 }
 
-.project-head{
-    grid-area: head;
-}
-
 .project-layout--no-main{
-    grid-template-areas: "head side";
-}
-
-.project-main{
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-    grid-area: main;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .project-side{
-    grid-area: side;
     position: sticky;
-    top: var(--space-2);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-}
-
-.project-ctas{
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--color-border);
-}
-
-.project-btn{
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    padding: 9px 14px;
-    border-radius: var(--radius-md);
-    font-size: 15px;
-    text-decoration: none;
-    text-align: center;
-}
-
-.project-btn svg{
-    width: 14px;
-    height: 14px;
-    flex: none;
-}
-
-.project-btn--ghost{
-    background: var(--color-surface);
-    color: var(--color-link);
-    box-shadow: inset 0 0 0 1px var(--color-border);
-}
-
-.project-btn--ghost:hover{
-    background: var(--color-primary-soft);
-}
-
-.project-facts{
+    top: var(--space-3);
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
 }
 
-/* Intitulés de la fiche : comme les domaines de la box Compétences */
-.project-fact-title{
-    margin-bottom: var(--space-1);
+.project-layout--no-main .project-side{
+    position: static;
 }
 
-.project-site-link{
+.project-aside{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* Identité : logo, titre (+ pastille), description */
+.project-head{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.project-logo{
+    display: block;
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    object-fit: cover;
+}
+
+/* Sous le titre : l'année, ou la pastille « En cours de développement » */
+.project-meta{
+    display: flex;
+    align-items: flex-start;
+    margin-top: calc(-1 * var(--space-1));
+}
+
+.project-year{
+    color: var(--color-text-muted);
+    font-size: 16px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.project-title{
+    color: var(--color-text);
+    font-size: clamp(26px, 18px + 1.6vw, 40px);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.project-lead{
+    max-width: 60ch;
+    color: var(--color-text);
+    font-size: clamp(16px, 14px + 0.35vw, 18px);
+    line-height: 1.55;
+}
+
+/* Liens : lignes d'action de 64 px, comme Contact et CV à l'accueil */
+.project-actions{
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-actions li{
+    margin: 0;
+}
+
+.project-action{
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 64px;
+    box-sizing: border-box;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.project-action:hover{
+    background: var(--color-primary-soft);
+}
+
+.project-action-icon{
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-link);
+}
+
+/* Action principale (voir le site) : icône sur fond violet plein */
+.project-action--site .project-action-icon{
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.project-action-icon svg{
+    width: 18px;
+    height: 18px;
+}
+
+.project-action-text{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.project-action-title{
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.project-action-sub{
+    color: var(--color-text-muted);
+    font-size: 13px;
     overflow-wrap: anywhere;
 }
 
-/* Image principale */
+.project-action-arrow{
+    flex: none;
+    color: var(--color-link);
+    transition: transform 0.25s;
+}
+
+.project-action-arrow svg{
+    width: 16px;
+    height: 16px;
+}
+
+.project-action:hover .project-action-arrow{
+    transform: translateX(4px);
+}
+
+/* Technos : tuiles grises comme la box Compétences de l'accueil. --tech :
+   couleur de la techno (Strapi), mélangée à --color-surface pour le carré
+   du logo ; le nom garde --color-text (AA quelle que soit la couleur). */
+.project-techs{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-techs li{
+    margin: 0;
+}
+
+.project-tech{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 10px 6px 6px;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    transition: border-color 0.2s;
+}
+
+.project-tech-logo{
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--tech) 15%, var(--color-surface));
+}
+
+.project-tech-img{
+    display: block;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+/* Sans logo : un disque de la couleur de la techno */
+.project-tech-disc{
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--tech);
+    /* Liseré discret : une couleur très sombre ou très claire reste visible */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+@media (hover: hover){
+    .project-tech:hover{
+        border-color: color-mix(in srgb, var(--tech) 70%, transparent);
+    }
+}
+
+.project-main{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+/* Grand visuel (démo, ou image principale) */
 .project-cover-box{
     padding: var(--space-2);
 }
 
 .project-cover{
     display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-md);
-}
-
-/* Logo et démo : deux box côte à côte (bento). Chaque box grandit en
-   proportion du ratio de son image (--ratio, posé dans le HTML) : les
-   marges intérieures mises à part, la largeur se partage selon les ratios,
-   donc les deux images, en pleine largeur de leur box, ont exactement la
-   même hauteur et remplissent leur box. Une seule des deux : seule sur la
-   ligne. Sur mobile (600 px et moins), l'une au-dessus de l'autre, chacune
-   en pleine largeur, le logo en haut. */
-.project-showcase{
-    display: flex;
-    gap: var(--space-4);
-}
-
-.project-logo-box,
-.project-demo-box{
-    flex: var(--ratio, 1) 1 0;
-    min-width: 0;
-    padding: var(--space-2);
-}
-
-.project-logo,
-.project-demo-image{
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-md);
-}
-
-/* Une seule image : entière et centrée, sans devenir démesurée */
-.project-showcase--single .project-logo,
-.project-showcase--single .project-demo-image{
     width: auto;
     max-width: 100%;
+    height: auto;
+    /* Une capture verticale (mobile) ne prend pas toute la hauteur de l'écran */
+    max-height: 70vh;
     margin-inline: auto;
-}
-
-.project-showcase--single .project-logo{
-    max-height: 240px;
-}
-
-.project-showcase--single .project-demo-image{
-    max-height: 520px;
+    border-radius: var(--radius-md);
 }
 
 /* Article (Markdown saisi dans Strapi) */
@@ -311,71 +395,94 @@
     padding: 0;
     background: none;
 }
+/* Tableau Markdown : bordé, en-tête grisé */
+.project-article table{
+    width: 100%;
+    margin: 0 0 1em;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 0.95em;
+}
 
-/* Galerie : sans titre, même marge intérieure que le bloc de l'image principale */
+.project-article th,
+.project-article td{
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.project-article th{
+    background: var(--color-bg);
+    font-weight: 500;
+}
+
+.project-article tbody td{
+    border-top: 1px solid var(--color-border);
+}
+
+/* Galerie : la première image en grand carré (3 × 3 cases), les suivantes
+   en colonne à droite puis en rangées de quatre ; seule, en pleine largeur */
 .project-gallery{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-1);
     padding: var(--space-2);
 }
 
-/* Tablette et mobile : une colonne, la fiche avant l'article */
+.project-gallery-img{
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+}
+
+.project-gallery-img--big{
+    grid-column: span 3;
+    grid-row: span 3;
+    height: 100%;
+}
+
+.project-gallery-img--solo{
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: auto;
+}
+
+/* Tablette et mobile : une colonne, la colonne d'identité en haut */
 @media screen and (max-width: 1024px) {
     .project-layout{
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas:
-            "head"
-            "side"
-            "main";
-    }
-
-    .project-layout--no-main{
-        grid-template-areas:
-            "head"
-            "side";
     }
 
     .project-side{
         position: static;
     }
-
-    .project-ctas{
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
 }
 
 @media screen and (max-width: 600px) {
-    .project-page,
-    .project-layout,
-    .project-main{
-        gap: var(--space-2);
-    }
-
-    .project-back{
-        margin-bottom: 0;
-    }
-
     .project-cover-box,
-    .project-demo-box,
     .project-gallery{
         padding: var(--space-1);
     }
 
-    /* Empilé : chaque image en pleine largeur de sa box, logo en haut */
-    .project-showcase{
-        flex-direction: column;
-        gap: var(--space-2);
+    /* Tableau trop large : il défile seul, pas la page */
+    .project-article table{
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-tile{
+        animation: none;
     }
 
-    .project-logo-box,
-    .project-demo-box{
-        flex: none;
-    }
-
-    .project-logo-box{
-        padding: var(--space-1);
-    }
-
-    .project-btn{
-        font-size: 14px;
+    .project-action-arrow{
+        transition: none;
     }
 }
