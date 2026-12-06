@@ -44,15 +44,19 @@ const seo = buildSeo(data, Astro.site!);
       <div class="el-1">
         <Profile profile={profile} links={links} t={t} />
       </div>
+      {
+        projects.length > 0 && (
+          <div class="el-1">
+            <Project projects={projects} t={t} />
+          </div>
+        )
+      }
       <div class="el-2">
         <div class="el-2-col">
           <Timeline type="experience" items={experiences} t={t} />
           <Timeline type="education" items={educations} t={t} />
         </div>
         {skills.length > 0 && <Skills groups={skills} t={t} />}
-      </div>
-      <div class="el-1">
-        <Project projects={projects} t={t} />
       </div>
     </main>
     <div class="el-1">
