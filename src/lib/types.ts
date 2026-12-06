@@ -74,7 +74,7 @@ export interface StrapiSkillCategory {
   name: string;
   order: number | null;
   /** Dans l'ordre choisi par glisser-déposer dans l'admin Strapi. */
-  technologies: { name: string; boxColor: string }[] | null;
+  technologies: { name: string; boxColor: string; logo?: StrapiMedia | null }[] | null;
 }
 
 // --- Données consommées par les composants ---
@@ -132,7 +132,7 @@ export interface TimelineData {
 export interface SkillGroup {
   /** Nom du domaine, déjà traduit. */
   name: string;
-  skills: { name: string; color: string }[];
+  skills: { name: string; color: string; logo: ImageData | null }[];
 }
 
 export interface ProjectData {

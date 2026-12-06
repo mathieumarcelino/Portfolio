@@ -8,8 +8,8 @@ import { fixtureResponse } from '../fixtures/strapi-data.mjs';
 function stubFetch({ withProjects }: { withProjects: boolean }) {
   vi.stubGlobal('fetch', async (input: string) => {
     const url = new URL(input);
-    const { status, body } = fixtureResponse(url.pathname, url.searchParams);
-    if (!withProjects && url.pathname === '/api/projects') body.data = [];
+    const empty = !withProjects && url.pathname === '/api/projects';
+    const { status, body } = empty ? { status: 200, body: { data: [], meta: {} } } : fixtureResponse(url.pathname, url.searchParams);
     return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   });
 }

@@ -643,7 +643,7 @@ export interface ApiExperienceExperience extends Struct.CollectionTypeSchema {
 export interface ApiLanguageLanguage extends Struct.CollectionTypeSchema {
   collectionName: 'languages';
   info: {
-    description: 'Techno avec ses couleurs : pastilles des projets et, si un domaine est choisi, box Comp\u00E9tences (ordre : glisser-d\u00E9poser dans le domaine).';
+    description: 'Techno avec ses couleurs et son logo : pastilles des projets et, si un domaine est choisi, box Comp\u00E9tences (logo au-dessus du nom ; ordre : glisser-d\u00E9poser dans le domaine).';
     displayName: 'Technology';
     pluralName: 'languages';
     singularName: 'language';
@@ -662,6 +662,7 @@ export interface ApiLanguageLanguage extends Struct.CollectionTypeSchema {
       'api::language.language'
     > &
       Schema.Attribute.Private;
+    logo: Schema.Attribute.Media<'images'>;
     name: Schema.Attribute.String & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
     skillCategory: Schema.Attribute.Relation<

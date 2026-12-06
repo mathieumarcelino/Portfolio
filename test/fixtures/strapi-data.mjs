@@ -222,7 +222,8 @@ export const skillCategories = [
     name: 'Front-end',
     order: 1,
     technologies: [
-      { name: 'React', boxColor: '#61DAFB' },
+      // Logo SVG : publié tel quel, au-dessus du nom
+      { name: 'React', boxColor: '#61DAFB', logo: { url: '/uploads/acme.svg', width: null, height: null, mime: 'image/svg+xml' } },
       { name: 'TypeScript', boxColor: '#3178C6' },
     ],
   },

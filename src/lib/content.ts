@@ -134,6 +134,7 @@ export async function getSkills(): Promise<SkillGroup[]> {
     categories = await fetchStrapi<StrapiSkillCategory[]>('skill-categories', {
       sort: ['order:asc', 'name:asc'],
       'populate[technologies][fields]': ['name', 'boxColor'],
+      'populate[technologies][populate][logo][fields]': ['url', 'width', 'height', 'mime'],
       'pagination[pageSize]': PAGE_SIZE,
     });
   } catch (error) {
@@ -146,9 +147,10 @@ export async function getSkills(): Promise<SkillGroup[]> {
   return categories
     .map((c) => ({
       name: c.name,
-      skills: (c.technologies ?? []).map(({ name, boxColor }) => ({
+      skills: (c.technologies ?? []).map(({ name, boxColor, logo }) => ({
         name,
         color: techColor(boxColor),
+        logo: resolveImage(logo),
       })),
     }))
     .filter((group) => group.skills.length > 0);

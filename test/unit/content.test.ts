@@ -196,14 +196,22 @@ describe('compétences', () => {
     // Aucun tri imposé : Strapi renvoie l'ordre de la relation
     expect([...req.url.searchParams.keys()].some((k) => k.startsWith('populate[technologies][sort]'))).toBe(false);
     expect(req.url.searchParams.getAll('populate[technologies][fields][0]')).toEqual(['name']);
+    expect(req.url.searchParams.get('populate[technologies][populate][logo][fields][0]')).toBe('url');
   });
 
   it('groupe par domaine, masque les domaines vides et protège les couleurs', async () => {
-    expect(await getSkills()).toEqual([
-      { name: 'Front-end', skills: [{ name: 'React', color: '#61DAFB' }, { name: 'TypeScript', color: '#3178C6' }] },
-      { name: 'Back-end', skills: [{ name: 'Symfony', color: '#1a1a1a' }, { name: 'Go', color: '#00ADD8' }] },
-      { name: 'Outils', skills: [{ name: 'Docker', color: '#2496ED' }, { name: 'Git', color: 'var(--color-border)' }] },
-    ]);
+    const skills = await getSkills();
+    const names = (i: number) => skills[i].skills.map(({ name, color }) => ({ name, color }));
+    expect(skills.map((g) => g.name)).toEqual(['Front-end', 'Back-end', 'Outils']);
+    expect(names(0)).toEqual([{ name: 'React', color: '#61DAFB' }, { name: 'TypeScript', color: '#3178C6' }]);
+    expect(names(1)).toEqual([{ name: 'Symfony', color: '#1a1a1a' }, { name: 'Go', color: '#00ADD8' }]);
+    expect(names(2)).toEqual([{ name: 'Docker', color: '#2496ED' }, { name: 'Git', color: 'var(--color-border)' }]);
+  });
+
+  it('donne le logo de la techno (URL publique), ou null sans logo', async () => {
+    const [front] = await getSkills();
+    expect(front.skills[0].logo).toMatchObject({ src: 'https://site.test/uploads/acme.svg', isSvg: true });
+    expect(front.skills[1].logo).toBeNull();
   });
 
   it('traduit les noms de domaines dans la page', async () => {
