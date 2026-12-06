@@ -19,6 +19,8 @@ export const profiles = {
     description:
       'Développeuse **web** basée à [Lyon](https://fr.wikipedia.org/wiki/Lyon).\n\nToujours curieuse. <script>alert(1)</script>',
     image: avatar,
+    // Sans protocole : https:// est ajouté
+    cvUrl: 'cv.example.com',
   },
   en: {
     firstName: 'Camille',
@@ -27,6 +29,8 @@ export const profiles = {
     email: 'camille@example.com',
     description: 'Web developer based in Lyon.',
     image: avatar,
+    // CV non renseigné en anglais : pas de ligne « Download my CV »
+    cvUrl: null,
   },
 };
 
@@ -45,7 +49,7 @@ const frTranslations = {
   at: 'chez',
   Contact: 'Me contacter',
   CV: 'Télécharger mon CV',
-  'Developed by mathi3u.com': 'Développé par mathi3u.com',
+  'Back to top': 'Revenir en haut',
   'meta.description': 'Portfolio de Camille Martin, développeuse full-stack.',
   'Skip to content': 'Aller au contenu',
   'opens in a new tab': 'nouvel onglet',
@@ -87,9 +91,7 @@ export const experiences = {
       beginning: '2023-10-01',
       ending: null,
       isCurrent: true,
-      isList: true,
       isYearly: false,
-      achievements: [{ value: 'Refonte du site.' }, { value: "Création d'outils internes." }],
       logo: { url: '/uploads/acme.svg', width: 100, height: 50, mime: 'image/svg+xml' },
     },
     {
@@ -101,9 +103,7 @@ export const experiences = {
       beginning: '2019-10-01',
       ending: '2023-09-01',
       isCurrent: false,
-      isList: true,
       isYearly: false,
-      achievements: [{ value: 'Tableaux de bord.' }],
       logo: null,
     },
   ],
@@ -120,9 +120,7 @@ export const educations = {
       beginning: '2021-09-01',
       ending: '2023-06-01',
       isCurrent: false,
-      isList: false,
       isYearly: true,
-      achievements: [{ value: 'Architecture web' }, { value: 'Gestion de projet' }],
       logo: null,
     },
     {
@@ -134,9 +132,7 @@ export const educations = {
       beginning: '2018-09-01',
       ending: '2021-06-01',
       isCurrent: false,
-      isList: false,
       isYearly: true,
-      achievements: [],
       logo: null,
     },
   ],
@@ -175,9 +171,9 @@ export const projects = {
         { name: null, url: 'https://github.com/example/alpha-api' },
       ],
       languages: [
-        // textColor n'est plus affiché (pastilles teintées, texte du thème)
-        { name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff' },
-        { name: 'TypeScript', boxColor: '#3178C6', textColor: '#ffffff' },
+        // Logo SVG de la techno : tuile de la page projet
+        { name: 'Go', color: '#00ADD8', logo: { url: '/uploads/acme.svg', width: 100, height: 50, mime: 'image/svg+xml' } },
+        { name: 'TypeScript', color: '#3178C6' },
       ],
       image: { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },
     },
@@ -209,7 +205,7 @@ export const projects = {
       date: '2025-06-01',
       url: 'alpha.example.com',
       github: [],
-      languages: [{ name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff' }],
+      languages: [{ name: 'Go', color: '#00ADD8' }],
       image: { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },
     },
   ],
@@ -222,8 +218,9 @@ export const skillCategories = [
     name: 'Front-end',
     order: 1,
     technologies: [
-      { name: 'React', boxColor: '#61DAFB' },
-      { name: 'TypeScript', boxColor: '#3178C6' },
+      // Logo SVG : publié tel quel, au-dessus du nom
+      { name: 'React', color: '#61DAFB', logo: { url: '/uploads/acme.svg', width: null, height: null, mime: 'image/svg+xml' } },
+      { name: 'TypeScript', color: '#3178C6' },
     ],
   },
   {
@@ -231,17 +228,17 @@ export const skillCategories = [
     order: 2,
     technologies: [
       // Couleur presque noire : doit rester visible en thème sombre
-      { name: 'Symfony', boxColor: '#1a1a1a' },
-      { name: 'Go', boxColor: '#00ADD8' },
+      { name: 'Symfony', color: '#1a1a1a' },
+      { name: 'Go', color: '#00ADD8' },
     ],
   },
   {
     name: 'Outils',
     order: 3,
     technologies: [
-      { name: 'Docker', boxColor: '#2496ED' },
+      { name: 'Docker', color: '#2496ED' },
       // Couleur qui n'est pas un code hexadécimal : jamais insérée telle quelle
-      { name: 'Git', boxColor: 'red;position:fixed' },
+      { name: 'Git', color: 'red;position:fixed' },
     ],
   },
   // Domaine sans techno publiée : masqué
@@ -251,6 +248,16 @@ export const skillCategories = [
 const collections = { experiences, educations, projects };
 
 /** Réponse simulée de l'API Strapi pour une URL /api/... */
+// Configuration du site (single type, commun aux langues) : tout affiché.
+// Une section non renseignée (null) est affichée avec son titre.
+export const configuration = {
+  maintenance: false,
+  projects: { visible: true, showTitle: true },
+  experiences: { visible: true, showTitle: true },
+  educations: { visible: true, showTitle: true },
+  skills: null,
+};
+
 export function fixtureResponse(pathname, searchParams) {
   const path = pathname.replace(/^\/api\//, '');
   const locale = searchParams.get('locale') ?? 'fr';
@@ -262,6 +269,7 @@ export function fixtureResponse(pathname, searchParams) {
   if (path === 'i18n/locales') return { status: 200, body: locales };
   if (path === 'profile') return profiles[locale] ? { status: 200, body: { data: profiles[locale], meta: {} } } : { status: 404, body: { error: 'not found' } };
   if (path === 'links') return list(links);
+  if (path === 'configuration') return { status: 200, body: { data: configuration, meta: {} } };
   if (path === 'translations') return list(translations[locale] ?? []);
   if (path === 'skill-categories') return list(skillCategories);
   if (path in collections) return list(collections[path][locale] ?? []);

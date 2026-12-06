@@ -21,12 +21,19 @@ function page(overrides: Partial<PageData> = {}): PageData {
       email: 'camille@example.com',
       image: { src: 'https://media.test/avatar.png', buildSrc: 'https://media.test/avatar.png', width: 400, height: 400, isSvg: false },
       descriptionHtml: '<p>Développeuse <strong>web</strong>, basée à Lyon.</p>',
+      cvUrl: null,
     },
     links: [{ name: 'GitHub', url: 'https://github.com/example' }],
     experiences: [],
     educations: [],
     projects: [],
     skills: [],
+    config: {
+      maintenance: false,
+      sections: Object.fromEntries(
+        (['projects', 'experiences', 'educations', 'skills'] as const).map((n) => [n, { visible: true, showTitle: true }]),
+      ) as PageData['config']['sections'],
+    },
     ...overrides,
   };
 }
@@ -131,7 +138,7 @@ describe('buildProjectSeo', () => {
     href: 'https://piano.example.com',
     image: { src: 'https://media.test/piano.png', buildSrc: 'https://media.test/piano.png', width: 960, height: 540, isSvg: false },
     github: [],
-    languages: [{ name: 'Python', color: '#3776ab' }],
+    languages: [{ name: 'Python', color: '#3776ab', logo: null }],
     documentId: 'doc-piano',
     slug: 'pianoai',
     path: '/projets/pianoai/',

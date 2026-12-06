@@ -430,6 +430,41 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiConfigurationConfiguration extends Struct.SingleTypeSchema {
+  collectionName: 'configurations';
+  info: {
+    description: "R\u00E9glages du site, communs \u00E0 toutes les langues. maintenance : le site n'affiche plus qu'une page de maintenance. Sections : afficher ou masquer chaque section de l'accueil, ou seulement son titre. Pris en compte au prochain build.";
+    displayName: 'Configuration';
+    pluralName: 'configurations';
+    singularName: 'configuration';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    educations: Schema.Attribute.Component<'settings.section', false>;
+    experiences: Schema.Attribute.Component<'settings.section', false>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::configuration.configuration'
+    > &
+      Schema.Attribute.Private;
+    maintenance: Schema.Attribute.Boolean &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<false>;
+    projects: Schema.Attribute.Component<'settings.section', false>;
+    publishedAt: Schema.Attribute.DateTime;
+    skills: Schema.Attribute.Component<'settings.section', false>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiEducationEducation extends Struct.CollectionTypeSchema {
   collectionName: 'educations';
   info: {
@@ -446,12 +481,6 @@ export interface ApiEducationEducation extends Struct.CollectionTypeSchema {
     };
   };
   attributes: {
-    achievements: Schema.Attribute.Component<'achievement.achievement', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
     beginning: Schema.Attribute.Date &
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
@@ -482,19 +511,11 @@ export interface ApiEducationEducation extends Struct.CollectionTypeSchema {
         };
       }> &
       Schema.Attribute.DefaultTo<false>;
-    isList: Schema.Attribute.Boolean &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }> &
-      Schema.Attribute.DefaultTo<false>;
     isYearly: Schema.Attribute.Boolean &
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }> &
       Schema.Attribute.DefaultTo<false>;
@@ -519,7 +540,7 @@ export interface ApiEducationEducation extends Struct.CollectionTypeSchema {
     place: Schema.Attribute.String &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }>;
     publishedAt: Schema.Attribute.DateTime;
@@ -529,7 +550,7 @@ export interface ApiEducationEducation extends Struct.CollectionTypeSchema {
     url: Schema.Attribute.String &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }>;
   };
@@ -551,12 +572,6 @@ export interface ApiExperienceExperience extends Struct.CollectionTypeSchema {
     };
   };
   attributes: {
-    achievements: Schema.Attribute.Component<'achievement.achievement', true> &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
     beginning: Schema.Attribute.Date &
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
@@ -587,19 +602,11 @@ export interface ApiExperienceExperience extends Struct.CollectionTypeSchema {
         };
       }> &
       Schema.Attribute.DefaultTo<false>;
-    isList: Schema.Attribute.Boolean &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }> &
-      Schema.Attribute.DefaultTo<false>;
     isYearly: Schema.Attribute.Boolean &
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }> &
       Schema.Attribute.DefaultTo<true>;
@@ -624,7 +631,7 @@ export interface ApiExperienceExperience extends Struct.CollectionTypeSchema {
     place: Schema.Attribute.String &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }>;
     publishedAt: Schema.Attribute.DateTime;
@@ -634,7 +641,7 @@ export interface ApiExperienceExperience extends Struct.CollectionTypeSchema {
     url: Schema.Attribute.String &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }>;
   };
@@ -643,7 +650,7 @@ export interface ApiExperienceExperience extends Struct.CollectionTypeSchema {
 export interface ApiLanguageLanguage extends Struct.CollectionTypeSchema {
   collectionName: 'languages';
   info: {
-    description: 'Techno avec ses couleurs : pastilles des projets et, si un domaine est choisi, box Comp\u00E9tences (ordre : glisser-d\u00E9poser dans le domaine).';
+    description: 'Techno avec sa couleur (code hexad\u00E9cimal) et son logo : tuiles des projets et, si un domaine est choisi, box Comp\u00E9tences (ordre : glisser-d\u00E9poser dans le domaine).';
     displayName: 'Technology';
     pluralName: 'languages';
     singularName: 'language';
@@ -652,7 +659,7 @@ export interface ApiLanguageLanguage extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    boxColor: Schema.Attribute.String & Schema.Attribute.Required;
+    color: Schema.Attribute.String & Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -662,13 +669,13 @@ export interface ApiLanguageLanguage extends Struct.CollectionTypeSchema {
       'api::language.language'
     > &
       Schema.Attribute.Private;
+    logo: Schema.Attribute.Media<'images'>;
     name: Schema.Attribute.String & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
     skillCategory: Schema.Attribute.Relation<
       'manyToOne',
       'api::skill-category.skill-category'
     >;
-    textColor: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -704,6 +711,7 @@ export interface ApiLinkLink extends Struct.CollectionTypeSchema {
 export interface ApiProfileProfile extends Struct.SingleTypeSchema {
   collectionName: 'profiles';
   info: {
+    description: "Profil de l'accueil. cvUrl : adresse du CV en ligne (propre \u00E0 chaque langue) ; vide, la ligne \u00AB T\u00E9l\u00E9charger mon CV \u00BB n'est pas affich\u00E9e.";
     displayName: 'Profile';
     pluralName: 'profiles';
     singularName: 'profile';
@@ -720,6 +728,12 @@ export interface ApiProfileProfile extends Struct.SingleTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    cvUrl: Schema.Attribute.String &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
     description: Schema.Attribute.RichText &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
@@ -798,7 +812,7 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }>;
     demo: Schema.Attribute.Media<'images'> &
@@ -823,13 +837,13 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
     github: Schema.Attribute.Component<'link.link', true> &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }>;
     image: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'> &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }>;
     inProgress: Schema.Attribute.Boolean &
@@ -871,7 +885,7 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
     url: Schema.Attribute.String &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
-          localized: true;
+          localized: false;
         };
       }>;
   };
@@ -1470,6 +1484,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::configuration.configuration': ApiConfigurationConfiguration;
       'api::education.education': ApiEducationEducation;
       'api::experience.experience': ApiExperienceExperience;
       'api::language.language': ApiLanguageLanguage;

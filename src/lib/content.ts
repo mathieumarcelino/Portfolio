@@ -7,6 +7,9 @@ import type {
   LocaleData,
   PageData,
   ProjectData,
+  SectionName,
+  SiteConfig,
+  StrapiConfiguration,
   StrapiLink,
   StrapiLocale,
   StrapiProfile,
@@ -50,12 +53,34 @@ function mapTimeline(items: StrapiTimeline[], type: TimelineData['type'], locale
 }
 
 /**
- * Couleur d'une techno (pastilles TechTag). Elle est insérée dans un attribut
- * style : seul un code hexadécimal passe, sinon couleur neutre du thème.
- * Le texte des pastilles garde la couleur du thème : plus de contraste à forcer.
+ * Couleur d'une techno (champ color : tuiles des projets et de la box
+ * Compétences). Elle est insérée dans un attribut style : seul un code
+ * hexadécimal passe, sinon couleur neutre du thème. Le nom garde la couleur
+ * du thème : plus de contraste à forcer.
  */
-function techColor(boxColor: string): string {
-  return /^#[0-9a-f]{3,8}$/i.test(boxColor) ? boxColor : 'var(--color-border)';
+function techColor(color: string | null | undefined): string {
+  return color && /^#[0-9a-f]{3,8}$/i.test(color) ? color : 'var(--color-border)';
+}
+
+/**
+ * Adresse web saisie dans le CMS, pour un lien : vide -> null ; sans
+ * protocole, https:// est ajouté (comme les URL de projets). Seul le http(s)
+ * passe (jamais de javascript: dans un href) ; sinon null, avec un
+ * avertissement au build.
+ */
+export function webUrl(raw: string | null | undefined, field: string): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  // « exemple.com:8080 » n'a pas de protocole : un « : » suivi d'un chiffre est un port
+  const withProtocol = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(value) ? value : `https://${value}`;
+  try {
+    const url = new URL(withProtocol);
+    if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+  } catch {
+    // Adresse invalide : traitée comme absente
+  }
+  console.warn(`[${field}] Adresse ignorée (http ou https attendu) : ${value}`);
+  return null;
 }
 
 /**
@@ -95,7 +120,7 @@ async function mapProjects(items: StrapiProject[], locale: LocaleData): Promise<
         href: url ? (/^https?:\/\//.test(url) ? url : `https://${url}`) : null,
         image: resolveImage(p.image),
         github: p.github ?? [],
-        languages: (p.languages ?? []).map(({ name, boxColor }) => ({ name, color: techColor(boxColor) })),
+        languages: (p.languages ?? []).map(({ name, color, logo }) => ({ name, color: techColor(color), logo: resolveImage(logo ?? null) })),
         documentId: p.documentId,
         slug,
         path: `${locale.path}projets/${slug}/`,
@@ -133,7 +158,8 @@ export async function getSkills(): Promise<SkillGroup[]> {
   try {
     categories = await fetchStrapi<StrapiSkillCategory[]>('skill-categories', {
       sort: ['order:asc', 'name:asc'],
-      'populate[technologies][fields]': ['name', 'boxColor'],
+      'populate[technologies][fields]': ['name', 'color'],
+      'populate[technologies][populate][logo][fields]': ['url', 'width', 'height', 'mime'],
       'pagination[pageSize]': PAGE_SIZE,
     });
   } catch (error) {
@@ -146,19 +172,44 @@ export async function getSkills(): Promise<SkillGroup[]> {
   return categories
     .map((c) => ({
       name: c.name,
-      skills: (c.technologies ?? []).map(({ name, boxColor }) => ({
+      skills: (c.technologies ?? []).map(({ name, color, logo }) => ({
         name,
-        color: techColor(boxColor),
+        color: techColor(color),
+        logo: resolveImage(logo),
       })),
     }))
     .filter((group) => group.skills.length > 0);
+}
+
+const SECTIONS: SectionName[] = ['projects', 'experiences', 'educations', 'skills'];
+
+/**
+ * Réglages du site (single type Configuration, commun aux langues). Tant
+ * qu'ils n'ont pas été enregistrés dans Strapi (404, comme un CMS qui ne
+ * connaît pas encore ce type), tout est affiché et le site n'est pas en
+ * maintenance ; une section non renseignée est affichée avec son titre.
+ */
+export async function getConfig(): Promise<SiteConfig> {
+  let raw: StrapiConfiguration | null = null;
+  try {
+    raw = await fetchStrapi<StrapiConfiguration | null>('configuration', { populate: '*' });
+  } catch (error) {
+    if (!(error instanceof StrapiHttpError && error.status === 404)) throw error;
+  }
+  const sections = Object.fromEntries(
+    SECTIONS.map((name) => {
+      const section = raw?.[name];
+      return [name, { visible: section?.visible !== false, showTitle: section?.showTitle !== false }];
+    }),
+  ) as SiteConfig['sections'];
+  return { maintenance: raw?.maintenance === true, sections };
 }
 
 export async function getPageData(locale: LocaleData, locales: LocaleData[]): Promise<PageData> {
   const code = locale.code;
   const timelineParams = { locale: code, populate: '*', sort: ['beginning:desc', 'isCurrent:desc'], 'pagination[pageSize]': PAGE_SIZE };
 
-  const [profile, links, translations, experiences, educations, projects, skillCategories] = await Promise.all([
+  const [profile, links, translations, experiences, educations, projects, skillCategories, config] = await Promise.all([
     fetchStrapi<StrapiProfile | null>('profile', { locale: code, populate: '*' }),
     fetchStrapi<StrapiLink[]>('links', { 'pagination[pageSize]': PAGE_SIZE }),
     fetchStrapi<StrapiTranslation[]>('translations', { locale: code, 'pagination[pageSize]': PAGE_SIZE }),
@@ -166,11 +217,18 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
     fetchStrapi<StrapiTimeline[]>('educations', timelineParams),
     fetchStrapi<StrapiProject[]>('projects', {
       locale: code,
-      populate: '*',
+      // Comme populate '*', avec en plus le logo de chaque techno
+      'populate[image]': 'true',
+      'populate[gallery]': 'true',
+      'populate[logo]': 'true',
+      'populate[demo]': 'true',
+      'populate[github]': 'true',
+      'populate[languages][populate][logo][fields]': ['url', 'width', 'height', 'mime'],
       sort: ['date:desc'],
       'pagination[pageSize]': PAGE_SIZE,
     }),
     getSkills(),
+    getConfig(),
   ]);
 
   if (!profile) throw new Error(`Aucun profil publié dans Strapi pour la langue "${code}".`);
@@ -186,12 +244,14 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
       email: profile.email,
       image: resolveImage(profile.image),
       descriptionHtml: profile.description ? await renderMarkdown(profile.description) : '',
+      cvUrl: webUrl(profile.cvUrl, 'profil.cvUrl'),
     },
     links: links.map(({ name, url }) => ({ name, url })),
     experiences: mapTimeline(experiences, 'experience', code, t),
     educations: mapTimeline(educations, 'education', code, t),
     projects: await mapProjects(projects, locale),
     skills: skillCategories.map((group) => ({ ...group, name: t(group.name) })),
+    config,
   };
 }
 

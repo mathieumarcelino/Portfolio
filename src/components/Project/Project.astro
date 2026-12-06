@@ -7,25 +7,35 @@ import { faArrowRight, faLink } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg } from '../../lib/icons';
 import StatusBadge from '../StatusBadge/StatusBadge.astro';
 import StrapiImage from '../StrapiImage.astro';
-import TechTag from '../TechTag/TechTag.astro';
 import type { ProjectData, Translator } from '../../lib/types';
 
 interface Props {
   projects: ProjectData[];
   t: Translator;
+  /** Titre de la section affiché (single type Configuration de Strapi). */
+  showTitle?: boolean;
 }
 
-const { projects, t } = Astro.props;
+const { projects, t, showTitle = true } = Astro.props;
+
+// Titre de section seulement s'il est affiché (Configuration) et traduit dans Strapi ; sinon, pas de
+// titre et les noms de projets passent en h2 (pas de saut h1 -> h3).
+const hasTitle = showTitle && t.has('Projects');
+const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 
-<section class="b-1" id="projets">
-  <div class="cont-title">
-    <h2 class="text-1">{t('Projects')}</h2>
-  </div>
+<section class="b-1 project-section" id="projets">
+  {
+    hasTitle && (
+      <div class="cont-title">
+        <h2 class="text-1">{t('Projects')}</h2>
+      </div>
+    )
+  }
   <ul class="project-item-cont">
     {
-      projects.map((project) => (
-        <li class="project-item">
+      projects.map((project, i) => (
+        <li class="project-item" style={`--i:${i}`}>
           <div class="project-image-cont">
             {project.image ? (
               <StrapiImage
@@ -43,11 +53,11 @@ const { projects, t } = Astro.props;
           <div class="project-text-cont">
             <div class="project-top">
               {/* Lien étiré : toute la carte mène à la page du projet */}
-              <h3 class="text-2 project-name">
+              <ItemHeading class="text-2 project-name">
                 <a class="project-card-link" href={project.path}>
                   {project.name}
                 </a>
-              </h3>
+              </ItemHeading>
               {project.inProgress ? (
                 <StatusBadge label={t('In progress')} pulse class="project-status" />
               ) : (
@@ -56,10 +66,21 @@ const { projects, t } = Astro.props;
             </div>
             <p class="text-4 project-description">{project.description}</p>
             <div class="project-foot">
+              {/* Technos : mini-tuiles comme celles de la page projet (logo dans
+                  un carré teinté de la couleur de la techno, sinon un disque) */}
               {project.languages.length > 0 && (
-                <ul class="tech-tags">
+                <ul class="project-card-techs">
                   {project.languages.map((language) => (
-                    <TechTag name={language.name} color={language.color} />
+                    <li class="project-card-tech" style={{ '--tech': language.color }}>
+                      <span class="project-card-tech-logo">
+                        {language.logo ? (
+                          <StrapiImage image={language.logo} alt="" class="project-card-tech-img" height={18} />
+                        ) : (
+                          <span class="project-card-tech-disc" aria-hidden="true" />
+                        )}
+                      </span>
+                      {language.name}
+                    </li>
                   ))}
                 </ul>
               )}

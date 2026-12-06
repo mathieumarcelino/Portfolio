@@ -5,12 +5,13 @@
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer/Footer.astro';
 import Nav from '../components/Nav/Nav.astro';
-import { getLocales, getTranslator } from '../lib/content';
+import { getLocales, getPageDataCached } from '../lib/content';
 import { toOgLocale } from '../lib/seo';
 
 const locales = await getLocales();
 const locale = locales.find((l) => l.isDefault) ?? locales[0];
-const t = await getTranslator(locale.code);
+// Les réseaux du footer viennent des données de la page d'accueil
+const { t, links } = await getPageDataCached(locale, locales);
 const message = t('Page not found');
 ---
 
@@ -39,7 +40,7 @@ const message = t('Page not found');
       </div>
     </main>
     <div class="el-1">
-      <Footer t={t} />
+      <Footer links={links} t={t} />
     </div>
   </div>
 </Base>

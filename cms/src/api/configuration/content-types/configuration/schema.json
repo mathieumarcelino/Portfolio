@@ -1,0 +1,41 @@
+{
+  "kind": "singleType",
+  "collectionName": "configurations",
+  "info": {
+    "singularName": "configuration",
+    "pluralName": "configurations",
+    "displayName": "Configuration",
+    "description": "Réglages du site, communs à toutes les langues. maintenance : le site n'affiche plus qu'une page de maintenance. Sections : afficher ou masquer chaque section de l'accueil, ou seulement son titre. Pris en compte au prochain build."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "maintenance": {
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    "projects": {
+      "type": "component",
+      "component": "settings.section",
+      "repeatable": false
+    },
+    "experiences": {
+      "type": "component",
+      "component": "settings.section",
+      "repeatable": false
+    },
+    "educations": {
+      "type": "component",
+      "component": "settings.section",
+      "repeatable": false
+    },
+    "skills": {
+      "type": "component",
+      "component": "settings.section",
+      "repeatable": false
+    }
+  }
+}

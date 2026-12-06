@@ -20,6 +20,8 @@ export interface StrapiProfile {
   email: string;
   description: string | null;
   image: StrapiMedia | null;
+  /** Adresse du CV en ligne (champ facultatif, propre à chaque langue). */
+  cvUrl?: string | null;
 }
 
 export interface StrapiLink {
@@ -40,9 +42,7 @@ export interface StrapiTimeline {
   beginning: string;
   ending: string | null;
   isCurrent: boolean;
-  isList: boolean;
   isYearly: boolean;
-  achievements: { value: string }[];
   logo: StrapiMedia | null;
 }
 
@@ -66,7 +66,7 @@ export interface StrapiProject {
   inProgress?: boolean | null;
   url: string | null;
   github: { name: string | null; url: string }[] | null;
-  languages: { name: string; boxColor: string; textColor: string }[] | null;
+  languages: { name: string; color: string; logo?: StrapiMedia | null }[] | null;
   image: StrapiMedia | null;
 }
 
@@ -74,7 +74,7 @@ export interface StrapiSkillCategory {
   name: string;
   order: number | null;
   /** Dans l'ordre choisi par glisser-déposer dans l'admin Strapi. */
-  technologies: { name: string; boxColor: string }[] | null;
+  technologies: { name: string; color: string; logo?: StrapiMedia | null }[] | null;
 }
 
 // --- Données consommées par les composants ---
@@ -91,7 +91,13 @@ export interface ImageData {
   isSvg: boolean;
 }
 
-export type Translator = (key: string) => string;
+/** t(clé) : traduction Strapi, ou la clé elle-même si elle manque.
+ *  t.has(clé) : vrai si la clé a une traduction non vide (sert à masquer un
+ *  titre de section non traduit plutôt que d'afficher la clé). */
+export interface Translator {
+  (key: string): string;
+  has(key: string): boolean;
+}
 
 export interface LocaleData {
   code: string;
@@ -108,6 +114,8 @@ export interface ProfileData {
   image: ImageData | null;
   /** Description du profil, déjà convertie de Markdown en HTML au build. */
   descriptionHtml: string;
+  /** Adresse http(s) du CV, ou null : pas de ligne « Télécharger mon CV ». */
+  cvUrl: string | null;
 }
 
 export interface LinkData {
@@ -132,7 +140,7 @@ export interface TimelineData {
 export interface SkillGroup {
   /** Nom du domaine, déjà traduit. */
   name: string;
-  skills: { name: string; color: string }[];
+  skills: { name: string; color: string; logo: ImageData | null }[];
 }
 
 export interface ProjectData {
@@ -148,7 +156,7 @@ export interface ProjectData {
   image: ImageData | null;
   github: { name: string | null; url: string }[];
   /** Technos du projet ; color : code hexadécimal sûr (voir techColor). */
-  languages: { name: string; color: string }[];
+  languages: { name: string; color: string; logo: ImageData | null }[];
   /** Identifiant commun aux langues : relie les versions d'un même projet. */
   documentId: string;
   slug: string;
@@ -163,6 +171,36 @@ export interface ProjectData {
   demo: ImageData | null;
 }
 
+/** Affichage d'une section de l'accueil (composant Strapi settings.section). */
+export interface StrapiSection {
+  visible: boolean | null;
+  showTitle: boolean | null;
+}
+
+/** Single type Configuration, commun aux langues. Sections non renseignées : null. */
+export interface StrapiConfiguration {
+  maintenance: boolean | null;
+  projects?: StrapiSection | null;
+  experiences?: StrapiSection | null;
+  educations?: StrapiSection | null;
+  skills?: StrapiSection | null;
+}
+
+export type SectionName = 'projects' | 'experiences' | 'educations' | 'skills';
+
+export interface SectionSettings {
+  /** Section affichée. */
+  visible: boolean;
+  /** Titre de la section affiché (s'il est aussi traduit). */
+  showTitle: boolean;
+}
+
+export interface SiteConfig {
+  /** Le site n'affiche plus qu'une page de maintenance. */
+  maintenance: boolean;
+  sections: Record<SectionName, SectionSettings>;
+}
+
 export interface PageData {
   locale: LocaleData;
   locales: LocaleData[];
@@ -173,4 +211,5 @@ export interface PageData {
   educations: TimelineData[];
   projects: ProjectData[];
   skills: SkillGroup[];
+  config: SiteConfig;
 }

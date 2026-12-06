@@ -1,9 +1,14 @@
 ---
+// En-tête de l'accueil en quatre tuiles (bento) : photo, présentation,
+// contact (écrire ; télécharger le CV si son adresse est renseignée),
+// réseaux sociaux. À l'ouverture, les tuiles apparaissent l'une
+// après l'autre, le nom est tapé à la machine puis les mots en gras de la
+// présentation sont surlignés. Animations CSS uniquement (Profile.css),
+// coupées avec « réduire les animations ».
 import './Profile.css';
-import { faEnvelope, faFile } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faArrowUpRightFromSquare, faEnvelope, faFile } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg, socialIcon } from '../../lib/icons';
-import { getImage } from 'astro:assets';
-import StrapiImage from '../StrapiImage.astro';
+import ProfilePhoto from './ProfilePhoto.astro';
 import type { LinkData, ProfileData, Translator } from '../../lib/types';
 
 interface Props {
@@ -14,118 +19,125 @@ interface Props {
 
 const { profile, links, t } = Astro.props;
 
-// Avatar : 87 px de haut, décalé de 13 % vers la droite et calé en bas d'un
-// disque de 90 px, entouré d'un anneau de 98 px. Ces tailles sont passées au
-// CSS (variables --disc, --ring, --ring-offset, --avatar-h).
-// L'anneau est masqué là où l'avatar le chevauche (main, bras), grâce à la
-// silhouette de l'image épaissie de 2,5 px : la découpe suit n'importe quelle
-// photo. Seules les parties qui sortent du disque (au-delà de CLIP_R, juste
-// avant le bord intérieur de l'anneau) sont épaissies : un bord d'avatar qui
-// longe le disque (bas du buste) ne grignote pas l'anneau.
-const DISC = 90;
-const RING = 98;
-const RING_STROKE = 2;
-const RING_OFFSET = (RING - DISC) / 2;
-const RING_R = RING / 2 - RING_STROKE / 2;
-const CLIP_R = RING_R - RING_STROKE / 2 - 1;
-const AVATAR_HEIGHT = 87;
-const avatarVars = `--disc:${DISC}px;--ring:${RING}px;--ring-offset:${RING_OFFSET}px;--avatar-h:${AVATAR_HEIGHT}px`;
-const avatarWidth = profile.image ? Math.round((AVATAR_HEIGHT * profile.image.width) / profile.image.height) : 0;
-const ringMask =
-  profile.image && !profile.image.isSvg
-    ? await getImage({ src: profile.image.buildSrc, width: avatarWidth, height: AVATAR_HEIGHT, format: 'webp' })
-    : null;
+// Machine à écrire : chaque caractère apparaît à son tour (--t, en ms) ; le
+// curseur se place juste après le dernier caractère tapé (pendant --s ms),
+// puis clignote sans fin après le dernier. Rythme légèrement irrégulier,
+// comme une vraie frappe (déterministe : même rendu à chaque build).
+const TYPE_START = 450;
+type Typed = { char: string; t: number; s: number; last?: boolean };
+let time = TYPE_START;
+const type = (char: string, i: number): Typed => {
+  const step = 35 + ((i * 37) % 5) * 9 + (char === ' ' ? 60 : 0);
+  const item = { char, t: time, s: step };
+  time += step;
+  return item;
+};
+let n = 0;
+// Un mot = ses lettres (jamais coupées), suivi de l'espace tapé avant le mot suivant
+const words = profile.fullName.split(' ').map((word, w, all) => ({
+  letters: [...word].map((char) => type(char, n++)),
+  space: w < all.length - 1 ? type(' ', n++) : null,
+}));
+const lastLetter = words.at(-1)?.letters.at(-1);
+if (lastLetter) lastLetter.last = true;
+const typingEnd = time;
+
+const [emailUser, ...emailDomain] = profile.email.split('@');
+
+// Nombre de réseaux (classe profile-socials--n1 à --n7, 7 = « 7 ou plus ») :
+// Profile.css en déduit le nombre de boutons par ligne selon la place.
+const linkCount = Math.min(links.length, 7);
+
+// CV en ligne (champ cvUrl du profil Strapi, déjà validé : http(s) seulement) :
+// sans adresse, pas de ligne « Télécharger mon CV ». Le domaine sert de sous-titre.
+const cvHost = profile.cvUrl ? new URL(profile.cvUrl).host : null;
 ---
 
-<!-- En-tête en deux box (bento) : identité à gauche, présentation à droite -->
-<section class="profile-bento">
-  <div class="b-2 profile-card">
-    <div class="profile-avatar" style={avatarVars}>
-      <div class="card-image-background"></div>
-      <svg class="card-image-ring" viewBox={`0 0 ${RING} ${RING}`} aria-hidden="true">
-        {
-          ringMask && (
-            <defs>
-              <filter id="avatar-halo" x="-10%" y="-10%" width="120%" height="120%">
-                <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="halo" />
-                <feFlood flood-color="black" />
-                <feComposite in2="halo" operator="in" />
-              </filter>
-              {/* Tout sauf le disque de rayon CLIP_R centré sur l'anneau */}
-              <clipPath id="avatar-outside-disc" clipPathUnits="userSpaceOnUse">
-                <path
-                  clip-rule="evenodd"
-                  d={`M0 0H${RING}V${RING}H0Z M${RING / 2 - CLIP_R} ${RING / 2}a${CLIP_R} ${CLIP_R} 0 1 0 ${2 * CLIP_R} 0a${CLIP_R} ${CLIP_R} 0 1 0 ${-2 * CLIP_R} 0Z`}
-                />
-              </clipPath>
-              <mask id="avatar-ring-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={RING} height={RING}>
-                <rect width={RING} height={RING} fill="white" />
-                {/* Découpe avant épaississement : le filtre s'applique au groupe */}
-                <g filter="url(#avatar-halo)">
-                  {/* Même position que .card-image, dans le repère de l'anneau */}
-                  <image
-                    href={ringMask.src}
-                    x={RING_OFFSET + DISC * 0.13}
-                    y={RING_OFFSET + DISC - AVATAR_HEIGHT}
-                    width={avatarWidth}
-                    height={AVATAR_HEIGHT}
-                    clip-path="url(#avatar-outside-disc)"
-                  />
-                </g>
-              </mask>
-            </defs>
-          )
-        }
-        <circle
-          cx={RING / 2}
-          cy={RING / 2}
-          r={RING_R}
-          stroke-width={RING_STROKE}
-          mask={ringMask ? 'url(#avatar-ring-mask)' : undefined}
-        />
-      </svg>
+<section class="profile">
+  <ProfilePhoto profile={profile} />
+
+  <div class="b-2 profile-tile profile-intro" style="--i:1">
+    <p class="profile-job">{profile.job}</p>
+    {/* Les caractères sont le vrai texte du titre (SEO) : seule leur apparition
+        est animée. aria-label fixe le nom lu : le curseur (pseudo-élément sur
+        chaque caractère) pourrait sinon faire épeler le nom lettre par lettre. */}
+    <h1 class="profile-name" aria-label={profile.fullName}>
+      <span class="profile-caret-start" style={`--s:${TYPE_START}ms`}></span>
       {
-        profile.image && (
-          // Affiché à AVATAR_HEIGHT px de haut ; probable élément LCP : chargé en priorité.
-          <StrapiImage
-            image={profile.image}
-            alt={profile.fullName}
-            class="card-image"
-            height={AVATAR_HEIGHT}
-            loading="eager"
-            fetchpriority="high"
-          />
-        )
-      }
-    </div>
-    <h1 class="text-2 profile-name">{profile.fullName}</h1>
-    <p class="text-3 profile-job">{profile.job}</p>
-    <a href={`mailto:${profile.email}`} class="text-4 link profile-email">{profile.email}</a>
-    <div class="profile-links">
-      {
-        links.map((link) => (
-          <a href={link.url} target="_blank" rel="noreferrer" class="profile-links-link link">
-            <Fragment set:html={iconSvg(socialIcon(link.name), ['link'])} />
-            <span class="sr-only">
-              {link.name} ({t('opens in a new tab')})
+        words.map(({ letters, space }) => (
+          <>
+            <span class="profile-word">
+              {letters.map(({ char, t: at, s: step, last }) => (
+                <span class:list={['profile-char', { 'profile-char--last': last }]} style={`--t:${at}ms;--s:${step}ms`}>
+                  {char}
+                </span>
+              ))}
             </span>
-          </a>
+            {space && (
+              <span class="profile-char" style={`--t:${space.t}ms;--s:${space.s}ms`}>
+                {' '}
+              </span>
+            )}
+          </>
         ))
       }
-    </div>
+    </h1>
+    <div class="text-quote profile-quote" style={`--marker-delay:${typingEnd + 200}ms`} set:html={profile.descriptionHtml} />
   </div>
-  <div class="b-2 profile-about">
-    <div class="text-quote" set:html={profile.descriptionHtml} />
-    <div class="profile-actions">
-      <a href={`mailto:${profile.email}`} class="profile-btn btn">
-        <span>{t('Contact')}</span>
-        <Fragment set:html={iconSvg(faEnvelope)} />
+
+  {/* Contact : deux actions en lignes cliquables (icône, titre, sous-titre, flèche) */}
+  <ul class="b-2 profile-tile profile-contact" style="--i:2">
+    <li>
+      <a href={`mailto:${profile.email}`} class="profile-action profile-action--primary">
+        <span class="profile-action-icon" set:html={iconSvg(faEnvelope)} />
+        <span class="profile-action-text">
+          <span class="profile-action-title">{t('Contact')}</span>
+          {/* Sur écran étroit, l'adresse passe à la ligne après le @ plutôt qu'au milieu d'un mot */}
+          <span class="profile-action-sub">
+            {emailUser}
+            {emailDomain.length > 0 && (
+              <>
+                @<wbr />
+                {emailDomain.join('@')}
+              </>
+            )}
+          </span>
+        </span>
+        <span class="profile-action-arrow" set:html={iconSvg(faArrowRight)} />
       </a>
-      <a href="https://cv.mathi3u.com/" target="_blank" rel="noreferrer" class="profile-btn profile-btn--ghost">
-        <span>{t('CV')}</span>
-        <Fragment set:html={iconSvg(faFile)} />
-        <span class="sr-only"> ({t('opens in a new tab')})</span>
-      </a>
-    </div>
-  </div>
+    </li>
+    {
+      profile.cvUrl && (
+        <li>
+          <a href={profile.cvUrl} target="_blank" rel="noreferrer" class="profile-action profile-action--cv">
+            <span class="profile-action-icon" set:html={iconSvg(faFile)} />
+            <span class="profile-action-text">
+              <span class="profile-action-title">{t('CV')}</span>
+              <span class="profile-action-sub">{cvHost}</span>
+            </span>
+            <span class="profile-action-arrow" set:html={iconSvg(faArrowUpRightFromSquare)} />
+            <span class="sr-only"> ({t('opens in a new tab')})</span>
+          </a>
+        </li>
+      )
+    }
+  </ul>
+
+  {
+    links.length > 0 && (
+      <div class={`b-2 profile-tile profile-socials profile-socials--n${linkCount}`} style="--i:3">
+        <ul class="profile-socials-list">
+          {links.map((link) => (
+            <li>
+              <a href={link.url} target="_blank" rel="noreferrer" class="profile-social">
+                <Fragment set:html={iconSvg(socialIcon(link.name))} />
+                <span class="profile-social-name">{link.name}</span>
+                <span class="sr-only"> ({t('opens in a new tab')})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 </section>

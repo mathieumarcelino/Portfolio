@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_settings_sections",
+  "info": {
+    "displayName": "Section",
+    "icon": "layout",
+    "description": "Affichage d'une section de l'accueil : la section entière, ou seulement son titre."
+  },
+  "options": {},
+  "attributes": {
+    "visible": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    "showTitle": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    }
+  },
+  "config": {}
+}

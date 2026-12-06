@@ -1,70 +1,165 @@
-/* Box Compétences : un sous-titre par domaine, puis les technos en pastilles
-   (composant TechTag, partagé avec les cartes de projet). */
-.skill-group + .skill-group {
-    margin-top: var(--space-3);
+/* Box Compétences : une étagère grise par domaine (nom et nombre à gauche,
+   tuiles des technos à droite), le nom au-dessus des tuiles sur mobile. */
+/* Arrivée, après Expériences et Formation : la box, puis les étagères,
+   puis leurs tuiles une à une */
+.skills {
+    --box-delay: 840ms;
+    animation: skills-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--box-delay) backwards;
 }
 
-.skill-category {
-    margin-bottom: var(--space-1);
+.skills-rows {
+    display: grid;
+    gap: var(--space-1);
 }
 
-/* Survol d'une pastille (appareils avec souris uniquement) : le point grossit
-   et la bordure prend la couleur de la techno ; tant que la souris reste,
-   une onde douce part du point toutes les 1,8 s. Les pastilles des cartes de
-   projet n'ont pas cet effet (la carte entière a déjà son survol). */
+.skills-row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    animation: skills-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--box-delay) + 150ms + var(--g) * 120ms);
+}
+
+.skills-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-left: 8px;
+}
+
+.skills-title {
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* Nombre de technos, sur fond blanc (le violet pâle se perd sur le gris) */
+.skills-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-link);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.skill-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.skill-tiles > .skill-tile {
+    margin: 0;
+}
+
+/* Tuile : --tech est la couleur de la techno (Strapi), mélangée à
+   --color-surface comme les pastilles des projets. Le nom garde
+   --color-text, donc reste lisible (AA) quelle que soit la couleur. */
+.skill-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 10px 6px 6px;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    animation: skills-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--box-delay) + 300ms + var(--g) * 120ms + min(var(--i), 12) * 50ms);
+    transition: border-color 0.2s;
+}
+
+.skill-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--tech) 15%, var(--color-surface));
+}
+
+/* Logo SVG à sa proportion, dans un carré de 24 px */
+.skill-logo-img {
+    display: block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+/* Sans logo : un disque de la couleur de la techno */
+.skill-logo--default {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--tech);
+    /* Liseré discret : une couleur très sombre ou très claire reste visible */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+.skill-name {
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* Survol (appareils avec souris) : la bordure prend la couleur de la techno */
 @media (hover: hover) {
-    .skills .tech-tag {
-        transition: border-color 0.25s;
-    }
-
-    .skills .tech-tag-dot {
-        position: relative;
-        transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
-    }
-
-    .skills .tech-tag-dot::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        background: var(--tech);
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    .skills .tech-tag:hover {
-        border-color: color-mix(in srgb, var(--tech) 75%, transparent);
-    }
-
-    .skills .tech-tag:hover .tech-tag-dot {
-        transform: scale(1.2);
-    }
-
-    .skills .tech-tag:hover .tech-tag-dot::after {
-        animation: skill-dot-ping 1.8s cubic-bezier(0, 0, 0.2, 1) 0.25s infinite;
+    .skill-tile:hover {
+        border-color: color-mix(in srgb, var(--tech) 70%, transparent);
     }
 }
 
-@keyframes skill-dot-ping {
-    0% {
-        transform: scale(1);
-        opacity: 0.5;
-    }
+@keyframes skills-in {
+    from { opacity: 0; transform: translateY(12px); }
+}
 
-    70%,
-    100% {
-        transform: scale(2.6);
-        opacity: 0;
+/* Tablette : colonne des noms plus étroite */
+@media screen and (max-width: 1024px) {
+    .skills-row {
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: var(--space-2);
     }
 }
 
-/* Réduire les animations : seul le changement de couleur de la bordure reste */
+/* Mobile : le nom du domaine au-dessus de ses tuiles */
+@media screen and (max-width: 600px) {
+    .skills-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: var(--space-1);
+    }
+
+    .skills-head {
+        padding: 4px 0 0 6px;
+    }
+
+    .skill-tiles {
+        grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .skills .tech-tag:hover .tech-tag-dot {
-        transform: none;
-    }
-
-    .skills .tech-tag:hover .tech-tag-dot::after {
+    .skills,
+    .skills-row,
+    .skill-tile {
         animation: none;
     }
 }

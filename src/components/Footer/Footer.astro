@@ -1,15 +1,42 @@
 ---
-import type { Translator } from '../../lib/types';
+// Footer sur une ligne : le nom du site à gauche, les réseaux en boutons
+// carrés au centre, « Revenir en haut » à droite (texte violet). Empilé et
+// centré sur mobile. À l'ouverture, juste après la box Compétences, la box
+// apparaît en fondu puis ses trois éléments un à un.
+import './Footer.css';
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
+import { iconSvg, socialIcon } from '../../lib/icons';
+import type { LinkData, Translator } from '../../lib/types';
 
 interface Props {
+  links: LinkData[];
   t: Translator;
 }
 
-const { t } = Astro.props;
+const { links, t } = Astro.props;
 ---
 
-<footer class="b-1">
-  <div class="footer">
-    <p class="footer-text text-4">{t('Developed by mathi3u.com')}</p>
-  </div>
+<footer class="b-1 footer">
+  <p class="footer-name" style="--i:0">mathi3u.com</p>
+  {
+    links.length > 0 && (
+      <ul class="footer-socials" style="--i:1">
+        {links.map((link) => (
+          <li>
+            <a href={link.url} target="_blank" rel="noreferrer" class="footer-social" title={link.name}>
+              <Fragment set:html={iconSvg(socialIcon(link.name))} />
+              <span class="sr-only">
+                {link.name} ({t('opens in a new tab')})
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {/* Haut de page : la page n'a pas besoin de JS (« # » ramène en haut) */}
+  <a href="#" class="footer-top link" style="--i:2">
+    {t('Back to top')}
+    <Fragment set:html={iconSvg(faArrowUp)} />
+  </a>
 </footer>

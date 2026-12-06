@@ -1,10 +1,13 @@
-/* Cartes de la section Projets : image encadrée, nom et année (ou pastille
-   « En cours »), description sur deux lignes au plus, technologies et flèche
-   en bas. Grille de cartes de même hauteur : autant de colonnes de 260 px
-   minimum que la largeur le permet (4 sur grand écran, 1 sur mobile). */
+/* Cartes de la section Projets, sur fond gris : image encadrée, nom et année
+   (ou pastille « En cours »), description sur deux lignes au plus,
+   technologies et flèche en bas. Grille de cartes de même hauteur : autant
+   de colonnes de 300 px minimum que la largeur le permet (3 sur ordinateur,
+   2 sur tablette, 1 sur mobile). */
 .project-item-cont{
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    /* min() : sous 300 px de large (petits téléphones), une carte prend
+       toute la place au lieu de déborder de la page */
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: var(--space-4);
     margin: 0;
     padding: 0;
@@ -16,22 +19,49 @@
     margin: 0;
 }
 
+/* Arrivée sur le site : la box Projets apparaît brièvement (fondu et
+   petite montée), juste avant ses cartes */
+.project-section{
+    animation: project-section-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards;
+}
+
+@keyframes project-section-in{
+    from{ opacity: 0; transform: translateY(12px); }
+}
+
+/* Arrivée sur le site : comme les tuiles de l'en-tête, les cartes
+   apparaissent l'une après l'autre (--i : rang de la carte, posé par
+   Project.astro), pendant la frappe du nom. fill-mode backwards : l'état
+   de départ s'applique pendant le délai, puis l'animation ne retient plus
+   rien, ce qui laisse le transform du survol fonctionner. */
+.project-item{
+    animation: project-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(450ms + min(var(--i, 0), 8) * 90ms);
+}
+
+@keyframes project-in{
+    from{ opacity: 0; transform: translateY(20px) scale(0.97); }
+}
+
 .project-item{
     display: flex;
     flex-direction: column;
     gap: 14px;
     padding: 12px;
     border-radius: var(--radius-md);
-    outline: 1px solid var(--color-border);
+    background: var(--color-bg);
     /* Repère du lien étiré (.project-card-link::after) */
     position: relative;
-    transition: outline-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    transition: background-color 0.2s, transform 0.2s;
 }
 
 .project-image-cont{
     aspect-ratio: 16 / 10;
+    box-sizing: border-box;
+    /* Contour de l'image : la détache du fond gris de la carte */
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--color-bg);
+    background: var(--color-surface);
     overflow: hidden;
 }
 
@@ -40,6 +70,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-image-default{
@@ -107,6 +138,64 @@
     padding-top: 6px;
 }
 
+/* Technos : mini-tuiles blanches sur le gris de la carte, comme les tuiles
+   de la page projet. --tech : couleur de la techno (Strapi), mélangée à
+   --color-surface pour le carré du logo ; le nom garde --color-text (AA). */
+.project-card-techs{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-card-techs li:not(:last-child){
+    margin-bottom: 0;
+}
+
+.project-card-tech{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.project-card-tech-logo{
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--tech) 15%, var(--color-surface));
+}
+
+.project-card-tech-img{
+    display: block;
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+/* Sans logo : un disque de la couleur de la techno */
+.project-card-tech-disc{
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--tech);
+    /* Liseré discret : une couleur très sombre ou très claire reste visible */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
 .project-arrow{
     display: flex;
     margin-left: auto;
@@ -144,12 +233,16 @@
     outline-offset: 2px;
 }
 
-/* Survol (appareils avec souris) : contour, ombre, carte et flèche bougent */
+/* Survol (appareils avec souris) : fond violet très pâle, comme les autres
+   boutons du site ; la carte se soulève, l'image zoome, la flèche glisse */
 @media (hover: hover){
     .project-item:hover{
-        outline-color: var(--color-primary);
-        box-shadow: var(--shadow-card-hover);
+        background: var(--color-primary-soft);
         transform: translateY(-2px);
+    }
+
+    .project-item:hover .project-image{
+        transform: scale(1.04);
     }
 
     .project-item:hover .project-arrow{
@@ -157,13 +250,22 @@
     }
 }
 
+/* Réduire les animations : ni arrivée, ni mouvement, ni zoom ; le fond
+   change seul au survol */
 @media (prefers-reduced-motion: reduce){
+    .project-section,
+    .project-item{
+        animation: none;
+    }
+
     .project-item,
+    .project-image,
     .project-arrow{
         transition: none;
     }
 
     .project-item:hover,
+    .project-item:hover .project-image,
     .project-item:hover .project-arrow{
         transform: none;
     }

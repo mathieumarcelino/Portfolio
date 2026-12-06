@@ -106,27 +106,27 @@ body{
   margin-top: var(--space-4);
 }
 
-/* Colonne de gauche : Expériences au-dessus de Formations (compactes) */
+/* Expériences et Formations (compactes) : empilées sur mobile et tablette,
+   côte à côte sur desktop. La box Compétences vient en dessous, pleine largeur. */
 .el-2-col{
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-content: start;
-  /* Sans cela, un texte long élargit la colonne au-delà de sa piste : elle
-     passe sous la box Compétences et fait déborder la page sur mobile. */
+  /* Sans cela, un texte long élargit la colonne au-delà de sa piste et fait
+     déborder la page sur mobile. */
   min-width: 0;
 }
 
 @media (min-width: 1025px){
-  .el-2{
+  .el-2-col{
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  /* Sans box Compétences : Expériences et Formations côte à côte, comme avant */
-  .el-2-col:only-child{
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* Une seule des boxes Expériences / Formation (Configuration Strapi) */
+.el-2-col.el-2-col--single{
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .cont-title{
@@ -170,7 +170,6 @@ body{
 
 /* Liens au milieu d'un texte : soulignés, car la couleur seule ne les
    distingue pas assez du texte voisin (contraste 2,4:1, WCAG 1.4.1). */
-.timeline-text-cont h3 a.link,
 .text-quote a{
   text-decoration: underline;
   text-decoration-thickness: 1px;

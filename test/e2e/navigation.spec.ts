@@ -14,7 +14,10 @@ test('changement de langue par le menu', async ({ page }) => {
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Camille Martin');
+  // Nom tapé à la machine : un seul texte, lu d'un bloc
+  const h1 = page.getByRole('heading', { level: 1 });
+  await expect(h1).toHaveText('Camille Martin');
+  await expect(h1).toHaveAccessibleName('Camille Martin');
 });
 
 test('le menu de langue se ferme avec Échap et au clic extérieur', async ({ page }) => {
@@ -94,31 +97,74 @@ test('meta SEO, hreflang et données structurées', async ({ page }) => {
   expect(jsonLd).toMatchObject({ '@type': 'Person', name: 'Camille Martin', worksFor: { name: 'Acme' } });
 });
 
-test('box Compétences : domaines dans l’ordre, pastilles, couleurs sûres', async ({ page }) => {
+test('box Compétences : une étagère par domaine, dans l’ordre, toutes visibles', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('section.skills');
   await expect(box.getByRole('heading', { level: 2 })).toHaveText('Compétences');
+  // Domaine vide masqué ; plus d'onglets
+  await expect(box.getByRole('tablist')).toHaveCount(0);
   await expect(box.getByRole('heading', { level: 3 })).toHaveText(['Front-end', 'Back-end', 'Outils']);
   await expect(box.getByRole('listitem')).toHaveText(['React', 'TypeScript', 'Symfony', 'Go', 'Docker', 'Git']);
+  for (const item of await box.getByRole('listitem').all()) await expect(item).toBeVisible();
+  // Nombre de technos par domaine, masqué aux lecteurs d'écran
+  await expect(box.locator('.skills-count')).toHaveText(['2', '2', '2']);
+  await expect(box.locator('.skills-count').first()).toHaveAttribute('aria-hidden', 'true');
+  // Logo SVG à gauche du nom ; sans logo, un disque de couleur
+  const react = box.getByRole('listitem').filter({ hasText: 'React' });
+  await expect(react.locator('img.skill-logo-img')).toHaveAttribute('src', /\/uploads\/acme\.svg$/);
+  await expect(react.locator('img.skill-logo-img')).toHaveAttribute('alt', '');
+  const logo = (await react.locator('.skill-logo').boundingBox())!;
+  const name = (await react.locator('.skill-name').boundingBox())!;
+  expect(logo.x + logo.width).toBeLessThanOrEqual(name.x);
+  await expect(box.getByRole('listitem').filter({ hasText: 'TypeScript' }).locator('.skill-logo--default')).toHaveCount(1);
   // La couleur invalide de « Git » n'est jamais insérée telle quelle
-  await expect(box.getByRole('listitem').filter({ hasText: 'Git' })).toHaveAttribute(
-    'style',
-    '--tech:var(--color-border)',
-  );
-  // Expériences et Formations compactes : plus de liste de réalisations
-  await expect(page.locator('.timeline-item li')).toHaveCount(0);
+  await expect(box.getByRole('listitem').filter({ hasText: 'Git' })).toHaveAttribute('style', /^--tech:var\(--color-border\)/);
+});
+
+test('contact : écrire, et télécharger le CV seulement si son adresse est renseignée', async ({ page }) => {
+  await page.goto('/');
+  const contact = page.locator('.profile-contact');
+  await expect(contact.getByRole('link', { name: /Me contacter/ })).toHaveAttribute('href', 'mailto:camille@example.com');
+  const cv = contact.getByRole('link', { name: /Télécharger mon CV/ });
+  await expect(cv).toHaveAttribute('href', 'https://cv.example.com/');
+  await expect(cv).toHaveAttribute('target', '_blank');
+  await expect(cv).toContainText('cv.example.com');
+  // Pas d'adresse de CV en anglais : une seule action
+  await page.goto('/en/');
+  await expect(page.locator('.profile-contact').getByRole('link')).toHaveCount(1);
+});
+
+test('titre de section non traduit dans Strapi : masqué, et les éléments passent en h2', async ({ page }) => {
+  // Français : titres traduits, éléments en h3
+  await page.goto('/');
+  await expect(page.locator('.cont-title h2')).toHaveText(['Projets', 'Expériences', 'Formations', 'Compétences']);
+  await expect(page.getByRole('heading', { level: 3, name: 'Projet Alpha' })).toBeVisible();
+  // Anglais (données partiellement traduites) : aucun titre affiché, pas la clé brute
+  await page.goto('/en/');
+  await expect(page.locator('.cont-title')).toHaveCount(0);
+  await expect(page.getByText('Projects', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: 'Project Alpha' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(0);
+});
+
+test('Expériences et Formations compactes : plus de liste de réalisations', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.timeline-row li')).toHaveCount(0);
 });
 
 test('un détail d’expérience très long revient à la ligne sans rien faire déborder', async ({ page }) => {
   await page.goto('/');
-  const detail = page.locator('.timeline-subtext').first();
+  const detail = page.locator('.timeline-detail').first();
   const before = (await detail.boundingBox())!.height;
   await detail.evaluate((el) => {
     el.lastChild!.textContent = ' Alternance (2019-2023) puis CDI, développement full-stack PHP/Symfony et React. '.repeat(4);
   });
   // Le texte passe sur plusieurs lignes au lieu d'être coupé
   expect((await detail.boundingBox())!.height).toBeGreaterThan(before * 2);
-  // Aucun défilement horizontal de la page
+  // Ni la pastille ni la ligne ne débordent, ni la page
+  const row = (await page.locator('.timeline-row').first().boundingBox())!;
+  const box = (await detail.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // La colonne Expériences / Formations ne passe pas sous la box Compétences
   const col = (await page.locator('.el-2-col').boundingBox())!;
@@ -126,22 +172,45 @@ test('un détail d’expérience très long revient à la ligne sans rien faire 
   if (skills.x > col.x) expect(col.x + col.width).toBeLessThanOrEqual(skills.x);
 });
 
-test('sans détail, une expérience n’affiche pas de séparateur en trop', async ({ page }) => {
+test('une expérience affiche période, durée et détail seulement s’ils existent', async ({ page }) => {
   await page.goto('/');
-  const subtexts = page.locator('section').filter({ hasText: 'Expériences' }).locator('.timeline-subtext');
-  // Avec détail : période ● durée ● détail
-  await expect(subtexts.nth(0).locator('.text-separator')).toHaveCount(2);
-  // Sans détail : période ● durée, rien après
-  await expect(subtexts.nth(1).locator('.text-separator')).toHaveCount(1);
-  await expect(subtexts.nth(1)).toHaveText(/4\sans,?\s*$/);
+  const rows = page.locator('section').filter({ hasText: 'Expériences' }).locator('.timeline-row');
+  // Avec détail : durée et pastille
+  await expect(rows.nth(0).locator('.timeline-duration')).toHaveCount(1);
+  await expect(rows.nth(0).locator('.timeline-detail')).toHaveCount(1);
+  // Sans détail : la durée seule
+  await expect(rows.nth(1).locator('.timeline-duration')).toHaveText(/4\sans/);
+  await expect(rows.nth(1).locator('.timeline-detail')).toHaveCount(0);
 });
 
-test('sans détail, une formation n’affiche pas de séparateur', async ({ page }) => {
+test('une formation n’affiche pas de durée, et la période seule sans détail', async ({ page }) => {
   await page.goto('/');
-  const subtexts = page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: 'Formations' }) }).locator('.timeline-subtext');
-  // Avec détail : période ● détail (pas de durée pour les formations)
-  await expect(subtexts.nth(0).locator('.text-separator')).toHaveCount(1);
-  // Sans détail : la période seule
-  await expect(subtexts.nth(1).locator('.text-separator')).toHaveCount(0);
-  await expect(subtexts.nth(1)).toHaveText('2018 - 2021');
+  const rows = page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: 'Formations' }) }).locator('.timeline-row');
+  await expect(rows.locator('.timeline-duration')).toHaveCount(0);
+  await expect(rows.nth(0).locator('.timeline-detail')).toHaveCount(1);
+  await expect(rows.nth(1).locator('.timeline-extra')).toHaveCount(0);
+  await expect(rows.nth(1).locator('.timeline-when')).toHaveText('2018 - 2021');
+});
+
+test('footer : réseaux en boutons et retour en haut de page', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('href', 'https://github.com/example');
+  await expect(footer.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('target', '_blank');
+  await expect(footer.getByRole('link', { name: /nouvel onglet/ })).toHaveCount(3);
+  await expect(footer).not.toContainText('©');
+  await footer.getByRole('link', { name: 'Revenir en haut' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  // Page 404 : même footer, avec les réseaux
+  await page.goto('/404.html');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: /nouvel onglet/ })).toHaveCount(3);
+});
+
+test('cartes de projet : technos en mini-tuiles, avec leur logo ou un disque', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('.project-item').filter({ hasText: 'Projet Alpha' });
+  const techs = card.locator('.project-card-tech');
+  await expect(techs).toHaveText(['Go', 'TypeScript']);
+  await expect(techs.first().locator('img')).toHaveAttribute('src', /\/uploads\/acme\.svg$/);
+  await expect(techs.last().locator('.project-card-tech-disc')).toHaveCount(1);
 });

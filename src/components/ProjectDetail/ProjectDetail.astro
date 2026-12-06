@@ -1,16 +1,19 @@
 ---
-// Page d'un projet (option A) : en-tête, image et article à gauche, fiche à
-// droite (liens, technologies, année), alignée sur l'en-tête et visible au
-// défilement. Sur tablette et mobile, la fiche passe sous l'en-tête, avant
-// l'article.
+// Page d'un projet, en tuiles (bento) comme l'en-tête de l'accueil :
+// - à gauche, une colonne qui reste visible au défilement : identité
+//   (logo, titre, année ou pastille « en cours », description), liens en
+//   lignes d'action (comme Contact et CV à l'accueil), technos en tuiles ;
+// - à droite, la démo en grand, l'article, puis la galerie (la première
+//   image en grand carré, les suivantes en colonne à côté).
+// Logo et démo (Strapi) remplacent l'image principale ; sans eux, l'image
+// principale tient le rôle de la démo. Les tuiles apparaissent une à une.
+// Tablette et mobile : une seule colonne.
 import './ProjectDetail.css';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { faArrowLeft, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faArrowRight, faLink } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg } from '../../lib/icons';
 import StatusBadge from '../StatusBadge/StatusBadge.astro';
-import ImageGrid from '../ImageGrid/ImageGrid.astro';
 import StrapiImage from '../StrapiImage.astro';
-import TechTag from '../TechTag/TechTag.astro';
 import type { ProjectData, Translator } from '../../lib/types';
 
 interface Props {
@@ -21,14 +24,40 @@ interface Props {
 }
 
 const { project, homePath, t } = Astro.props;
-const hasLinks = Boolean(project.href) || project.github.length > 0;
-// Logo et démo (Strapi) : s'il y en a au moins un, ils remplacent l'image
-// principale, chacun dans sa box (logo en premier)
-const hasShowcase = Boolean(project.logo || project.demo);
-// Sans visuel, article ni galerie : pas de colonne de contenu (sinon sa
-// ligne de grille vide ajouterait un écart sous l'en-tête)
-const hasMain = hasShowcase || Boolean(project.image) || Boolean(project.contentHtml) || project.gallery.length > 0;
 
+// Liens du projet : le site (sous-titre : son adresse sans protocole), puis
+// les dépôts GitHub (sous-titre : le domaine)
+// Domaine d'une adresse saisie dans Strapi, sans « www. » ; adresse mal
+// formée : elle-même, sans protocole (le build ne doit pas échouer pour ça)
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host.replace(/^www\./, '');
+  } catch {
+    return url.replace(/^https?:\/\//, '');
+  }
+};
+const actions = [
+  ...(project.href
+    ? [{ kind: 'site', title: t('Visit website'), subtitle: project.linkLabel ?? project.href, href: project.href, icon: faLink, hint: '' }]
+    : []),
+  ...project.github.map((repo) => ({
+    kind: 'code',
+    title: `${t('Source code')}${repo.name ? ` ${repo.name}` : ''}`,
+    // Le domaine seul (github.com) : le chemin complet passerait sur deux lignes
+    subtitle: hostOf(repo.url),
+    href: repo.url,
+    icon: faGithub,
+    hint: 'GitHub, ',
+  })),
+];
+
+// Grand visuel : la démo ; à défaut, l'image principale, sauf si un logo la remplace
+const cover = project.demo ?? (project.logo ? null : project.image);
+const [first, ...rest] = project.gallery;
+const galleryAlt = (i: number) => (project.gallery.length > 1 ? `${project.name} (${i + 1}/${project.gallery.length})` : project.name);
+const hasMain = Boolean(cover) || Boolean(project.contentHtml) || project.gallery.length > 0;
+let tile = 0;
+const next = () => `--i:${tile++}`;
 ---
 
 <div class="project-page">
@@ -38,145 +67,132 @@ const hasMain = hasShowcase || Boolean(project.image) || Boolean(project.content
   </a>
 
   <div class:list={['project-layout', { 'project-layout--no-main': !hasMain }]}>
-    <header class="b-2 project-head">
-      <div class="project-title-row">
-        <h1 class="text-1 project-title">{project.name}</h1>
-        {/* Case « inProgress » cochée dans Strapi */}
+    <div class="project-side">
+      <header class="b-2 project-tile project-head" style={next()}>
         {
-          project.inProgress && (
+          project.logo && (
+            <StrapiImage
+              image={project.logo}
+              alt={`${t('Logo')} ${project.name}`}
+              class="project-logo"
+              width={72}
+              densities={[1, 2, 3]}
+              loading="eager"
+            />
+          )
+        }
+        <h1 class="project-title">{project.name}</h1>
+        {/* Case « inProgress » cochée dans Strapi : la pastille remplace l'année
+            (comme sur les cartes de l'accueil) */}
+        <div class="project-meta">
+          {project.inProgress ? (
             <StatusBadge label={t('In development')} pulse />
-          )
-        }
-      </div>
-      <p class="text-3 project-year">{project.year}</p>
-      <p class="project-lead">{project.description}</p>
-    </header>
-    <aside class="b-2 project-side" aria-label={t('Project details')}>
-      {
-        hasLinks && (
-          <div class="project-ctas">
-            {project.href && (
-              <a class="project-btn btn" href={project.href} target="_blank" rel="noopener noreferrer">
-                {t('Visit website')}
-                <Fragment set:html={iconSvg(faArrowUpRightFromSquare)} />
-                <span class="sr-only"> ({t('opens in a new tab')})</span>
-              </a>
-            )}
-            {project.github.map((repo) => (
-              <a class="project-btn project-btn--ghost" href={repo.url} target="_blank" rel="noreferrer">
-                <Fragment set:html={iconSvg(faGithub)} />
-                {t('Source code')}
-                {repo.name && ` ${repo.name}`}
-                <span class="sr-only"> (GitHub, {t('opens in a new tab')})</span>
-              </a>
-            ))}
-          </div>
-        )
-      }
-      <dl class="project-facts">
-        {
-          project.languages.length > 0 && (
-            <div>
-              <dt class="text-3 project-fact-title">{t('Technologies')}</dt>
-              <dd>
-                <ul class="tech-tags">
-                  {project.languages.map((language) => (
-                    <TechTag name={language.name} color={language.color} />
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          )
-        }
-        <div>
-          <dt class="text-3 project-fact-title">{t('Year')}</dt>
-          <dd class="text-4">{project.year}</dd>
+          ) : (
+            <p class="project-year">
+              <span class="sr-only">{t('Year')} : </span>
+              {project.year}
+            </p>
+          )}
         </div>
+        <p class="project-lead">{project.description}</p>
+      </header>
+      <aside class="project-aside" aria-label={t('Project details')}>
         {
-          project.href && (
-            <div>
-              <dt class="text-3 project-fact-title">{t('Website')}</dt>
-              <dd class="text-4">
-                <a class="link project-site-link" href={project.href} target="_blank" rel="noopener noreferrer">
-                  {project.linkLabel}
-                  <span class="sr-only"> ({t('opens in a new tab')})</span>
-                </a>
-              </dd>
+          actions.length > 0 && (
+            <div class="b-2 project-tile project-links" style={next()}>
+              <ul class="project-actions">
+                {actions.map((action) => (
+                  <li>
+                    <a
+                      class:list={['project-action', `project-action--${action.kind}`]}
+                      href={action.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span class="project-action-icon" set:html={iconSvg(action.icon)} />
+                      <span class="project-action-text">
+                        <span class="project-action-title">{action.title}</span>
+                        <span class="project-action-sub">{action.subtitle}</span>
+                      </span>
+                      <span class="project-action-arrow" set:html={iconSvg(faArrowRight)} />
+                      <span class="sr-only">
+                        {' '}
+                        ({action.hint}
+                        {t('opens in a new tab')})
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           )
         }
-      </dl>
-    </aside>
+        {/* Technos : tuiles comme la box Compétences de l'accueil (logo dans un
+            carré teinté de la couleur de la techno, sinon un disque) */}
+        {project.languages.length > 0 && (
+          <div class="b-2 project-tile project-techs-box" style={next()}>
+            <ul class="project-techs">
+              {project.languages.map((language) => (
+                <li class="project-tech" style={{ '--tech': language.color }}>
+                  <span class="project-tech-logo">
+                    {language.logo ? (
+                      <StrapiImage image={language.logo} alt="" class="project-tech-img" height={22} />
+                    ) : (
+                      <span class="project-tech-disc" aria-hidden="true" />
+                    )}
+                  </span>
+                  {language.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
 
     {
       hasMain && (
         <div class="project-main">
-          {
-            hasShowcase ? (
-              /* Côte à côte (bento) ; l'un au-dessus de l'autre sur mobile, logo en haut */
-              <div
-                class:list={[
-                  'project-showcase',
-                  {
-                    'project-showcase--single': !(project.logo && project.demo),
-                  },
-                ]}
-              >
-                {project.logo && (
-                  <div class="b-2 project-logo-box" style={`--ratio: ${(project.logo.width / project.logo.height).toFixed(4)}`}>
-                    <StrapiImage
-                      image={project.logo}
-                      alt={`${t('Logo')} ${project.name}`}
-                      class="project-logo"
-                      width={640}
-                      widths={[320, 640, 960]}
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                      loading="eager"
-                    />
-                  </div>
-                )}
-                {project.demo && (
-                  <div class="b-2 project-demo-box" style={`--ratio: ${(project.demo.width / project.demo.height).toFixed(4)}`}>
-                    {/* Probable élément LCP : chargé en priorité */}
-                    <StrapiImage
-                      image={project.demo}
-                      alt={`${t('Screenshot of')} ${project.name}`}
-                      class="project-demo-image"
-                      width={800}
-                      widths={[400, 800, 1200]}
-                      sizes="(max-width: 1024px) 100vw, 66vw"
-                      loading="eager"
-                      fetchpriority="high"
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              project.image && (
-                <div class="b-2 project-cover-box">
-                  {/* Probable élément LCP : chargé en priorité */}
-                  <StrapiImage
-                    image={project.image}
-                    alt={`${t('Screenshot of')} ${project.name}`}
-                    class="project-cover"
-                    width={1200}
-                    widths={[480, 800, 1200, 1600]}
-                    sizes="(max-width: 1024px) 100vw, 66vw"
-                    loading="eager"
-                    fetchpriority="high"
-                  />
-                </div>
-              )
-            )
-          }
-          {project.contentHtml && <article class="b-2 project-article" set:html={project.contentHtml} />}
-          {
-            project.gallery.length > 0 && (
-              <section class="b-2 project-gallery" aria-label={t('Gallery')}>
-                <ImageGrid images={project.gallery} alt={project.name} />
-              </section>
-            )
-          }
+          {cover && (
+            <div class="b-2 project-tile project-cover-box" style={next()}>
+              {/* Probable élément LCP : chargé en priorité */}
+              <StrapiImage
+                image={cover}
+                alt={`${t('Screenshot of')} ${project.name}`}
+                class="project-cover"
+                width={900}
+                widths={[480, 900, 1300]}
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+          )}
+          {project.contentHtml && (
+            <article class="b-2 project-tile project-article" style={next()} set:html={project.contentHtml} />
+          )}
+          {first && (
+            <section class="b-2 project-tile project-gallery" style={next()} aria-label={t('Gallery')}>
+              <StrapiImage
+                image={first}
+                alt={galleryAlt(0)}
+                class={`project-gallery-img project-gallery-img--big${rest.length === 0 ? ' project-gallery-img--solo' : ''}`}
+                width={900}
+                widths={[480, 900, 1300]}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+              />
+              {rest.map((image, i) => (
+                <StrapiImage
+                  image={image}
+                  alt={galleryAlt(i + 1)}
+                  class="project-gallery-img"
+                  width={320}
+                  widths={[240, 320, 480]}
+                  sizes="(max-width: 600px) 25vw, 16vw"
+                />
+              ))}
+            </section>
+          )}
         </div>
       )
     }

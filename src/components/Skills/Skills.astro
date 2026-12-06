@@ -1,30 +1,62 @@
 ---
+// Box Compétences : une étagère grise par domaine, nom et nombre de technos
+// à gauche (au-dessus sur mobile), technos à droite en petites tuiles
+// blanches : logo dans un carré teinté de la couleur Strapi, nom à droite.
+// Tout est visible d'un coup, sans JavaScript.
 import './Skills.css';
-import TechTag from '../TechTag/TechTag.astro';
+import StrapiImage from '../StrapiImage.astro';
 import type { SkillGroup, Translator } from '../../lib/types';
 
 interface Props {
   groups: SkillGroup[];
   t: Translator;
+  /** Titre de la section affiché (single type Configuration de Strapi). */
+  showTitle?: boolean;
 }
 
-const { groups, t } = Astro.props;
+const { groups, t, showTitle = true } = Astro.props;
+
+// Titre de section seulement s'il est affiché (Configuration) et traduit dans Strapi ; sinon, pas de
+// titre et les domaines passent en h2.
+const hasTitle = showTitle && t.has('Skills');
+const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 
 <section class="b-2 skills">
-  <div class="cont-title">
-    <h2 class="text-1">{t('Skills')}</h2>
-  </div>
   {
-    groups.map((group) => (
-      <div class="skill-group">
-        <h3 class="skill-category text-3">{group.name}</h3>
-        <ul class="tech-tags">
-          {group.skills.map((skill) => (
-            <TechTag name={skill.name} color={skill.color} />
-          ))}
-        </ul>
+    hasTitle && (
+      <div class="cont-title">
+        <h2 class="text-1">{t('Skills')}</h2>
       </div>
-    ))
+    )
   }
+  <div class="skills-rows">
+    {
+      groups.map((group, g) => (
+        <div class="skills-row" style={`--g:${g}`}>
+          <div class="skills-head">
+            <ItemHeading class="skills-title">{group.name}</ItemHeading>
+            {/* Le nombre se lit déjà en parcourant la liste */}
+            <span class="skills-count" aria-hidden="true">
+              {group.skills.length}
+            </span>
+          </div>
+          <ul class="skill-tiles">
+            {group.skills.map((skill, i) => (
+              <li class="skill-tile" style={{ '--tech': skill.color, '--i': String(i) }}>
+                <span class="skill-logo">
+                  {skill.logo ? (
+                    <StrapiImage image={skill.logo} alt="" class="skill-logo-img" height={24} />
+                  ) : (
+                    <span class="skill-logo-img skill-logo--default" aria-hidden="true" />
+                  )}
+                </span>
+                <span class="skill-name">{skill.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
 </section>

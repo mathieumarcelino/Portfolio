@@ -17,6 +17,17 @@ for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme });
       await page.goto(url);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      // Audit de l'état final : l'en-tête de l'accueil apparaît en fondu, et
+      // un texte encore semi-transparent fausserait le calcul des contrastes.
+      // Les animations sans fin (curseur, fond de l'avatar) ne sont pas attendues.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+            .map((a) => a.finished),
+        ),
+      );
 
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])

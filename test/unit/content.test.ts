@@ -2,7 +2,7 @@
 // qui répond à partir des données fictives de test/fixtures/.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureResponse } from '../fixtures/strapi-data.mjs';
-import { getLocales, getPageData, getSkills, getTranslator, slugify } from '../../src/lib/content';
+import { getLocales, getPageData, getSkills, getTranslator, slugify, webUrl } from '../../src/lib/content';
 
 const requests: { url: URL; headers: Record<string, string> }[] = [];
 
@@ -113,11 +113,11 @@ describe('getPageData (fr)', () => {
     expect(projects[1]).toMatchObject({ href: null, linkLabel: null, image: null, github: [], languages: [] });
   });
 
-  it('donne aux technos des projets une seule couleur, celle de la pastille', async () => {
+  it('donne aux technos des projets une seule couleur, celle de la pastille, et leur logo', async () => {
     const { projects } = await frPage();
     expect(projects[0].languages).toEqual([
-      { name: 'Go', color: '#00ADD8' },
-      { name: 'TypeScript', color: '#3178C6' },
+      { name: 'Go', color: '#00ADD8', logo: expect.objectContaining({ src: expect.stringMatching(/\/uploads\/acme\.svg$/), isSvg: true }) },
+      { name: 'TypeScript', color: '#3178C6', logo: null },
     ]);
   });
 
@@ -188,6 +188,26 @@ describe('pages projet', () => {
   });
 });
 
+describe('adresse du CV', () => {
+  it('ajoute https:// sans protocole, et null quand le champ est vide', async () => {
+    const locales = await getLocales();
+    expect((await getPageData(locales[0], locales)).profile.cvUrl).toBe('https://cv.example.com/');
+    expect((await getPageData(locales[1], locales)).profile.cvUrl).toBeNull();
+  });
+
+  it('ne laisse passer que du http(s)', () => {
+    expect(webUrl('https://cv.example.com/fr', 'test')).toBe('https://cv.example.com/fr');
+    expect(webUrl('http://cv.example.com', 'test')).toBe('http://cv.example.com/');
+    expect(webUrl('  cv.example.com:8080/cv  ', 'test')).toBe('https://cv.example.com:8080/cv');
+    expect(webUrl('', 'test')).toBeNull();
+    expect(webUrl(undefined, 'test')).toBeNull();
+    expect(webUrl('javascript:alert(1)', 'test')).toBeNull();
+    expect(webUrl('mailto:a@b.c', 'test')).toBeNull();
+    expect(webUrl('https://', 'test')).toBeNull();
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('javascript:alert(1)'));
+  });
+});
+
 describe('compétences', () => {
   it('trie les domaines mais garde l’ordre des technos choisi par glisser-déposer', async () => {
     await getSkills();
@@ -196,14 +216,22 @@ describe('compétences', () => {
     // Aucun tri imposé : Strapi renvoie l'ordre de la relation
     expect([...req.url.searchParams.keys()].some((k) => k.startsWith('populate[technologies][sort]'))).toBe(false);
     expect(req.url.searchParams.getAll('populate[technologies][fields][0]')).toEqual(['name']);
+    expect(req.url.searchParams.get('populate[technologies][populate][logo][fields][0]')).toBe('url');
   });
 
   it('groupe par domaine, masque les domaines vides et protège les couleurs', async () => {
-    expect(await getSkills()).toEqual([
-      { name: 'Front-end', skills: [{ name: 'React', color: '#61DAFB' }, { name: 'TypeScript', color: '#3178C6' }] },
-      { name: 'Back-end', skills: [{ name: 'Symfony', color: '#1a1a1a' }, { name: 'Go', color: '#00ADD8' }] },
-      { name: 'Outils', skills: [{ name: 'Docker', color: '#2496ED' }, { name: 'Git', color: 'var(--color-border)' }] },
-    ]);
+    const skills = await getSkills();
+    const names = (i: number) => skills[i].skills.map(({ name, color }) => ({ name, color }));
+    expect(skills.map((g) => g.name)).toEqual(['Front-end', 'Back-end', 'Outils']);
+    expect(names(0)).toEqual([{ name: 'React', color: '#61DAFB' }, { name: 'TypeScript', color: '#3178C6' }]);
+    expect(names(1)).toEqual([{ name: 'Symfony', color: '#1a1a1a' }, { name: 'Go', color: '#00ADD8' }]);
+    expect(names(2)).toEqual([{ name: 'Docker', color: '#2496ED' }, { name: 'Git', color: 'var(--color-border)' }]);
+  });
+
+  it('donne le logo de la techno (URL publique), ou null sans logo', async () => {
+    const [front] = await getSkills();
+    expect(front.skills[0].logo).toMatchObject({ src: 'https://site.test/uploads/acme.svg', isSvg: true });
+    expect(front.skills[1].logo).toBeNull();
   });
 
   it('traduit les noms de domaines dans la page', async () => {
