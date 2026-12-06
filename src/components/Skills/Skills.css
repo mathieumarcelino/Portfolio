@@ -1,5 +1,12 @@
 /* Box Compétences : une étagère grise par domaine (nom et nombre à gauche,
    tuiles des technos à droite), le nom au-dessus des tuiles sur mobile. */
+/* Arrivée, après Expériences et Formation : la box, puis les étagères,
+   puis leurs tuiles une à une */
+.skills {
+    --box-delay: 840ms;
+    animation: skills-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--box-delay) backwards;
+}
+
 .skills-rows {
     display: grid;
     gap: var(--space-1);
@@ -14,7 +21,7 @@
     border-radius: var(--radius-md);
     background: var(--color-bg);
     animation: skills-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: calc(200ms + var(--g) * 120ms);
+    animation-delay: calc(var(--box-delay) + 150ms + var(--g) * 120ms);
 }
 
 .skills-head {
@@ -73,7 +80,7 @@
     background: var(--color-surface);
     color: var(--color-text);
     animation: skills-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: calc(350ms + var(--g) * 120ms + min(var(--i), 12) * 50ms);
+    animation-delay: calc(var(--box-delay) + 300ms + var(--g) * 120ms + min(var(--i), 12) * 50ms);
     transition: border-color 0.2s;
 }
 
@@ -150,6 +157,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .skills,
     .skills-row,
     .skill-tile {
         animation: none;
