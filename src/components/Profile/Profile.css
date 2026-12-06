@@ -380,8 +380,10 @@
 
 /* Réduire les animations : tout est affiché d'emblée, sans mouvement */
 @media (prefers-reduced-motion: reduce) {
+    /* Les pseudo-éléments (curseur de la frappe) ne sont pas couverts par * */
     .profile,
-    .profile * {
+    .profile *,
+    .profile *::after {
         animation: none !important;
         transition: none !important;
     }
