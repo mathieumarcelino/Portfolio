@@ -300,18 +300,54 @@
 }
 
 /* Réseaux : boutons tous de la même taille, à la hauteur des lignes de
-   contact (--action-height) ; largeur calculée sur la tuile (trois par
-   ligne, entre 40 et 88 px). Centrés dans la tuile, qui prend la hauteur de
-   la tuile contact ; à la ligne s'ils ne tiennent pas (ordinateur étroit,
-   ou plus de trois réseaux). */
+   contact (--action-height), --per-row par ligne ; largeur calculée sur la
+   tuile, entre 40 et 88 px. La liste ne peut pas être plus large que
+   --per-row boutons, ce qui force le passage à la ligne. Centrés dans la
+   tuile, qui prend la hauteur de la tuile contact.
+   Par ligne : tous les liens dès que chaque bouton peut faire 72 px (noms
+   lisibles : mobile, tablette) ; sinon 2 × 2 pour quatre liens, et trois
+   par ligne au-delà (ordinateur, où la tuile est étroite). */
 .profile-socials {
     grid-column: span 3;
     display: flex;
+    flex-direction: column;
+    justify-content: center;
+    container-type: inline-size;
+}
+
+.profile-socials-list {
+    --per-row: 3;
+    --social-width: clamp(40px, (100cqi - (var(--per-row) - 1) * 6px) / var(--per-row), 88px);
+    display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    align-content: center;
     gap: 6px;
-    container-type: inline-size;
+    /* +1px : un arrondi au sous-pixel ne doit pas faire passer un bouton à la ligne */
+    max-width: calc(var(--per-row) * var(--social-width) + (var(--per-row) - 1) * 6px + 1px);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.profile-socials--n1 .profile-socials-list { --per-row: 1; }
+.profile-socials--n2 .profile-socials-list { --per-row: 2; }
+.profile-socials--n4 .profile-socials-list { --per-row: 2; }
+
+/* Tous sur une ligne quand la place le permet : n × 72 px + espaces */
+@container (width >= 306px) {
+    .profile-socials--n4 .profile-socials-list { --per-row: 4; }
+}
+
+@container (width >= 384px) {
+    .profile-socials--n5 .profile-socials-list { --per-row: 5; }
+}
+
+@container (width >= 462px) {
+    .profile-socials--n6 .profile-socials-list { --per-row: 6; }
+}
+
+.profile-socials-list li:not(:last-child) {
+    margin-bottom: 0;
 }
 
 .profile-social {
@@ -322,7 +358,7 @@
     gap: 6px;
     flex: none;
     box-sizing: border-box;
-    width: clamp(40px, (100cqi - 2 * 6px) / 3, 88px);
+    width: var(--social-width);
     height: var(--action-height);
     padding: 4px;
     border-radius: var(--radius-md);
@@ -347,10 +383,12 @@
     font-size: 12px;
 }
 
-/* Tuile trop étroite pour écrire les noms (ordinateur entre 1025 et ~1300 px) :
-   icônes seules, le nom reste lu par les lecteurs d'écran */
+/* Tuile trop étroite pour écrire les noms (boutons de moins de ~72 px :
+   ordinateur entre 1025 et ~1300 px) : icônes seules, le nom reste lu par
+   les lecteurs d'écran. Seuil selon le nombre de boutons par ligne :
+   trois (3, 5, 6, 7 liens et plus), deux (2 ou 4 liens). */
 @container (width < 232px) {
-    .profile-social-name {
+    :is(.profile-socials--n3, .profile-socials--n5, .profile-socials--n6, .profile-socials--n7) .profile-social-name {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -359,7 +397,23 @@
         white-space: nowrap;
     }
 
-    .profile-social svg {
+    :is(.profile-socials--n3, .profile-socials--n5, .profile-socials--n6, .profile-socials--n7) .profile-social svg {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+@container (width < 146px) {
+    :is(.profile-socials--n2, .profile-socials--n4) .profile-social-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    :is(.profile-socials--n2, .profile-socials--n4) .profile-social svg {
         width: 24px;
         height: 24px;
     }

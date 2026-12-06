@@ -5,11 +5,16 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureResponse } from '../fixtures/strapi-data.mjs';
 
-function stubFetch({ withProjects }: { withProjects: boolean }) {
+function stubFetch({ withProjects, links }: { withProjects: boolean; links?: { name: string; url: string }[] }) {
   vi.stubGlobal('fetch', async (input: string) => {
     const url = new URL(input);
     const empty = !withProjects && url.pathname === '/api/projects';
-    const { status, body } = empty ? { status: 200, body: { data: [], meta: {} } } : fixtureResponse(url.pathname, url.searchParams);
+    const override = links && url.pathname === '/api/links' ? { data: links, meta: {} } : null;
+    const { status, body } = empty
+      ? { status: 200, body: { data: [], meta: {} } }
+      : override
+        ? { status: 200, body: override }
+        : fixtureResponse(url.pathname, url.searchParams);
     return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   });
 }
@@ -42,6 +47,17 @@ describe('page d’accueil', () => {
     const html = await renderHome();
     expect(html).toContain('id="projets"');
     expect(h2s(html)).toEqual(['Projets', 'Expériences', 'Formations', 'Compétences']);
+  });
+
+  // Le nombre de boutons par ligne en découle en CSS (requêtes de conteneur)
+  it('réseaux sociaux : classe selon le nombre de liens (7 = 7 ou plus)', async () => {
+    stubFetch({ withProjects: true });
+    expect(await renderHome()).toContain('profile-socials--n3');
+    const link = (name: string) => ({ name, url: `https://${name.toLowerCase()}.example` });
+    stubFetch({ withProjects: true, links: ['GitHub', 'Instagram', 'LinkedIn', 'X'].map(link) });
+    expect(await renderHome()).toContain('profile-socials--n4');
+    stubFetch({ withProjects: true, links: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(link) });
+    expect(await renderHome()).toContain('profile-socials--n7');
   });
 
   it('sans projet, n’affiche pas la section Projets', async () => {

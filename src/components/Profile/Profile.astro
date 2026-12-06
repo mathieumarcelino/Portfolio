@@ -55,6 +55,10 @@ const lava = [
 
 const [emailUser, ...emailDomain] = profile.email.split('@');
 
+// Nombre de réseaux (classe profile-socials--n1 à --n7, 7 = « 7 ou plus ») :
+// Profile.css en déduit le nombre de boutons par ligne selon la place.
+const linkCount = Math.min(links.length, 7);
+
 // CV en ligne (champ cvUrl du profil Strapi, déjà validé : http(s) seulement) :
 // sans adresse, pas de ligne « Télécharger mon CV ». Le domaine sert de sous-titre.
 const cvHost = profile.cvUrl ? new URL(profile.cvUrl).host : null;
@@ -154,14 +158,18 @@ const cvHost = profile.cvUrl ? new URL(profile.cvUrl).host : null;
 
   {
     links.length > 0 && (
-      <div class="b-2 profile-tile profile-socials" style="--i:3">
-        {links.map((link) => (
-          <a href={link.url} target="_blank" rel="noreferrer" class="profile-social">
-            <Fragment set:html={iconSvg(socialIcon(link.name))} />
-            <span class="profile-social-name">{link.name}</span>
-            <span class="sr-only"> ({t('opens in a new tab')})</span>
-          </a>
-        ))}
+      <div class={`b-2 profile-tile profile-socials profile-socials--n${linkCount}`} style="--i:3">
+        <ul class="profile-socials-list">
+          {links.map((link) => (
+            <li>
+              <a href={link.url} target="_blank" rel="noreferrer" class="profile-social">
+                <Fragment set:html={iconSvg(socialIcon(link.name))} />
+                <span class="profile-social-name">{link.name}</span>
+                <span class="sr-only"> ({t('opens in a new tab')})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     )
   }
