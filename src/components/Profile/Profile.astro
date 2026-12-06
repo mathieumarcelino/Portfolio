@@ -1,11 +1,11 @@
 ---
 // En-tête de l'accueil en quatre tuiles (bento) : photo, présentation,
-// contact, réseaux sociaux. À l'ouverture, les tuiles apparaissent l'une
+// contact (deux actions : écrire, télécharger le CV), réseaux sociaux. À l'ouverture, les tuiles apparaissent l'une
 // après l'autre, le nom est tapé à la machine puis les mots en gras de la
 // présentation sont surlignés. Animations CSS uniquement (Profile.css),
 // coupées avec « réduire les animations ».
 import './Profile.css';
-import { faArrowRight, faEnvelope, faFile } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faArrowUpRightFromSquare, faEnvelope, faFile } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg, socialIcon } from '../../lib/icons';
 import StrapiImage from '../StrapiImage.astro';
 import type { LinkData, ProfileData, Translator } from '../../lib/types';
@@ -53,6 +53,10 @@ const lava = [
 ].map((b) => `--x:${b.x};--size:${b.size};--c:${b.color};--rise:${b.rise};--morph:${b.morph};--delay:${b.delay}`);
 
 const [emailUser, ...emailDomain] = profile.email.split('@');
+
+// CV en ligne : le domaine sert de sous-titre à la ligne « Télécharger mon CV »
+const CV_URL = 'https://cv.mathi3u.com/';
+const cvHost = new URL(CV_URL).host;
 ---
 
 <section class="profile">
@@ -109,32 +113,39 @@ const [emailUser, ...emailDomain] = profile.email.split('@');
     <div class="text-quote profile-quote" style={`--marker-delay:${typingEnd + 200}ms`} set:html={profile.descriptionHtml} />
   </div>
 
-  <div class="b-2 profile-tile profile-contact" style="--i:2">
-    <a href={`mailto:${profile.email}`} class="profile-email">
-      {/* Sur écran étroit, l'adresse passe à la ligne après le @ plutôt qu'au milieu d'un mot */}
-      <span class="profile-email-text">
-        {emailUser}
-        {emailDomain.length > 0 && (
-          <>
-            @<wbr />
-            {emailDomain.join('@')}
-          </>
-        )}
-      </span>
-      <Fragment set:html={iconSvg(faArrowRight)} />
-    </a>
-    <div class="profile-actions">
-      <a href={`mailto:${profile.email}`} class="profile-btn btn">
-        <span>{t('Contact')}</span>
-        <Fragment set:html={iconSvg(faEnvelope)} />
+  {/* Contact : deux actions en lignes cliquables (icône, titre, sous-titre, flèche) */}
+  <ul class="b-2 profile-tile profile-contact" style="--i:2">
+    <li>
+      <a href={`mailto:${profile.email}`} class="profile-action profile-action--primary">
+        <span class="profile-action-icon" set:html={iconSvg(faEnvelope)} />
+        <span class="profile-action-text">
+          <span class="profile-action-title">{t('Contact')}</span>
+          {/* Sur écran étroit, l'adresse passe à la ligne après le @ plutôt qu'au milieu d'un mot */}
+          <span class="profile-action-sub">
+            {emailUser}
+            {emailDomain.length > 0 && (
+              <>
+                @<wbr />
+                {emailDomain.join('@')}
+              </>
+            )}
+          </span>
+        </span>
+        <span class="profile-action-arrow" set:html={iconSvg(faArrowRight)} />
       </a>
-      <a href="https://cv.mathi3u.com/" target="_blank" rel="noreferrer" class="profile-btn profile-btn--ghost">
-        <span>{t('CV')}</span>
-        <Fragment set:html={iconSvg(faFile)} />
+    </li>
+    <li>
+      <a href={CV_URL} target="_blank" rel="noreferrer" class="profile-action">
+        <span class="profile-action-icon" set:html={iconSvg(faFile)} />
+        <span class="profile-action-text">
+          <span class="profile-action-title">{t('CV')}</span>
+          <span class="profile-action-sub">{cvHost}</span>
+        </span>
+        <span class="profile-action-arrow" set:html={iconSvg(faArrowUpRightFromSquare)} />
         <span class="sr-only"> ({t('opens in a new tab')})</span>
       </a>
-    </div>
-  </div>
+    </li>
+  </ul>
 
   {
     links.length > 0 && (

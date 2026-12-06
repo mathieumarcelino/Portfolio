@@ -204,42 +204,88 @@
 
 .profile-contact {
     grid-column: span 5;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--space-3);
+    display: grid;
+    align-content: center;
+    gap: var(--space-1);
+    margin: 0;
+    list-style: none;
 }
 
-.profile-email {
+.profile-contact li:not(:last-child) {
+    margin-bottom: 0;
+}
+
+/* Ligne d'action : toute la surface est cliquable ; au survol, fond violet
+   clair et flèche qui glisse */
+.profile-action {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-2);
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
     color: var(--color-text);
-    font-size: clamp(17px, 13px + 0.6vw, 22px);
-    font-weight: 500;
     text-decoration: none;
+    transition: background-color 0.2s;
 }
 
-.profile-email-text {
+.profile-action:hover {
+    background: var(--color-primary-soft);
+}
+
+.profile-action-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-link);
+}
+
+/* Action principale (écrire) : icône sur fond violet plein */
+.profile-action--primary .profile-action-icon {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.profile-action-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.profile-action-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     min-width: 0;
+}
+
+.profile-action-title {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.profile-action-sub {
+    color: var(--color-text-muted);
+    font-size: 13px;
     overflow-wrap: anywhere;
 }
 
-.profile-email svg {
+.profile-action-arrow {
     flex: none;
-    width: 18px;
-    height: 18px;
     color: var(--color-link);
     transition: transform 0.25s var(--out);
 }
 
-.profile-email:hover {
-    color: var(--color-link);
+.profile-action-arrow svg {
+    width: 16px;
+    height: 16px;
 }
 
-.profile-email:hover svg {
-    transform: translateX(4px) rotate(-45deg);
+.profile-action:hover .profile-action-arrow {
+    transform: translateX(4px);
 }
 
 /* Sans réseaux sociaux, le contact prend toute la largeur restante */
@@ -305,39 +351,6 @@
     color: var(--color-link-hover);
 }
 
-.profile-actions{
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-}
-
-/* Bouton principal (Contact) et secondaire à contour (CV) */
-.profile-btn{
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: 8px 14px;
-    border-radius: var(--radius-md);
-    font-size: 15px;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.profile-btn svg{
-    width: 14px;
-    height: 14px;
-}
-
-.profile-btn--ghost{
-    background: var(--color-surface);
-    color: var(--color-link);
-    box-shadow: inset 0 0 0 1px var(--color-border);
-}
-
-.profile-btn--ghost:hover{
-    background: var(--color-primary-soft);
-}
-
 /* Tablette et mobile : tuiles empilées (photo, présentation, contact,
    réseaux), même point de rupture que le reste de la page ; seules les
    tailles changent sous 600 px */
@@ -371,10 +384,6 @@
 
     .profile-avatar {
         --disc: 160px;
-    }
-
-    .profile-btn{
-        font-size: 14px;
     }
 }
 
