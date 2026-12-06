@@ -191,3 +191,17 @@ test('une formation n’affiche pas de durée, et la période seule sans détail
   await expect(rows.nth(1).locator('.timeline-extra')).toHaveCount(0);
   await expect(rows.nth(1).locator('.timeline-when')).toHaveText('2018 - 2021');
 });
+
+test('footer : réseaux en boutons et retour en haut de page', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('href', 'https://github.com/example');
+  await expect(footer.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('target', '_blank');
+  await expect(footer.getByRole('link', { name: /nouvel onglet/ })).toHaveCount(3);
+  await expect(footer).not.toContainText('©');
+  await footer.getByRole('link', { name: 'Revenir en haut' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  // Page 404 : même footer, avec les réseaux
+  await page.goto('/404.html');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: /nouvel onglet/ })).toHaveCount(3);
+});

@@ -49,7 +49,7 @@ const frTranslations = {
   at: 'chez',
   Contact: 'Me contacter',
   CV: 'Télécharger mon CV',
-  'Developed by mathi3u.com': 'Développé par mathi3u.com',
+  'Back to top': 'Revenir en haut',
   'meta.description': 'Portfolio de Camille Martin, développeuse full-stack.',
   'Skip to content': 'Aller au contenu',
   'opens in a new tab': 'nouvel onglet',

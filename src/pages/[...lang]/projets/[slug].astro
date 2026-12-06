@@ -32,7 +32,7 @@ export async function getStaticPaths() {
 const { locale, locales, slug, paths } = Astro.props;
 const data = await getPageDataCached(locale, locales);
 const project = data.projects.find((p) => p.slug === slug)!;
-const { t } = data;
+const { t, links } = data;
 const seo = buildProjectSeo(project, data, paths, Astro.site!);
 ---
 
@@ -59,7 +59,7 @@ const seo = buildProjectSeo(project, data, paths, Astro.site!);
       </div>
     </main>
     <div class="el-1">
-      <Footer t={t} />
+      <Footer links={links} t={t} />
     </div>
   </div>
 </Base>
