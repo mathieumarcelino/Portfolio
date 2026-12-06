@@ -7,6 +7,9 @@ import type {
   LocaleData,
   PageData,
   ProjectData,
+  SectionName,
+  SiteConfig,
+  StrapiConfiguration,
   StrapiLink,
   StrapiLocale,
   StrapiProfile,
@@ -178,11 +181,35 @@ export async function getSkills(): Promise<SkillGroup[]> {
     .filter((group) => group.skills.length > 0);
 }
 
+const SECTIONS: SectionName[] = ['projects', 'experiences', 'educations', 'skills'];
+
+/**
+ * Réglages du site (single type Configuration, commun aux langues). Tant
+ * qu'ils n'ont pas été enregistrés dans Strapi (404, comme un CMS qui ne
+ * connaît pas encore ce type), tout est affiché et le site n'est pas en
+ * maintenance ; une section non renseignée est affichée avec son titre.
+ */
+export async function getConfig(): Promise<SiteConfig> {
+  let raw: StrapiConfiguration | null = null;
+  try {
+    raw = await fetchStrapi<StrapiConfiguration | null>('configuration', { populate: '*' });
+  } catch (error) {
+    if (!(error instanceof StrapiHttpError && error.status === 404)) throw error;
+  }
+  const sections = Object.fromEntries(
+    SECTIONS.map((name) => {
+      const section = raw?.[name];
+      return [name, { visible: section?.visible !== false, showTitle: section?.showTitle !== false }];
+    }),
+  ) as SiteConfig['sections'];
+  return { maintenance: raw?.maintenance === true, sections };
+}
+
 export async function getPageData(locale: LocaleData, locales: LocaleData[]): Promise<PageData> {
   const code = locale.code;
   const timelineParams = { locale: code, populate: '*', sort: ['beginning:desc', 'isCurrent:desc'], 'pagination[pageSize]': PAGE_SIZE };
 
-  const [profile, links, translations, experiences, educations, projects, skillCategories] = await Promise.all([
+  const [profile, links, translations, experiences, educations, projects, skillCategories, config] = await Promise.all([
     fetchStrapi<StrapiProfile | null>('profile', { locale: code, populate: '*' }),
     fetchStrapi<StrapiLink[]>('links', { 'pagination[pageSize]': PAGE_SIZE }),
     fetchStrapi<StrapiTranslation[]>('translations', { locale: code, 'pagination[pageSize]': PAGE_SIZE }),
@@ -201,6 +228,7 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
       'pagination[pageSize]': PAGE_SIZE,
     }),
     getSkills(),
+    getConfig(),
   ]);
 
   if (!profile) throw new Error(`Aucun profil publié dans Strapi pour la langue "${code}".`);
@@ -223,6 +251,7 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
     educations: mapTimeline(educations, 'education', code, t),
     projects: await mapProjects(projects, locale),
     skills: skillCategories.map((group) => ({ ...group, name: t(group.name) })),
+    config,
   };
 }
 

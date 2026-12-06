@@ -33,6 +33,8 @@ export const GET: APIRoute = async ({ site }) => {
   const pages = await Promise.all(locales.map((locale) => getPageDataCached(locale, locales)));
   const byDocument = new Map<string, Record<string, string>>();
   for (const data of pages) {
+    // Pages projet absentes en maintenance ou section Projets masquée
+    if (data.config.maintenance || !data.config.sections.projects.visible) continue;
     for (const project of data.projects) {
       const paths = byDocument.get(project.documentId) ?? {};
       paths[data.locale.code] = project.path;

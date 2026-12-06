@@ -124,6 +124,11 @@ body{
   }
 }
 
+/* Une seule des boxes Expériences / Formation (Configuration Strapi) */
+.el-2-col.el-2-col--single{
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .cont-title{
   width: 100%;
   margin-bottom: 32px;

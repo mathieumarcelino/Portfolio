@@ -1,0 +1,79 @@
+/* Page de maintenance : les tuiles de l'en-tête (Profile.css) empilées dans
+   une colonne étroite, centrée dans la page. */
+.profile.maintenance {
+    width: min(100% - 2 * var(--page-gutter), 600px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin-block: var(--space-3);
+}
+
+.maintenance > * {
+    grid-column: auto;
+    grid-row: auto;
+}
+
+.maintenance .profile-photo {
+    min-height: 240px;
+}
+
+.maintenance .profile-avatar {
+    --disc: 170px;
+}
+
+.maintenance-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+}
+
+.maintenance-title {
+    color: var(--color-text);
+    font-size: clamp(26px, 18px + 1.6vw, 40px);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.maintenance-text {
+    max-width: 60ch;
+    color: var(--color-text);
+    font-size: clamp(16px, 14px + 0.35vw, 18px);
+    line-height: 1.55;
+}
+
+/* Contact et réseaux : marges réduites, la ligne et les boutons remplissent
+   la tuile */
+.maintenance-contact,
+.maintenance .profile-socials {
+    padding: var(--space-2);
+}
+
+/* Réseaux : les boutons se partagent toute la largeur, à parts égales */
+.maintenance .profile-socials-list {
+    max-width: none;
+    margin: 0;
+}
+
+.maintenance .profile-socials-list > li {
+    flex: 0 0 calc((100% - (var(--per-row) - 1) * 6px) / var(--per-row));
+}
+
+.maintenance .profile-social {
+    width: 100%;
+}
+
+@media screen and (max-width: 600px) {
+    .profile.maintenance {
+        margin-block: 0;
+    }
+
+    .maintenance .profile-photo {
+        min-height: 190px;
+    }
+
+    .maintenance .profile-avatar {
+        --disc: 140px;
+    }
+}

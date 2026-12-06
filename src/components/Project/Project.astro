@@ -12,13 +12,15 @@ import type { ProjectData, Translator } from '../../lib/types';
 interface Props {
   projects: ProjectData[];
   t: Translator;
+  /** Titre de la section affiché (single type Configuration de Strapi). */
+  showTitle?: boolean;
 }
 
-const { projects, t } = Astro.props;
+const { projects, t, showTitle = true } = Astro.props;
 
-// Titre de section seulement s'il est traduit dans Strapi ; sinon, pas de
+// Titre de section seulement s'il est affiché (Configuration) et traduit dans Strapi ; sinon, pas de
 // titre et les noms de projets passent en h2 (pas de saut h1 -> h3).
-const hasTitle = t.has('Projects');
+const hasTitle = showTitle && t.has('Projects');
 const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 

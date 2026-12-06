@@ -248,6 +248,16 @@ export const skillCategories = [
 const collections = { experiences, educations, projects };
 
 /** Réponse simulée de l'API Strapi pour une URL /api/... */
+// Configuration du site (single type, commun aux langues) : tout affiché.
+// Une section non renseignée (null) est affichée avec son titre.
+export const configuration = {
+  maintenance: false,
+  projects: { visible: true, showTitle: true },
+  experiences: { visible: true, showTitle: true },
+  educations: { visible: true, showTitle: true },
+  skills: null,
+};
+
 export function fixtureResponse(pathname, searchParams) {
   const path = pathname.replace(/^\/api\//, '');
   const locale = searchParams.get('locale') ?? 'fr';
@@ -259,6 +269,7 @@ export function fixtureResponse(pathname, searchParams) {
   if (path === 'i18n/locales') return { status: 200, body: locales };
   if (path === 'profile') return profiles[locale] ? { status: 200, body: { data: profiles[locale], meta: {} } } : { status: 404, body: { error: 'not found' } };
   if (path === 'links') return list(links);
+  if (path === 'configuration') return { status: 200, body: { data: configuration, meta: {} } };
   if (path === 'translations') return list(translations[locale] ?? []);
   if (path === 'skill-categories') return list(skillCategories);
   if (path in collections) return list(collections[path][locale] ?? []);

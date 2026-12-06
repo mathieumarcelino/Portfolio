@@ -3,6 +3,7 @@
 // la langue par défaut (isDefault) à la racine "/", les autres sous "/<code>/".
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer/Footer.astro';
+import Maintenance from '../components/Maintenance/Maintenance.astro';
 import Nav from '../components/Nav/Nav.astro';
 import Profile from '../components/Profile/Profile.astro';
 import Project from '../components/Project/Project.astro';
@@ -21,7 +22,15 @@ export async function getStaticPaths() {
 
 const { locale, locales } = Astro.props;
 const data = await getPageDataCached(locale, locales);
-const { t, profile, links, experiences, educations, projects, skills } = data;
+const { t, profile, links, experiences, educations, projects, skills, config } = data;
+// Single type Configuration : maintenance, sections affichées, titres affichés
+const { sections } = config;
+const showProjects = sections.projects.visible && projects.length > 0;
+const timelines = [
+  sections.experiences.visible && { type: 'experience' as const, items: experiences, showTitle: sections.experiences.showTitle },
+  sections.educations.visible && { type: 'education' as const, items: educations, showTitle: sections.educations.showTitle },
+].filter((timeline) => timeline !== false);
+const showSkills = sections.skills.visible && skills.length > 0;
 const seo = buildSeo(data, Astro.site!);
 ---
 
@@ -41,26 +50,45 @@ const seo = buildSeo(data, Astro.site!);
       <Nav current={locale} locales={locales} t={t} />
     </div>
     <main id="contenu" class="main-content">
-      <div class="el-1">
-        <Profile profile={profile} links={links} t={t} />
-      </div>
       {
-        projects.length > 0 && (
+        config.maintenance ? (
           <div class="el-1">
-            <Project projects={projects} t={t} />
+            <Maintenance profile={profile} links={links} lang={locale.code} t={t} />
           </div>
+        ) : (
+          <>
+            <div class="el-1">
+              <Profile profile={profile} links={links} t={t} />
+            </div>
+            {showProjects && (
+              <div class="el-1">
+                <Project projects={projects} t={t} showTitle={sections.projects.showTitle} />
+              </div>
+            )}
+            {(timelines.length > 0 || showSkills) && (
+              <div class="el-2">
+                {timelines.length > 0 && (
+                  /* Une seule des deux boxes : toute la largeur */
+                  <div class:list={['el-2-col', { 'el-2-col--single': timelines.length === 1 }]}>
+                    {timelines.map((timeline) => (
+                      <Timeline type={timeline.type} items={timeline.items} t={t} showTitle={timeline.showTitle} />
+                    ))}
+                  </div>
+                )}
+                {showSkills && <Skills groups={skills} t={t} showTitle={sections.skills.showTitle} />}
+              </div>
+            )}
+          </>
         )
       }
-      <div class="el-2">
-        <div class="el-2-col">
-          <Timeline type="experience" items={experiences} t={t} />
-          <Timeline type="education" items={educations} t={t} />
-        </div>
-        {skills.length > 0 && <Skills groups={skills} t={t} />}
-      </div>
     </main>
-    <div class="el-1">
-      <Footer links={links} t={t} />
-    </div>
+    {
+      /* En maintenance, pas de footer : les réseaux sont sur la page */
+      !config.maintenance && (
+        <div class="el-1">
+          <Footer links={links} t={t} />
+        </div>
+      )
+    }
   </div>
 </Base>

@@ -171,6 +171,36 @@ export interface ProjectData {
   demo: ImageData | null;
 }
 
+/** Affichage d'une section de l'accueil (composant Strapi settings.section). */
+export interface StrapiSection {
+  visible: boolean | null;
+  showTitle: boolean | null;
+}
+
+/** Single type Configuration, commun aux langues. Sections non renseignées : null. */
+export interface StrapiConfiguration {
+  maintenance: boolean | null;
+  projects?: StrapiSection | null;
+  experiences?: StrapiSection | null;
+  educations?: StrapiSection | null;
+  skills?: StrapiSection | null;
+}
+
+export type SectionName = 'projects' | 'experiences' | 'educations' | 'skills';
+
+export interface SectionSettings {
+  /** Section affichée. */
+  visible: boolean;
+  /** Titre de la section affiché (s'il est aussi traduit). */
+  showTitle: boolean;
+}
+
+export interface SiteConfig {
+  /** Le site n'affiche plus qu'une page de maintenance. */
+  maintenance: boolean;
+  sections: Record<SectionName, SectionSettings>;
+}
+
 export interface PageData {
   locale: LocaleData;
   locales: LocaleData[];
@@ -181,4 +211,5 @@ export interface PageData {
   educations: TimelineData[];
   projects: ProjectData[];
   skills: SkillGroup[];
+  config: SiteConfig;
 }

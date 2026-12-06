@@ -1,0 +1,91 @@
+---
+// Page de maintenance (case « maintenance » du single type Configuration),
+// à la place de tout le contenu de l'accueil et sans footer : les tuiles de
+// l'en-tête empilées dans une colonne étroite, au centre de la page. Photo
+// (lampe à lave), message, « Me contacter », puis les réseaux sociaux.
+// Textes : clés de traduction Strapi « Maintenance », « Maintenance title »
+// et « Maintenance message » ; à défaut, un texte par défaut dans la langue
+// de la page.
+import '../Profile/Profile.css';
+import './Maintenance.css';
+import { faArrowRight, faEnvelope } from '@fortawesome/free-solid-svg-icons';
+import { iconSvg, socialIcon } from '../../lib/icons';
+import ProfilePhoto from '../Profile/ProfilePhoto.astro';
+import StatusBadge from '../StatusBadge/StatusBadge.astro';
+import type { LinkData, ProfileData, Translator } from '../../lib/types';
+
+interface Props {
+  profile: ProfileData;
+  links: LinkData[];
+  /** Code de la langue de la page (texte par défaut). */
+  lang: string;
+  t: Translator;
+}
+
+const { profile, links, lang, t } = Astro.props;
+
+const defaults: Record<string, { title: string; message: string }> = {
+  fr: {
+    title: 'Le site est en maintenance',
+    message: 'Il revient très vite. En attendant, vous pouvez me contacter.',
+  },
+  en: {
+    title: 'The site is under maintenance',
+    message: 'It will be back very soon. In the meantime, feel free to get in touch.',
+  },
+};
+const fallback = defaults[lang.split('-')[0]] ?? defaults.en;
+const text = (key: string, value: string) => (t.has(key) ? t(key) : value);
+const [emailUser, ...emailDomain] = profile.email.split('@');
+// Même tuile de réseaux que l'en-tête (boutons par ligne selon le nombre)
+const linkCount = Math.min(links.length, 7);
+---
+
+<section class="profile maintenance">
+  <ProfilePhoto profile={profile} />
+
+  <div class="b-2 profile-tile maintenance-message" style="--i:1">
+    <StatusBadge label={text('Maintenance', 'Maintenance')} pulse />
+    <h1 class="maintenance-title">{text('Maintenance title', fallback.title)}</h1>
+    <p class="maintenance-text">{text('Maintenance message', fallback.message)}</p>
+  </div>
+
+  <ul class="b-2 profile-tile profile-contact maintenance-contact" style="--i:2">
+    <li>
+      <a href={`mailto:${profile.email}`} class="profile-action profile-action--primary">
+        <span class="profile-action-icon" set:html={iconSvg(faEnvelope)} />
+        <span class="profile-action-text">
+          <span class="profile-action-title">{t('Contact')}</span>
+          <span class="profile-action-sub">
+            {emailUser}
+            {emailDomain.length > 0 && (
+              <>
+                @<wbr />
+                {emailDomain.join('@')}
+              </>
+            )}
+          </span>
+        </span>
+        <span class="profile-action-arrow" set:html={iconSvg(faArrowRight)} />
+      </a>
+    </li>
+  </ul>
+
+  {
+    links.length > 0 && (
+      <div class={`b-2 profile-tile profile-socials profile-socials--n${linkCount}`} style="--i:3">
+        <ul class="profile-socials-list">
+          {links.map((link) => (
+            <li>
+              <a href={link.url} target="_blank" rel="noreferrer" class="profile-social">
+                <Fragment set:html={iconSvg(socialIcon(link.name))} />
+                <span class="profile-social-name">{link.name}</span>
+                <span class="sr-only"> ({t('opens in a new tab')})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</section>

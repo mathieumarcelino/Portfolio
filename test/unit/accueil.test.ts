@@ -5,9 +5,22 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureResponse } from '../fixtures/strapi-data.mjs';
 
-function stubFetch({ withProjects, links }: { withProjects: boolean; links?: { name: string; url: string }[] }) {
+function stubFetch({
+  withProjects,
+  links,
+  config,
+}: {
+  withProjects: boolean;
+  links?: { name: string; url: string }[];
+  /** Configuration Strapi ; null : pas encore enregistrée (404). */
+  config?: Record<string, unknown> | null;
+}) {
   vi.stubGlobal('fetch', async (input: string) => {
     const url = new URL(input);
+    if (config !== undefined && url.pathname === '/api/configuration') {
+      const body = config ? { data: config, meta: {} } : { data: null, error: { status: 404 } };
+      return new Response(JSON.stringify(body), { status: config ? 200 : 404, headers: { 'Content-Type': 'application/json' } });
+    }
     const empty = !withProjects && url.pathname === '/api/projects';
     const override = links && url.pathname === '/api/links' ? { data: links, meta: {} } : null;
     const { status, body } = empty
@@ -65,5 +78,41 @@ describe('page d’accueil', () => {
     const html = await renderHome();
     expect(html).not.toContain('id="projets"');
     expect(h2s(html)).toEqual(['Expériences', 'Formations', 'Compétences']);
+  });
+
+  it('configuration absente de Strapi (404) : tout est affiché', async () => {
+    stubFetch({ withProjects: true, config: null });
+    expect(h2s(await renderHome())).toEqual(['Projets', 'Expériences', 'Formations', 'Compétences']);
+  });
+
+  it('maintenance : la page de maintenance remplace tout le contenu de l’accueil, et le footer', async () => {
+    stubFetch({ withProjects: true, config: { maintenance: true } });
+    const html = await renderHome();
+    expect(html).toContain('maintenance-title');
+    expect(html).toMatch(/<h1[^>]*>Le site est en maintenance<\/h1>/);
+    expect(html).toContain('href="mailto:camille@example.com"');
+    // Réseaux sous le contact, pas de footer
+    expect(html).toContain('profile-socials--n3');
+    expect(html).not.toContain('<footer');
+    expect(html).not.toContain('id="projets"');
+    expect(html).not.toContain('profile-name');
+    expect(h2s(html)).toEqual([]);
+  });
+
+  it('sections masquées : ni la section, ni son titre ; une seule box Expériences/Formation prend toute la largeur', async () => {
+    stubFetch({
+      withProjects: true,
+      config: { maintenance: false, projects: { visible: false, showTitle: true }, educations: { visible: false, showTitle: true } },
+    });
+    const html = await renderHome();
+    expect(html).not.toContain('id="projets"');
+    expect(h2s(html)).toEqual(['Expériences', 'Compétences']);
+    expect(html).toContain('el-2-col--single');
+  });
+
+  it('titre masqué : la section reste, sans titre, et ses éléments passent en h2', async () => {
+    stubFetch({ withProjects: true, config: { maintenance: false, skills: { visible: true, showTitle: false } } });
+    const html = await renderHome();
+    expect(h2s(html)).toEqual(['Projets', 'Expériences', 'Formations', 'Front-end', 'Back-end', 'Outils']);
   });
 });

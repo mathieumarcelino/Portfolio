@@ -10,13 +10,15 @@ import type { SkillGroup, Translator } from '../../lib/types';
 interface Props {
   groups: SkillGroup[];
   t: Translator;
+  /** Titre de la section affiché (single type Configuration de Strapi). */
+  showTitle?: boolean;
 }
 
-const { groups, t } = Astro.props;
+const { groups, t, showTitle = true } = Astro.props;
 
-// Titre de section seulement s'il est traduit dans Strapi ; sinon, pas de
+// Titre de section seulement s'il est affiché (Configuration) et traduit dans Strapi ; sinon, pas de
 // titre et les domaines passent en h2.
-const hasTitle = t.has('Skills');
+const hasTitle = showTitle && t.has('Skills');
 const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 

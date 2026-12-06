@@ -8,7 +8,7 @@
 import './Profile.css';
 import { faArrowRight, faArrowUpRightFromSquare, faEnvelope, faFile } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg, socialIcon } from '../../lib/icons';
-import StrapiImage from '../StrapiImage.astro';
+import ProfilePhoto from './ProfilePhoto.astro';
 import type { LinkData, ProfileData, Translator } from '../../lib/types';
 
 interface Props {
@@ -42,17 +42,6 @@ const lastLetter = words.at(-1)?.letters.at(-1);
 if (lastLetter) lastLetter.last = true;
 const typingEnd = time;
 
-// Lampe à lave derrière l'avatar : position horizontale, taille, couleur
-// (token), durées de montée et de déformation, décalage (négatif : déjà en
-// mouvement à l'ouverture de la page).
-const lava = [
-  { x: '8%', size: '55%', color: 'var(--color-primary)', rise: '19s', morph: '9s', delay: '-4s' },
-  { x: '48%', size: '45%', color: 'var(--color-border)', rise: '23s', morph: '11s', delay: '-13s' },
-  { x: '62%', size: '60%', color: 'var(--color-link)', rise: '27s', morph: '8s', delay: '-20s' },
-  { x: '22%', size: '40%', color: 'var(--color-border)', rise: '17s', morph: '10s', delay: '-9s' },
-  { x: '40%', size: '50%', color: 'var(--color-primary)', rise: '31s', morph: '12s', delay: '-25s' },
-].map((b) => `--x:${b.x};--size:${b.size};--c:${b.color};--rise:${b.rise};--morph:${b.morph};--delay:${b.delay}`);
-
 const [emailUser, ...emailDomain] = profile.email.split('@');
 
 // Nombre de réseaux (classe profile-socials--n1 à --n7, 7 = « 7 ou plus ») :
@@ -65,29 +54,7 @@ const cvHost = profile.cvUrl ? new URL(profile.cvUrl).host : null;
 ---
 
 <section class="profile">
-  <div class="b-2 profile-tile profile-photo" style="--i:0">
-    <div class="profile-lava" aria-hidden="true">
-      {lava.map((blob) => <span style={blob} />)}
-    </div>
-    {/* Avatar découpé pour un disque : il en dépasse par le haut (main) */}
-    <div class="profile-avatar">
-      <div class="profile-ring" aria-hidden="true"></div>
-      <div class="profile-disc" aria-hidden="true"></div>
-      {
-        profile.image && (
-          // Affiché à 213 px de haut au plus ; probable élément LCP : chargé en priorité.
-          <StrapiImage
-            image={profile.image}
-            alt={profile.fullName}
-            class="profile-image"
-            height={213}
-            loading="eager"
-            fetchpriority="high"
-          />
-        )
-      }
-    </div>
-  </div>
+  <ProfilePhoto profile={profile} />
 
   <div class="b-2 profile-tile profile-intro" style="--i:1">
     <p class="profile-job">{profile.job}</p>

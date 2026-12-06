@@ -28,6 +28,12 @@ function page(overrides: Partial<PageData> = {}): PageData {
     educations: [],
     projects: [],
     skills: [],
+    config: {
+      maintenance: false,
+      sections: Object.fromEntries(
+        (['projects', 'experiences', 'educations', 'skills'] as const).map((n) => [n, { visible: true, showTitle: true }]),
+      ) as PageData['config']['sections'],
+    },
     ...overrides,
   };
 }

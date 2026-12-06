@@ -9,6 +9,8 @@ interface Props {
   type: TimelineData['type'];
   items: TimelineData[];
   t: Translator;
+  /** Titre de la section affiché (single type Configuration de Strapi). */
+  showTitle?: boolean;
 }
 
 // Une ligne par entrée sur fond gris, comme les actions de contact : logo
@@ -16,12 +18,12 @@ interface Props {
 // violet qui pulse si en cours), durée et détail (pastille) à droite.
 // Le type est passé explicitement : l'ancienne version le déduisait du
 // premier élément et affichait « Education » pour une liste vide.
-const { type, items, t } = Astro.props;
+const { type, items, t, showTitle = true } = Astro.props;
 
-// Titre de section seulement s'il est traduit dans Strapi ; sinon, pas de
+// Titre de section seulement s'il est affiché (Configuration) et traduit dans Strapi ; sinon, pas de
 // titre et les entrées passent en h2 (pas de saut h1 -> h3).
 const titleKey = type === 'experience' ? 'Experiences' : 'Education';
-const hasTitle = t.has(titleKey);
+const hasTitle = showTitle && t.has(titleKey);
 const ItemHeading = hasTitle ? 'h3' : 'h2';
 ---
 

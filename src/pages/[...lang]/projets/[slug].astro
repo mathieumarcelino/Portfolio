@@ -13,7 +13,10 @@ import { buildProjectSeo } from '../../../lib/seo';
 export async function getStaticPaths() {
   const locales = await getLocales();
   const pages = await Promise.all(locales.map((locale) => getPageDataCached(locale, locales)));
-  return pages.flatMap((data) =>
+  // Pas de page projet en maintenance, ni quand la section Projets est masquée
+  // (Configuration Strapi) : elles ne seraient plus liées depuis l'accueil.
+  const visible = (data: (typeof pages)[number]) => !data.config.maintenance && data.config.sections.projects.visible;
+  return pages.filter(visible).flatMap((data) =>
     data.projects.map((project) => {
       // Adresse de ce projet dans chaque langue où il existe
       const paths: Record<string, string> = {};
