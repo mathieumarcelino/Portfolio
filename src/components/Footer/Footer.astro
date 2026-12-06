@@ -1,7 +1,8 @@
 ---
 // Footer sur une ligne : le nom du site à gauche, les réseaux en boutons
 // carrés au centre, « Revenir en haut » à droite (texte violet). Empilé et
-// centré sur mobile.
+// centré sur mobile. À l'ouverture, juste après la box Compétences, la box
+// apparaît en fondu puis ses trois éléments un à un.
 import './Footer.css';
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg, socialIcon } from '../../lib/icons';
@@ -16,10 +17,10 @@ const { links, t } = Astro.props;
 ---
 
 <footer class="b-1 footer">
-  <p class="footer-name">mathi3u.com</p>
+  <p class="footer-name" style="--i:0">mathi3u.com</p>
   {
     links.length > 0 && (
-      <ul class="footer-socials">
+      <ul class="footer-socials" style="--i:1">
         {links.map((link) => (
           <li>
             <a href={link.url} target="_blank" rel="noreferrer" class="footer-social" title={link.name}>
@@ -34,7 +35,7 @@ const { links, t } = Astro.props;
     )
   }
   {/* Haut de page : la page n'a pas besoin de JS (« # » ramène en haut) */}
-  <a href="#" class="footer-top link">
+  <a href="#" class="footer-top link" style="--i:2">
     {t('Back to top')}
     <Fragment set:html={iconSvg(faArrowUp)} />
   </a>
