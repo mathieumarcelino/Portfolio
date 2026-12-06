@@ -1,6 +1,7 @@
 ---
 // En-tête de l'accueil en quatre tuiles (bento) : photo, présentation,
-// contact (deux actions : écrire, télécharger le CV), réseaux sociaux. À l'ouverture, les tuiles apparaissent l'une
+// contact (écrire ; télécharger le CV si son adresse est renseignée),
+// réseaux sociaux. À l'ouverture, les tuiles apparaissent l'une
 // après l'autre, le nom est tapé à la machine puis les mots en gras de la
 // présentation sont surlignés. Animations CSS uniquement (Profile.css),
 // coupées avec « réduire les animations ».
@@ -54,9 +55,9 @@ const lava = [
 
 const [emailUser, ...emailDomain] = profile.email.split('@');
 
-// CV en ligne : le domaine sert de sous-titre à la ligne « Télécharger mon CV »
-const CV_URL = 'https://cv.mathi3u.com/';
-const cvHost = new URL(CV_URL).host;
+// CV en ligne (champ cvUrl du profil Strapi, déjà validé : http(s) seulement) :
+// sans adresse, pas de ligne « Télécharger mon CV ». Le domaine sert de sous-titre.
+const cvHost = profile.cvUrl ? new URL(profile.cvUrl).host : null;
 ---
 
 <section class="profile">
@@ -134,17 +135,21 @@ const cvHost = new URL(CV_URL).host;
         <span class="profile-action-arrow" set:html={iconSvg(faArrowRight)} />
       </a>
     </li>
-    <li>
-      <a href={CV_URL} target="_blank" rel="noreferrer" class="profile-action">
-        <span class="profile-action-icon" set:html={iconSvg(faFile)} />
-        <span class="profile-action-text">
-          <span class="profile-action-title">{t('CV')}</span>
-          <span class="profile-action-sub">{cvHost}</span>
-        </span>
-        <span class="profile-action-arrow" set:html={iconSvg(faArrowUpRightFromSquare)} />
-        <span class="sr-only"> ({t('opens in a new tab')})</span>
-      </a>
-    </li>
+    {
+      profile.cvUrl && (
+        <li>
+          <a href={profile.cvUrl} target="_blank" rel="noreferrer" class="profile-action profile-action--cv">
+            <span class="profile-action-icon" set:html={iconSvg(faFile)} />
+            <span class="profile-action-text">
+              <span class="profile-action-title">{t('CV')}</span>
+              <span class="profile-action-sub">{cvHost}</span>
+            </span>
+            <span class="profile-action-arrow" set:html={iconSvg(faArrowUpRightFromSquare)} />
+            <span class="sr-only"> ({t('opens in a new tab')})</span>
+          </a>
+        </li>
+      )
+    }
   </ul>
 
   {

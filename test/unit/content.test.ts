@@ -2,7 +2,7 @@
 // qui répond à partir des données fictives de test/fixtures/.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureResponse } from '../fixtures/strapi-data.mjs';
-import { getLocales, getPageData, getSkills, getTranslator, slugify } from '../../src/lib/content';
+import { getLocales, getPageData, getSkills, getTranslator, slugify, webUrl } from '../../src/lib/content';
 
 const requests: { url: URL; headers: Record<string, string> }[] = [];
 
@@ -185,6 +185,26 @@ describe('pages projet', () => {
     expect(slugify('Projet Été 2024 !')).toBe('projet-ete-2024');
     expect(slugify('  PianoAI  ')).toBe('pianoai');
     expect(slugify('???')).toBe('projet');
+  });
+});
+
+describe('adresse du CV', () => {
+  it('ajoute https:// sans protocole, et null quand le champ est vide', async () => {
+    const locales = await getLocales();
+    expect((await getPageData(locales[0], locales)).profile.cvUrl).toBe('https://cv.example.com/');
+    expect((await getPageData(locales[1], locales)).profile.cvUrl).toBeNull();
+  });
+
+  it('ne laisse passer que du http(s)', () => {
+    expect(webUrl('https://cv.example.com/fr', 'test')).toBe('https://cv.example.com/fr');
+    expect(webUrl('http://cv.example.com', 'test')).toBe('http://cv.example.com/');
+    expect(webUrl('  cv.example.com:8080/cv  ', 'test')).toBe('https://cv.example.com:8080/cv');
+    expect(webUrl('', 'test')).toBeNull();
+    expect(webUrl(undefined, 'test')).toBeNull();
+    expect(webUrl('javascript:alert(1)', 'test')).toBeNull();
+    expect(webUrl('mailto:a@b.c', 'test')).toBeNull();
+    expect(webUrl('https://', 'test')).toBeNull();
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('javascript:alert(1)'));
   });
 });
 

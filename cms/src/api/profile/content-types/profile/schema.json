@@ -4,7 +4,8 @@
   "info": {
     "singularName": "profile",
     "pluralName": "profiles",
-    "displayName": "Profile"
+    "displayName": "Profile",
+    "description": "Profil de l'accueil. cvUrl : adresse du CV en ligne (propre à chaque langue) ; vide, la ligne « Télécharger mon CV » n'est pas affichée."
   },
   "options": {
     "draftAndPublish": true
@@ -64,6 +65,14 @@
     },
     "description": {
       "type": "richtext",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "cvUrl": {
+      "type": "string",
       "pluginOptions": {
         "i18n": {
           "localized": true

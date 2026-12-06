@@ -705,6 +705,7 @@ export interface ApiLinkLink extends Struct.CollectionTypeSchema {
 export interface ApiProfileProfile extends Struct.SingleTypeSchema {
   collectionName: 'profiles';
   info: {
+    description: "Profil de l'accueil. cvUrl : adresse du CV en ligne (propre \u00E0 chaque langue) ; vide, la ligne \u00AB T\u00E9l\u00E9charger mon CV \u00BB n'est pas affich\u00E9e.";
     displayName: 'Profile';
     pluralName: 'profiles';
     singularName: 'profile';
@@ -721,6 +722,12 @@ export interface ApiProfileProfile extends Struct.SingleTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    cvUrl: Schema.Attribute.String &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
     description: Schema.Attribute.RichText &
       Schema.Attribute.SetPluginOptions<{
         i18n: {

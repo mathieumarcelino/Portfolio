@@ -148,6 +148,19 @@ test('box Compétences : changement de domaine au clic et au clavier', async ({ 
   await expect(box.getByRole('tabpanel', { name: 'Outils' })).toBeFocused();
 });
 
+test('contact : écrire, et télécharger le CV seulement si son adresse est renseignée', async ({ page }) => {
+  await page.goto('/');
+  const contact = page.locator('.profile-contact');
+  await expect(contact.getByRole('link', { name: /Me contacter/ })).toHaveAttribute('href', 'mailto:camille@example.com');
+  const cv = contact.getByRole('link', { name: /Télécharger mon CV/ });
+  await expect(cv).toHaveAttribute('href', 'https://cv.example.com/');
+  await expect(cv).toHaveAttribute('target', '_blank');
+  await expect(cv).toContainText('cv.example.com');
+  // Pas d'adresse de CV en anglais : une seule action
+  await page.goto('/en/');
+  await expect(page.locator('.profile-contact').getByRole('link')).toHaveCount(1);
+});
+
 test('Expériences et Formations compactes : plus de liste de réalisations', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.timeline-item li')).toHaveCount(0);

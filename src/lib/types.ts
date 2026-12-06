@@ -20,6 +20,8 @@ export interface StrapiProfile {
   email: string;
   description: string | null;
   image: StrapiMedia | null;
+  /** Adresse du CV en ligne (champ facultatif, propre à chaque langue). */
+  cvUrl?: string | null;
 }
 
 export interface StrapiLink {
@@ -108,6 +110,8 @@ export interface ProfileData {
   image: ImageData | null;
   /** Description du profil, déjà convertie de Markdown en HTML au build. */
   descriptionHtml: string;
+  /** Adresse http(s) du CV, ou null : pas de ligne « Télécharger mon CV ». */
+  cvUrl: string | null;
 }
 
 export interface LinkData {

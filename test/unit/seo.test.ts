@@ -21,6 +21,7 @@ function page(overrides: Partial<PageData> = {}): PageData {
       email: 'camille@example.com',
       image: { src: 'https://media.test/avatar.png', buildSrc: 'https://media.test/avatar.png', width: 400, height: 400, isSvg: false },
       descriptionHtml: '<p>Développeuse <strong>web</strong>, basée à Lyon.</p>',
+      cvUrl: null,
     },
     links: [{ name: 'GitHub', url: 'https://github.com/example' }],
     experiences: [],

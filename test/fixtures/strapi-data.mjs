@@ -19,6 +19,8 @@ export const profiles = {
     description:
       'Développeuse **web** basée à [Lyon](https://fr.wikipedia.org/wiki/Lyon).\n\nToujours curieuse. <script>alert(1)</script>',
     image: avatar,
+    // Sans protocole : https:// est ajouté
+    cvUrl: 'cv.example.com',
   },
   en: {
     firstName: 'Camille',
@@ -27,6 +29,8 @@ export const profiles = {
     email: 'camille@example.com',
     description: 'Web developer based in Lyon.',
     image: avatar,
+    // CV non renseigné en anglais : pas de ligne « Download my CV »
+    cvUrl: null,
   },
 };
 

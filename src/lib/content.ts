@@ -59,6 +59,27 @@ function techColor(boxColor: string): string {
 }
 
 /**
+ * Adresse web saisie dans le CMS, pour un lien : vide -> null ; sans
+ * protocole, https:// est ajouté (comme les URL de projets). Seul le http(s)
+ * passe (jamais de javascript: dans un href) ; sinon null, avec un
+ * avertissement au build.
+ */
+export function webUrl(raw: string | null | undefined, field: string): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  // « exemple.com:8080 » n'a pas de protocole : un « : » suivi d'un chiffre est un port
+  const withProtocol = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(value) ? value : `https://${value}`;
+  try {
+    const url = new URL(withProtocol);
+    if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+  } catch {
+    // Adresse invalide : traitée comme absente
+  }
+  console.warn(`[${field}] Adresse ignorée (http ou https attendu) : ${value}`);
+  return null;
+}
+
+/**
  * Slug d'URL à partir d'un nom : minuscules, sans accents, mots séparés par
  * des tirets (« Projet Été 2024 » -> « projet-ete-2024 »).
  */
@@ -188,6 +209,7 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
       email: profile.email,
       image: resolveImage(profile.image),
       descriptionHtml: profile.description ? await renderMarkdown(profile.description) : '',
+      cvUrl: webUrl(profile.cvUrl, 'profil.cvUrl'),
     },
     links: links.map(({ name, url }) => ({ name, url })),
     experiences: mapTimeline(experiences, 'experience', code, t),
