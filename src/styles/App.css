@@ -165,8 +165,6 @@ body{
 
 /* Liens au milieu d'un texte : soulignés, car la couleur seule ne les
    distingue pas assez du texte voisin (contraste 2,4:1, WCAG 1.4.1). */
-/* h2 ou h3 : les entrées passent en h2 quand le titre de section est masqué */
-.timeline-text-cont :is(h2, h3) a.link,
 .text-quote a{
   text-decoration: underline;
   text-decoration-thickness: 1px;

@@ -11,6 +11,9 @@ interface Props {
   t: Translator;
 }
 
+// Une ligne par entrée sur fond gris, comme les actions de contact : logo
+// dans un carré sombre, intitulé et établissement à gauche ; période (point
+// violet qui pulse si en cours), durée et détail (pastille) à droite.
 // Le type est passé explicitement : l'ancienne version le déduisait du
 // premier élément et affichait « Education » pour une liste vide.
 const { type, items, t } = Astro.props;
@@ -30,67 +33,63 @@ const ItemHeading = hasTitle ? 'h3' : 'h2';
       </div>
     )
   }
-  <div class="timeline-item-cont">
+  <ul class="timeline-list">
     {
       items.map((item) => (
-        <div class="timeline-item">
-          <div class="timeline-line-cont">
-            <div class="timeline-line" />
-            <div class="timeline-round">
-              {item.logo ? (
-                <StrapiImage
-                  image={item.logo}
-                  alt={`Logo ${item.name}`}
-                  class="timeline-round-image"
-                  width={18}
-                  densities={[1, 2, 3]}
-                  loading="eager"
-                />
-              ) : (
-                <Fragment set:html={iconSvg(type === 'experience' ? faBuilding : faAward)} />
-              )}
-            </div>
-          </div>
-          <div class="timeline-text-cont">
-            <ItemHeading class="text-2 spacer-1">
-              {item.name}
-              {item.place && (
-                <Fragment>
-                  {' '}
-                  {t('at')}{' '}
-                  {item.url ? (
-                    <a target="_blank" rel="noreferrer" class="link" href={item.url} title={item.place}>
-                      {item.place}
-                      <span class="sr-only"> ({t('opens in a new tab')})</span>
-                    </a>
-                  ) : (
-                    item.place
-                  )}
-                </Fragment>
-              )}
-            </ItemHeading>
-            {/* Texte continu : « période ● durée ● détail ». Le détail revient à la
-                ligne ; période et durée restent chacune d'un bloc avec le
-                séparateur qui les suit. */}
-            <p class="text-3 timeline-subtext">
-              {[item.period, item.duration, item.detail]
-                .filter((part): part is string => Boolean(part))
-                .map((part, i, parts) =>
-                  i < parts.length - 1 ? (
-                    <span class="timeline-nowrap">
-                      {part}
-                      <span class="text-separator" aria-hidden="true"></span>
-                      {/* Pause pour les lecteurs d'écran, le séparateur étant masqué */}
-                      <span class="sr-only">, </span>
-                    </span>
-                  ) : (
-                    part
-                  ),
+        <li class="timeline-row">
+          <span class="timeline-logo">
+            {item.logo ? (
+              <StrapiImage
+                image={item.logo}
+                alt={`Logo ${item.place ?? item.name}`}
+                class="timeline-logo-img"
+                width={22}
+                densities={[1, 2, 3]}
+                loading="eager"
+              />
+            ) : (
+              <Fragment set:html={iconSvg(type === 'experience' ? faBuilding : faAward)} />
+            )}
+          </span>
+          <div class="timeline-main">
+            <ItemHeading class="timeline-name">{item.name}</ItemHeading>
+            {item.place && (
+              <p class="timeline-place">
+                {item.url ? (
+                  <a target="_blank" rel="noreferrer" class="link" href={item.url}>
+                    {item.place}
+                    <span class="sr-only"> ({t('opens in a new tab')})</span>
+                  </a>
+                ) : (
+                  item.place
                 )}
-            </p>
+              </p>
+            )}
           </div>
-        </div>
+          <p class="timeline-when">
+            <span class="timeline-period">
+              {item.isCurrent && <span class="timeline-live" aria-hidden="true" />}
+              {item.period}
+            </span>
+            {(item.duration || item.detail) && (
+              <span class="timeline-extra">
+                {item.duration && (
+                  <span class="timeline-duration">
+                    <span class="sr-only">, </span>
+                    {item.duration}
+                  </span>
+                )}
+                {item.detail && (
+                  <span class="timeline-detail">
+                    <span class="sr-only">, </span>
+                    {item.detail}
+                  </span>
+                )}
+              </span>
+            )}
+          </p>
+        </li>
       ))
     }
-  </div>
+  </ul>
 </section>

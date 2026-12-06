@@ -1,96 +1,160 @@
-.timeline-item-cont {
+.timeline-list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline-list > .timeline-row {
+    margin: 0;
+}
+
+.timeline-row {
     display: flex;
-    width: 100%;
-    height: calc(100% - 64px);
-    flex-direction: column;
-}
-
-.timeline-item {
-    display: flex;
-    width: 100%;
-    justify-content: space-between;
-}
-
-.timeline-item:last-of-type {
-    height: inherit;
-}
-
-.timeline-line-cont {
-    width: 32px;
-    display: flex;
-    justify-content: center;
-    position: relative;
-}
-
-.timeline-line {
-    width: 1px;
-    height: calc(100% - 4px);
-    margin-top: 4px;
-    background: var(--color-border);
-    position: absolute;
-    right: 50%;
-    transform: translateX(50%);
-}
-
-.timeline-round {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--color-dot);
-    position: absolute;
-    right: 50%;
-    transform: translateX(50%);
-    border: 4px solid var(--color-surface);
-    display: flex;
-    justify-content: center;
     align-items: center;
+    gap: var(--space-2);
+    min-height: 64px;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
 }
 
-.timeline-round-image {
-    width: 18px;
-    fill: var(--color-on-dot);
-}
-
-.timeline-round svg {
-    width: 18px;
+/* Logos : SVG clairs, pensés pour un fond sombre */
+.timeline-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--color-dot);
     color: var(--color-on-dot);
 }
 
-.timeline-text-cont {
-    width: calc(100% - 48px);
+.timeline-logo-img {
+    display: block;
+    width: 22px;
+    height: auto;
+    fill: var(--color-on-dot);
+}
+
+.timeline-logo svg {
+    width: 18px;
+    height: 18px;
+}
+
+.timeline-main {
+    flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
 }
 
-/* Version compacte (titre + période) : espace régulier entre les entrées,
-   la ligne verticale reste continue */
-.timeline-item:not(:last-of-type) .timeline-text-cont {
-    padding-bottom: var(--space-3);
-}
-
-.timeline-subtext {
-    line-height: 1.4;
+.timeline-name {
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
-.timeline-nowrap {
+.timeline-place {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.timeline-when {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    max-width: 50%;
+    text-align: right;
+}
+
+.timeline-period {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text);
+    font-size: 14px;
     white-space: nowrap;
 }
 
+.timeline-extra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px var(--space-1);
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.timeline-duration {
+    white-space: nowrap;
+}
+
+/* Détail (Bac+5…) : pastille ; un texte long revient à la ligne */
+.timeline-detail {
+    padding: 1px 8px;
+    /* Pastille sur une ligne, coins arrondis modérés si elle passe sur plusieurs */
+    border-radius: 12px;
+    background: var(--color-primary-soft);
+    color: var(--color-link);
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Poste en cours : point violet qui pulse */
+.timeline-live {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+}
+
+.timeline-live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: timeline-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes timeline-ping {
+    0% { transform: scale(1); opacity: 0.6; }
+    70%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* Mobile : la période passe sous l'intitulé, alignée sur le texte */
 @media screen and (max-width: 600px) {
-    .timeline-text-cont {
-        width: calc(100% - 40px);
+    .timeline-row {
+        flex-wrap: wrap;
     }
 
-    .timeline-round{
-        width: 26px;
-        height: 26px;
-        border: 3px solid var(--color-surface);
-        margin-top: 2px;
+    .timeline-when {
+        flex-basis: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px var(--space-1);
+        max-width: none;
+        padding-left: 56px;
+        text-align: left;
     }
 
-    .timeline-round-image{
-        width: 16px;
+    .timeline-extra {
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .timeline-live::after {
+        animation: none;
     }
 }
