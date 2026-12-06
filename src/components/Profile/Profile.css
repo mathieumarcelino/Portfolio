@@ -458,8 +458,13 @@
         grid-row: auto;
     }
 
+    /* Une colonne : tuile photo moins haute, avatar réduit */
     .profile-photo {
-        min-height: 280px;
+        min-height: 230px;
+    }
+
+    .profile-avatar {
+        --disc: 170px;
     }
 }
 
@@ -469,11 +474,11 @@
     }
 
     .profile-photo {
-        min-height: 240px;
+        min-height: 190px;
     }
 
     .profile-avatar {
-        --disc: 160px;
+        --disc: 140px;
     }
 }
 
