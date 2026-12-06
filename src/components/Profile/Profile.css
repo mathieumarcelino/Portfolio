@@ -6,6 +6,8 @@
    est affiché. */
 .profile {
     --out: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Hauteur commune des actions (lignes de contact, boutons sociaux) */
+    --action-height: 64px;
     width: min(100% - 2 * var(--page-gutter), var(--content-max));
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -221,7 +223,11 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: 12px 14px;
+    box-sizing: border-box;
+    /* 64 px même quand l'adresse ou le titre passe sur deux lignes : le
+       padding vertical réduit laisse la place, la hauteur minimale centre */
+    min-height: var(--action-height);
+    padding: 8px 14px;
     border-radius: var(--radius-md);
     background: var(--color-bg);
     color: var(--color-text);
@@ -293,10 +299,11 @@
     grid-column: span 8;
 }
 
-/* Réseaux : boutons carrés, tous de la même taille (trois par ligne dans la
-   largeur de la tuile, entre 40 et 88 px de côté), centrés dans la tuile,
-   qui prend la hauteur de la tuile contact ; à la ligne s'ils ne tiennent
-   pas (ordinateur étroit, ou plus de trois réseaux). */
+/* Réseaux : boutons tous de la même taille, à la hauteur des lignes de
+   contact (--action-height) ; largeur calculée sur la tuile (trois par
+   ligne, entre 40 et 88 px). Centrés dans la tuile, qui prend la hauteur de
+   la tuile contact ; à la ligne s'ils ne tiennent pas (ordinateur étroit,
+   ou plus de trois réseaux). */
 .profile-socials {
     grid-column: span 3;
     display: flex;
@@ -316,7 +323,7 @@
     flex: none;
     box-sizing: border-box;
     width: clamp(40px, (100cqi - 2 * 6px) / 3, 88px);
-    aspect-ratio: 1;
+    height: var(--action-height);
     padding: 4px;
     border-radius: var(--radius-md);
     background: var(--color-bg);
