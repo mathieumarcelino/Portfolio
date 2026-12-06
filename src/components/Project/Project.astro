@@ -7,7 +7,6 @@ import { faArrowRight, faLink } from '@fortawesome/free-solid-svg-icons';
 import { iconSvg } from '../../lib/icons';
 import StatusBadge from '../StatusBadge/StatusBadge.astro';
 import StrapiImage from '../StrapiImage.astro';
-import TechTag from '../TechTag/TechTag.astro';
 import type { ProjectData, Translator } from '../../lib/types';
 
 interface Props {
@@ -65,10 +64,21 @@ const ItemHeading = hasTitle ? 'h3' : 'h2';
             </div>
             <p class="text-4 project-description">{project.description}</p>
             <div class="project-foot">
+              {/* Technos : mini-tuiles comme celles de la page projet (logo dans
+                  un carré teinté de la couleur de la techno, sinon un disque) */}
               {project.languages.length > 0 && (
-                <ul class="tech-tags">
+                <ul class="project-card-techs">
                   {project.languages.map((language) => (
-                    <TechTag name={language.name} color={language.color} />
+                    <li class="project-card-tech" style={{ '--tech': language.color }}>
+                      <span class="project-card-tech-logo">
+                        {language.logo ? (
+                          <StrapiImage image={language.logo} alt="" class="project-card-tech-img" height={18} />
+                        ) : (
+                          <span class="project-card-tech-disc" aria-hidden="true" />
+                        )}
+                      </span>
+                      {language.name}
+                    </li>
                   ))}
                 </ul>
               )}

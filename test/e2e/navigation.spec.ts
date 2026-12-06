@@ -205,3 +205,12 @@ test('footer : réseaux en boutons et retour en haut de page', async ({ page }) 
   await page.goto('/404.html');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: /nouvel onglet/ })).toHaveCount(3);
 });
+
+test('cartes de projet : technos en mini-tuiles, avec leur logo ou un disque', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('.project-item').filter({ hasText: 'Projet Alpha' });
+  const techs = card.locator('.project-card-tech');
+  await expect(techs).toHaveText(['Go', 'TypeScript']);
+  await expect(techs.first().locator('img')).toHaveAttribute('src', /\/uploads\/acme\.svg$/);
+  await expect(techs.last().locator('.project-card-tech-disc')).toHaveCount(1);
+});
