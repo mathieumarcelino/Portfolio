@@ -180,7 +180,8 @@ export const projects = {
       ],
       languages: [
         // textColor n'est plus affiché (pastilles teintées, texte du thème)
-        { name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff' },
+        // Logo SVG de la techno : tuile de la page projet
+        { name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff', logo: { url: '/uploads/acme.svg', width: 100, height: 50, mime: 'image/svg+xml' } },
         { name: 'TypeScript', boxColor: '#3178C6', textColor: '#ffffff' },
       ],
       image: { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },

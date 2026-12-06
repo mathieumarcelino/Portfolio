@@ -132,7 +132,7 @@ describe('buildProjectSeo', () => {
     href: 'https://piano.example.com',
     image: { src: 'https://media.test/piano.png', buildSrc: 'https://media.test/piano.png', width: 960, height: 540, isSvg: false },
     github: [],
-    languages: [{ name: 'Python', color: '#3776ab' }],
+    languages: [{ name: 'Python', color: '#3776ab', logo: null }],
     documentId: 'doc-piano',
     slug: 'pianoai',
     path: '/projets/pianoai/',

@@ -116,7 +116,7 @@ async function mapProjects(items: StrapiProject[], locale: LocaleData): Promise<
         href: url ? (/^https?:\/\//.test(url) ? url : `https://${url}`) : null,
         image: resolveImage(p.image),
         github: p.github ?? [],
-        languages: (p.languages ?? []).map(({ name, boxColor }) => ({ name, color: techColor(boxColor) })),
+        languages: (p.languages ?? []).map(({ name, boxColor, logo }) => ({ name, color: techColor(boxColor), logo: resolveImage(logo ?? null) })),
         documentId: p.documentId,
         slug,
         path: `${locale.path}projets/${slug}/`,
@@ -189,7 +189,13 @@ export async function getPageData(locale: LocaleData, locales: LocaleData[]): Pr
     fetchStrapi<StrapiTimeline[]>('educations', timelineParams),
     fetchStrapi<StrapiProject[]>('projects', {
       locale: code,
-      populate: '*',
+      // Comme populate '*', avec en plus le logo de chaque techno
+      'populate[image]': 'true',
+      'populate[gallery]': 'true',
+      'populate[logo]': 'true',
+      'populate[demo]': 'true',
+      'populate[github]': 'true',
+      'populate[languages][populate][logo][fields]': ['url', 'width', 'height', 'mime'],
       sort: ['date:desc'],
       'pagination[pageSize]': PAGE_SIZE,
     }),

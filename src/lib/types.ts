@@ -68,7 +68,7 @@ export interface StrapiProject {
   inProgress?: boolean | null;
   url: string | null;
   github: { name: string | null; url: string }[] | null;
-  languages: { name: string; boxColor: string; textColor: string }[] | null;
+  languages: { name: string; boxColor: string; textColor: string; logo?: StrapiMedia | null }[] | null;
   image: StrapiMedia | null;
 }
 
@@ -158,7 +158,7 @@ export interface ProjectData {
   image: ImageData | null;
   github: { name: string | null; url: string }[];
   /** Technos du projet ; color : code hexadécimal sûr (voir techColor). */
-  languages: { name: string; color: string }[];
+  languages: { name: string; color: string; logo: ImageData | null }[];
   /** Identifiant commun aux langues : relie les versions d'un même projet. */
   documentId: string;
   slug: string;

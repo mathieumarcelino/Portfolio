@@ -113,11 +113,11 @@ describe('getPageData (fr)', () => {
     expect(projects[1]).toMatchObject({ href: null, linkLabel: null, image: null, github: [], languages: [] });
   });
 
-  it('donne aux technos des projets une seule couleur, celle de la pastille', async () => {
+  it('donne aux technos des projets une seule couleur, celle de la pastille, et leur logo', async () => {
     const { projects } = await frPage();
     expect(projects[0].languages).toEqual([
-      { name: 'Go', color: '#00ADD8' },
-      { name: 'TypeScript', color: '#3178C6' },
+      { name: 'Go', color: '#00ADD8', logo: expect.objectContaining({ src: expect.stringMatching(/\/uploads\/acme\.svg$/), isSvg: true }) },
+      { name: 'TypeScript', color: '#3178C6', logo: null },
     ]);
   });
 
