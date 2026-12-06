@@ -293,11 +293,18 @@
     grid-column: span 8;
 }
 
+/* Réseaux : boutons carrés, tous de la même taille (trois par ligne dans la
+   largeur de la tuile, entre 40 et 88 px de côté), centrés dans la tuile,
+   qui prend la hauteur de la tuile contact ; à la ligne s'ils ne tiennent
+   pas (ordinateur étroit, ou plus de trois réseaux). */
 .profile-socials {
     grid-column: span 3;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: var(--space-1);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 6px;
+    container-type: inline-size;
 }
 
 .profile-social {
@@ -306,7 +313,11 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: var(--space-2) 4px;
+    flex: none;
+    box-sizing: border-box;
+    width: clamp(40px, (100cqi - 2 * 6px) / 3, 88px);
+    aspect-ratio: 1;
+    padding: 4px;
     border-radius: var(--radius-md);
     background: var(--color-bg);
     color: var(--color-link);
@@ -327,6 +338,24 @@
 .profile-social-name {
     color: var(--color-text-muted);
     font-size: 12px;
+}
+
+/* Tuile trop étroite pour écrire les noms (ordinateur entre 1025 et ~1300 px) :
+   icônes seules, le nom reste lu par les lecteurs d'écran */
+@container (width < 232px) {
+    .profile-social-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .profile-social svg {
+        width: 24px;
+        height: 24px;
+    }
 }
 
 /* Présentation (Markdown) : mots en gras et liens dans la couleur des liens */
