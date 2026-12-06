@@ -42,9 +42,7 @@ export interface StrapiTimeline {
   beginning: string;
   ending: string | null;
   isCurrent: boolean;
-  isList: boolean;
   isYearly: boolean;
-  achievements: { value: string }[];
   logo: StrapiMedia | null;
 }
 
