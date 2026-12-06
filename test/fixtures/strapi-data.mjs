@@ -171,10 +171,9 @@ export const projects = {
         { name: null, url: 'https://github.com/example/alpha-api' },
       ],
       languages: [
-        // textColor n'est plus affiché (pastilles teintées, texte du thème)
         // Logo SVG de la techno : tuile de la page projet
-        { name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff', logo: { url: '/uploads/acme.svg', width: 100, height: 50, mime: 'image/svg+xml' } },
-        { name: 'TypeScript', boxColor: '#3178C6', textColor: '#ffffff' },
+        { name: 'Go', color: '#00ADD8', logo: { url: '/uploads/acme.svg', width: 100, height: 50, mime: 'image/svg+xml' } },
+        { name: 'TypeScript', color: '#3178C6' },
       ],
       image: { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },
     },
@@ -206,7 +205,7 @@ export const projects = {
       date: '2025-06-01',
       url: 'alpha.example.com',
       github: [],
-      languages: [{ name: 'Go', boxColor: '#00ADD8', textColor: '#ffffff' }],
+      languages: [{ name: 'Go', color: '#00ADD8' }],
       image: { url: '/uploads/alpha.png', width: 1200, height: 675, mime: 'image/png' },
     },
   ],
@@ -220,8 +219,8 @@ export const skillCategories = [
     order: 1,
     technologies: [
       // Logo SVG : publié tel quel, au-dessus du nom
-      { name: 'React', boxColor: '#61DAFB', logo: { url: '/uploads/acme.svg', width: null, height: null, mime: 'image/svg+xml' } },
-      { name: 'TypeScript', boxColor: '#3178C6' },
+      { name: 'React', color: '#61DAFB', logo: { url: '/uploads/acme.svg', width: null, height: null, mime: 'image/svg+xml' } },
+      { name: 'TypeScript', color: '#3178C6' },
     ],
   },
   {
@@ -229,17 +228,17 @@ export const skillCategories = [
     order: 2,
     technologies: [
       // Couleur presque noire : doit rester visible en thème sombre
-      { name: 'Symfony', boxColor: '#1a1a1a' },
-      { name: 'Go', boxColor: '#00ADD8' },
+      { name: 'Symfony', color: '#1a1a1a' },
+      { name: 'Go', color: '#00ADD8' },
     ],
   },
   {
     name: 'Outils',
     order: 3,
     technologies: [
-      { name: 'Docker', boxColor: '#2496ED' },
+      { name: 'Docker', color: '#2496ED' },
       // Couleur qui n'est pas un code hexadécimal : jamais insérée telle quelle
-      { name: 'Git', boxColor: 'red;position:fixed' },
+      { name: 'Git', color: 'red;position:fixed' },
     ],
   },
   // Domaine sans techno publiée : masqué

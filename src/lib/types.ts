@@ -66,7 +66,7 @@ export interface StrapiProject {
   inProgress?: boolean | null;
   url: string | null;
   github: { name: string | null; url: string }[] | null;
-  languages: { name: string; boxColor: string; textColor: string; logo?: StrapiMedia | null }[] | null;
+  languages: { name: string; color: string; logo?: StrapiMedia | null }[] | null;
   image: StrapiMedia | null;
 }
 
@@ -74,7 +74,7 @@ export interface StrapiSkillCategory {
   name: string;
   order: number | null;
   /** Dans l'ordre choisi par glisser-déposer dans l'admin Strapi. */
-  technologies: { name: string; boxColor: string; logo?: StrapiMedia | null }[] | null;
+  technologies: { name: string; color: string; logo?: StrapiMedia | null }[] | null;
 }
 
 // --- Données consommées par les composants ---

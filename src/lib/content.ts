@@ -50,12 +50,13 @@ function mapTimeline(items: StrapiTimeline[], type: TimelineData['type'], locale
 }
 
 /**
- * Couleur d'une techno (pastilles TechTag). Elle est insérée dans un attribut
- * style : seul un code hexadécimal passe, sinon couleur neutre du thème.
- * Le texte des pastilles garde la couleur du thème : plus de contraste à forcer.
+ * Couleur d'une techno (champ color : tuiles des projets et de la box
+ * Compétences). Elle est insérée dans un attribut style : seul un code
+ * hexadécimal passe, sinon couleur neutre du thème. Le nom garde la couleur
+ * du thème : plus de contraste à forcer.
  */
-function techColor(boxColor: string): string {
-  return /^#[0-9a-f]{3,8}$/i.test(boxColor) ? boxColor : 'var(--color-border)';
+function techColor(color: string | null | undefined): string {
+  return color && /^#[0-9a-f]{3,8}$/i.test(color) ? color : 'var(--color-border)';
 }
 
 /**
@@ -116,7 +117,7 @@ async function mapProjects(items: StrapiProject[], locale: LocaleData): Promise<
         href: url ? (/^https?:\/\//.test(url) ? url : `https://${url}`) : null,
         image: resolveImage(p.image),
         github: p.github ?? [],
-        languages: (p.languages ?? []).map(({ name, boxColor, logo }) => ({ name, color: techColor(boxColor), logo: resolveImage(logo ?? null) })),
+        languages: (p.languages ?? []).map(({ name, color, logo }) => ({ name, color: techColor(color), logo: resolveImage(logo ?? null) })),
         documentId: p.documentId,
         slug,
         path: `${locale.path}projets/${slug}/`,
@@ -154,7 +155,7 @@ export async function getSkills(): Promise<SkillGroup[]> {
   try {
     categories = await fetchStrapi<StrapiSkillCategory[]>('skill-categories', {
       sort: ['order:asc', 'name:asc'],
-      'populate[technologies][fields]': ['name', 'boxColor'],
+      'populate[technologies][fields]': ['name', 'color'],
       'populate[technologies][populate][logo][fields]': ['url', 'width', 'height', 'mime'],
       'pagination[pageSize]': PAGE_SIZE,
     });
@@ -168,9 +169,9 @@ export async function getSkills(): Promise<SkillGroup[]> {
   return categories
     .map((c) => ({
       name: c.name,
-      skills: (c.technologies ?? []).map(({ name, boxColor, logo }) => ({
+      skills: (c.technologies ?? []).map(({ name, color, logo }) => ({
         name,
-        color: techColor(boxColor),
+        color: techColor(color),
         logo: resolveImage(logo),
       })),
     }))

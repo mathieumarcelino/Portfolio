@@ -615,7 +615,7 @@ export interface ApiExperienceExperience extends Struct.CollectionTypeSchema {
 export interface ApiLanguageLanguage extends Struct.CollectionTypeSchema {
   collectionName: 'languages';
   info: {
-    description: 'Techno avec ses couleurs et son logo : pastilles des projets et, si un domaine est choisi, box Comp\u00E9tences (logo au-dessus du nom ; ordre : glisser-d\u00E9poser dans le domaine).';
+    description: 'Techno avec sa couleur (code hexad\u00E9cimal) et son logo : tuiles des projets et, si un domaine est choisi, box Comp\u00E9tences (ordre : glisser-d\u00E9poser dans le domaine).';
     displayName: 'Technology';
     pluralName: 'languages';
     singularName: 'language';
@@ -624,7 +624,7 @@ export interface ApiLanguageLanguage extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    boxColor: Schema.Attribute.String & Schema.Attribute.Required;
+    color: Schema.Attribute.String & Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -641,7 +641,6 @@ export interface ApiLanguageLanguage extends Struct.CollectionTypeSchema {
       'manyToOne',
       'api::skill-category.skill-category'
     >;
-    textColor: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

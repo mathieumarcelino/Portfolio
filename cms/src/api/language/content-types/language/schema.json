@@ -5,7 +5,7 @@
     "singularName": "language",
     "pluralName": "languages",
     "displayName": "Technology",
-    "description": "Techno avec ses couleurs et son logo : pastilles des projets et, si un domaine est choisi, box Compétences (logo au-dessus du nom ; ordre : glisser-déposer dans le domaine)."
+    "description": "Techno avec sa couleur (code hexadécimal) et son logo : tuiles des projets et, si un domaine est choisi, box Compétences (ordre : glisser-déposer dans le domaine)."
   },
   "options": {
     "draftAndPublish": true
@@ -16,11 +16,7 @@
       "type": "string",
       "required": true
     },
-    "boxColor": {
-      "type": "string",
-      "required": true
-    },
-    "textColor": {
+    "color": {
       "type": "string",
       "required": true
     },
